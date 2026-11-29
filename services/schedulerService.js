@@ -2,6 +2,8 @@ const cron = require('node-cron');
 const storage = require('../data/storage');
 const marketData = require('./marketData');
 const newsScanner = require('./newsScanner');
+const emailService = require('./emailService');
+const globalMarketService = require('./globalMarketService');
 const telegramService = require('./telegramService');
 
 class SchedulerService {
@@ -26,15 +28,16 @@ class SchedulerService {
   async triggerBriefingNow() {
     try {
       const settings = storage.getSettings();
-      if (!settings.telegramBotToken || !settings.telegramChatId) {
-        console.log('[Scheduler] Telegram not configured. Skipping briefing dispatch.');
-        return { success: false, error: 'Telegram Bot Token or Chat ID not configured in Settings.' };
+      const hasGmail = settings.emailAlertsEnabled && settings.gmailUser && settings.gmailAppPassword;
+      const hasTelegram = settings.telegramAlertsEnabled && settings.telegramBotToken && settings.telegramChatId;
+
+      if (!hasGmail && !hasTelegram) {
+        return { success: false, error: 'Neither Gmail nor Telegram is configured in Settings. Please set up your Gmail in Settings.' };
       }
 
       const activeWl = storage.getActiveWatchlist();
       if (!activeWl || !activeWl.stocks || activeWl.stocks.length === 0) {
-        console.log('[Scheduler] No stocks in active watchlist for briefing.');
-        return { success: false, error: 'No stocks in active watchlist.' };
+        return { success: false, error: 'No stocks in active watchlist to brief.' };
       }
 
       console.log(`[Scheduler] Compiling morning briefing for watchlist "${activeWl.name}"...`);
@@ -54,8 +57,11 @@ class SchedulerService {
         return { ...s, cmp, distanceToTriggerPct };
       });
 
-      // 2. Fetch market indices
-      const indices = await marketData.getMarketIndices();
+      // 2. Fetch market indices & global overview
+      const [indices, globalOverview] = await Promise.all([
+        marketData.getMarketIndices(),
+        globalMarketService.getGlobalOverview()
+      ]);
 
       // 3. Fetch overnight news summary
       const newsMap = {};
@@ -63,29 +69,52 @@ class SchedulerService {
         newsMap[s.symbol] = await newsScanner.scanStockNews(s.symbol, s.name);
       }
 
-      // 4. Send briefing via Telegram
-      const result = await telegramService.sendDailyPreMarketBriefing(
-        settings.telegramBotToken,
-        settings.telegramChatId,
-        activeWl,
-        enrichedStocks,
-        indices,
-        newsMap
-      );
+      let emailResult = { success: false };
+      let tgResult = { success: false };
 
-      if (result.success) {
-        console.log('[Scheduler] ✅ Morning Briefing successfully dispatched to Telegram!');
+      // 4. Send briefing via Gmail
+      if (hasGmail) {
+        emailResult = await emailService.sendDailyPreMarketBriefing(
+          settings.gmailUser,
+          settings.gmailAppPassword,
+          settings.alertRecipientEmail || settings.gmailUser,
+          activeWl,
+          enrichedStocks,
+          indices,
+          newsMap,
+          globalOverview
+        );
+        if (emailResult.success) console.log('[Scheduler] ✅ Morning Briefing dispatched to Gmail!');
+      }
+
+      // 5. Send briefing via Telegram if configured
+      if (hasTelegram) {
+        tgResult = await telegramService.sendDailyPreMarketBriefing(
+          settings.telegramBotToken,
+          settings.telegramChatId,
+          activeWl,
+          enrichedStocks,
+          indices,
+          newsMap
+        );
+      }
+
+      const isSuccess = emailResult.success || tgResult.success;
+      if (isSuccess) {
         storage.recordAlert({
           symbol: 'ALL',
           stockName: activeWl.name,
           currentPrice: 0,
           triggerPrice: 0,
           condition: 'briefing',
-          message: `Daily 08:45 AM Pre-Market Briefing dispatched to Telegram for "${activeWl.name}"`
+          message: `08:45 AM Pre-Market Briefing dispatched via ${emailResult.success ? 'Gmail' : ''} ${tgResult.success ? 'Telegram' : ''}`
         });
       }
 
-      return result;
+      return {
+        success: isSuccess,
+        error: isSuccess ? null : (emailResult.error || tgResult.error || 'Failed to dispatch briefing')
+      };
     } catch (err) {
       console.error('[Scheduler] Error compiling morning briefing:', err.message);
       return { success: false, error: err.message };

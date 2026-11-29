@@ -2,13 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Naveen Stock Radar | Indian Market Technical & Overnight Scanner</title>
+  
+  <!-- iOS Home Screen Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Stock Radar">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="apple-touch-startup-image" href="/icon.png">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css?v=2.2">
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
@@ -38,6 +48,9 @@
         </div>
         <button class="btn btn-scan" id="btnSendBriefing" title="Send 8:45 AM Pre-Market Briefing to Telegram">
           <i class="fa-solid fa-paper-plane"></i> 8:45 AM Briefing
+        </button>
+        <button class="btn btn-secondary" id="btnThemeToggle" title="Toggle Light / Dark Mode">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
         <button class="btn btn-secondary" id="btnAlertHistory" title="Alert History">
           <i class="fa-solid fa-bell"></i>
@@ -166,6 +179,11 @@
           <!-- Rendered dynamically -->
         </div>
 
+        <!-- Today's Executive Index Summary & Price Movement Impact -->
+        <div class="today-executive-summary-card" id="indexTodaySummaryCard">
+          <!-- Rendered dynamically -->
+        </div>
+
         <!-- Index News Stream -->
         <div class="index-news-stream-header">
           <div class="stream-title">
@@ -184,6 +202,11 @@
       <div id="globalRadarView" style="display:none;">
         <!-- Global Barometer Banner -->
         <div class="global-barometer-banner" id="globalBarometerBanner">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Today's Executive Global Transmission Summary -->
+        <div class="today-executive-summary-card" id="globalTodaySummaryCard">
           <!-- Rendered dynamically -->
         </div>
 
@@ -225,7 +248,7 @@
       <div class="footer-left">
         <span>⚡ <b>Auto Scanner:</b> Active every 25s</span>
         <span>•</span>
-        <span>🔔 <b>Telegram Alerts:</b> <span id="tgStatusBadge" class="badge-status-off">Disabled</span></span>
+        <span>✉️ <b>Gmail Alerts:</b> <span id="gmailStatusBadge" class="badge-status-off">Disabled</span></span>
       </div>
       <div class="footer-right">
         <span>Indian Market Hours: 09:15 AM - 03:30 PM IST (Pre-Market 09:00 - 09:08 AM)</span>
@@ -346,39 +369,49 @@
     </div>
   </div>
 
-  <!-- Settings & Telegram Modal -->
+  <!-- Settings & Alerts Modal (Gmail & System) -->
   <div class="modal-overlay" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-bell"></i> Telegram Alerts & Preferences</h3>
+        <h3><i class="fa-solid fa-envelope"></i> Gmail Alerts & Notification Settings</h3>
         <button class="btn-close" id="btnCloseSettings">&times;</button>
       </div>
+      
       <div class="settings-guide">
-        <div class="guide-badge">100% Free Setup (Takes 60 seconds)</div>
+        <div class="guide-badge"><i class="fa-brands fa-google"></i> How to connect your Gmail (Takes 60 seconds)</div>
         <ol>
-          <li>Open Telegram and search for <b>@BotFather</b></li>
-          <li>Send <code>/newbot</code>, choose a name, and copy your <b>Bot Token</b>.</li>
-          <li>Search for <b>@userinfobot</b> on Telegram to get your personal <b>Chat ID</b>.</li>
-          <li>Start your new bot (click Start) and paste the Token & Chat ID below!</li>
+          <li>Go to your Google Account at <b>myaccount.google.com &rarr; Security</b>.</li>
+          <li>Under "How you sign in to Google", ensure <b>2-Step Verification</b> is turned ON.</li>
+          <li>Search for <b>"App passwords"</b> (or visit <code>myaccount.google.com/apppasswords</code>).</li>
+          <li>Type app name <code>Stock Radar</code> &rarr; Click <b>Create</b>.</li>
+          <li>Copy the <b>16-letter App Password</b> and paste it below!</li>
         </ol>
       </div>
 
       <form id="settingsForm">
-        <div class="form-group">
-          <label>Telegram Bot Token</label>
-          <input type="text" id="settingTgToken" placeholder="e.g. 123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ">
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Sender Gmail Address *</label>
+            <input type="email" id="settingGmailUser" placeholder="e.g. yourname@gmail.com" required>
+          </div>
+          <div class="form-group flex-1">
+            <label>16-Letter Gmail App Password *</label>
+            <input type="password" id="settingGmailPass" placeholder="e.g. abcd efgh ijkl mnop" required autocomplete="off">
+          </div>
         </div>
+
         <div class="form-group">
-          <label>Telegram Chat ID</label>
-          <input type="text" id="settingTgChatId" placeholder="e.g. 987654321">
+          <label>Alert Recipient Email (Where to receive alerts)</label>
+          <input type="email" id="settingAlertEmail" placeholder="e.g. yourname@gmail.com (Leave blank to use sender Gmail)">
+          <small class="form-hint">Price breaches, overnight catalysts & morning briefings will be delivered here.</small>
         </div>
 
         <div class="form-check-group">
           <label class="toggle-switch">
-            <input type="checkbox" id="settingTgEnabled">
+            <input type="checkbox" id="settingEmailAlertsEnabled" checked>
             <span class="slider"></span>
           </label>
-          <span class="toggle-label">Enable Instant Telegram Alerts (Price triggers & overnight catalysts)</span>
+          <span class="toggle-label"><b>Send Every Alert to Gmail</b> (Price triggers, overnight catalysts & 8:45 AM briefing)</span>
         </div>
 
         <div class="form-check-group">
@@ -389,9 +422,33 @@
           <span class="toggle-label">Enable In-Browser Audio Notification Bell</span>
         </div>
 
+        <!-- Optional Collapsible Telegram Integration -->
+        <details style="margin: 14px 0; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px;">
+          <summary style="font-size: 12px; font-weight: 700; color: var(--text-secondary); cursor: pointer;">
+            <i class="fa-brands fa-telegram"></i> Optional: Telegram Integration
+          </summary>
+          <div style="margin-top: 10px;">
+            <div class="form-group">
+              <label>Telegram Bot Token</label>
+              <input type="text" id="settingTgToken" placeholder="e.g. 123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ">
+            </div>
+            <div class="form-group">
+              <label>Telegram Chat ID</label>
+              <input type="text" id="settingTgChatId" placeholder="e.g. 987654321">
+            </div>
+            <div class="form-check-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="settingTgEnabled">
+                <span class="slider"></span>
+              </label>
+              <span class="toggle-label">Also send to Telegram</span>
+            </div>
+          </div>
+        </details>
+
         <div class="settings-actions">
-          <button type="button" class="btn btn-secondary" id="btnTestTelegram">
-            <i class="fa-brands fa-telegram"></i> Send Test Message
+          <button type="button" class="btn btn-secondary" id="btnTestEmail">
+            <i class="fa-solid fa-paper-plane"></i> Send Test Email
           </button>
           <button type="submit" class="btn btn-primary">
             <i class="fa-solid fa-floppy-disk"></i> Save Settings
@@ -454,6 +511,62 @@
         <button class="btn-close" id="btnCloseFullChart">&times;</button>
       </div>
       <div id="fullTradingViewContainer" style="width: 100%; height: 75vh; border-radius: 8px; overflow: hidden; background: #121824;"></div>
+    </div>
+  </div>
+
+  <!-- Real-Time Price Alert Trigger Popup Modal -->
+  <div class="modal-overlay" id="priceAlertPopupModal">
+    <div class="modal-card price-alert-modal-card">
+      <div class="alert-popup-banner">
+        <div class="alert-popup-icon-pulse">
+          <i class="fa-solid fa-bell fa-shake"></i>
+        </div>
+        <div class="alert-popup-header-text">
+          <span class="alert-popup-tag">🚨 PRICE TRIGGER BREACHED</span>
+          <h2 id="alertPopupSymbol">RELIANCE</h2>
+          <span id="alertPopupSetup" class="alert-popup-setup-text">Support Bounce (Daily)</span>
+        </div>
+        <button class="btn-close" id="btnCloseAlertPopup">&times;</button>
+      </div>
+
+      <div class="alert-popup-body">
+        <div class="alert-popup-metric-row">
+          <div class="alert-metric-col">
+            <span class="alert-metric-label">CURRENT PRICE</span>
+            <span class="alert-metric-val current" id="alertPopupCmp">₹1,382.60</span>
+          </div>
+          <div class="alert-metric-divider"><i class="fa-solid fa-arrow-right"></i></div>
+          <div class="alert-metric-col">
+            <span class="alert-metric-label">TRIGGER PRICE</span>
+            <span class="alert-metric-val trigger" id="alertPopupTrigger">₹1,310.00</span>
+          </div>
+        </div>
+
+        <div class="alert-popup-levels-grid">
+          <div class="alert-level-box target">
+            <span class="alert-lvl-title"><i class="fa-solid fa-bullseye"></i> TARGET</span>
+            <span class="alert-lvl-val text-bullish" id="alertPopupTarget">₹1,380.00</span>
+          </div>
+          <div class="alert-level-box stoploss">
+            <span class="alert-lvl-title"><i class="fa-solid fa-shield"></i> STOP LOSS</span>
+            <span class="alert-lvl-val text-bearish" id="alertPopupStopLoss">₹1,260.00</span>
+          </div>
+        </div>
+
+        <div class="alert-popup-delivery-badge">
+          <i class="fa-solid fa-envelope-circle-check text-bullish"></i>
+          <span>Instant alert dispatched to <b>tradewithnaveen1014@gmail.com</b></span>
+        </div>
+
+        <div class="alert-popup-actions">
+          <button class="btn btn-secondary flex-1" id="btnAckAlert">
+            <i class="fa-solid fa-check"></i> Acknowledge
+          </button>
+          <button class="btn btn-primary flex-1" id="btnViewChartFromAlert">
+            <i class="fa-solid fa-chart-line"></i> Open Chart
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

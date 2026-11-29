@@ -1,6 +1,7 @@
 const storage = require('../data/storage');
 const marketData = require('./marketData');
 const newsScanner = require('./newsScanner');
+const emailService = require('./emailService');
 const telegramService = require('./telegramService');
 
 class AlertEngine {
@@ -95,6 +96,20 @@ class AlertEngine {
             ...alertRecord,
             timestamp: new Date().toISOString()
           });
+
+          // Gmail alert if configured
+          if (settings.emailAlertsEnabled && settings.gmailUser && settings.gmailAppPassword) {
+            emailService.sendPriceAlert(
+              settings.gmailUser,
+              settings.gmailAppPassword,
+              settings.alertRecipientEmail || settings.gmailUser,
+              stock,
+              currentPrice,
+              stock.alertCondition
+            ).then(res => {
+              if (res.success) console.log(`[AlertEngine] ✉️ Gmail price alert delivered for ${stock.symbol}`);
+            }).catch(err => console.warn('[AlertEngine] Gmail alert error:', err.message));
+          }
 
           // Telegram alert if configured
           if (settings.telegramAlertsEnabled && settings.telegramBotToken && settings.telegramChatId) {

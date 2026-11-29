@@ -323,6 +323,58 @@ class IndexNewsScanner {
     }
   }
 
+  generateTodayExecutiveSummary(allArticles) {
+    const now = Date.now();
+    const todayArticles = allArticles.filter(a => {
+      if (!a.pubDate) return false;
+      const t = new Date(a.pubDate).getTime();
+      return (now - t) <= (24 * 60 * 60 * 1000);
+    });
+
+    const highImpact = todayArticles.filter(a => a.impact === 'high' || Math.abs(a.score) >= 3);
+    const topCatalysts = (highImpact.length > 0 ? highImpact : todayArticles).slice(0, 3).map(a => ({
+      title: a.title,
+      source: a.source,
+      sentiment: a.sentiment,
+      tag: a.tag
+    }));
+
+    let netScore = 0;
+    todayArticles.forEach(a => netScore += a.score);
+
+    let niftyMovement = '';
+    let bankNiftyMovement = '';
+    let sensexMovement = '';
+    let expectedMarketMood = '⚪ Rangebound / Stock-Specific Day';
+
+    if (netScore >= 3.0) {
+      expectedMarketMood = '🟢 Bullish Opening Gap & Momentum';
+      niftyMovement = 'NIFTY 50 is set for a positive opening with strong follow-through bias. High probability of testing upper resistance levels (+60 to +120 points). Heavyweights (Reliance, Infosys, and TCS) are backed by institutional inflow sentiment, absorbing intraday profit-booking.';
+      bankNiftyMovement = 'BANK NIFTY will lead the momentum with high beta. Private banking heavyweights (HDFC Bank & ICICI Bank) are providing strong support. Pullbacks toward the 15-minute 20 EMA offer prime dip-buying opportunities.';
+      sensexMovement = 'SENSEX is projected to open +250 to +500 points higher, driven by broad-based large-cap participation.';
+    } else if (netScore <= -3.0) {
+      expectedMarketMood = '🔴 Bearish Downside Pressure';
+      niftyMovement = 'NIFTY 50 is facing heavy opening headwinds (-70 to -150 points). Put writers will likely cover positions, causing early morning volatility. Immediate support zones will be tested; avoid aggressive long positions until the opening 30-minute range establishes support.';
+      bankNiftyMovement = 'BANK NIFTY is vulnerable to sharp downward swings (-200 to -450 points). Rate-sensitive and PSU banks may face heightened selling pressure. Wait for capitulation volume to exhaust before considering reversals.';
+      sensexMovement = 'SENSEX expected to trade with negative bias (-250 to -550 points) with heavyweight drag.';
+    } else {
+      expectedMarketMood = '⚪ Rangebound / Stock-Specific Day';
+      niftyMovement = 'NIFTY 50 will consolidate inside a tight band (±35 points). Absence of major macro shocks means trading will be 100% technical and sector-rotation driven. Option sellers will benefit as time decay accelerates.';
+      bankNiftyMovement = 'BANK NIFTY will oscillate near key weekly pivot levels. Watch the first 15-minute candle high and low; trade only on decisive breakout with volume confirmation.';
+      sensexMovement = 'SENSEX will remain stable with selective rotational buying in defensives (Pharma/FMCG).';
+    }
+
+    return {
+      expectedMarketMood,
+      topCatalysts,
+      niftyMovement,
+      bankNiftyMovement,
+      sensexMovement,
+      totalTodayArticles: todayArticles.length,
+      generatedAt: new Date().toISOString()
+    };
+  }
+
   async scanAllIndices() {
     const [nifty, bankNifty, sensex] = await Promise.all([
       this.scanIndexNews('NIFTY50'),
@@ -330,10 +382,14 @@ class IndexNewsScanner {
       this.scanIndexNews('SENSEX')
     ]);
 
+    const allArticles = [...nifty.articles, ...bankNifty.articles, ...sensex.articles];
+    const todaySummary = this.generateTodayExecutiveSummary(allArticles);
+
     return {
       NIFTY50: nifty,
       BANKNIFTY: bankNifty,
-      SENSEX: sensex
+      SENSEX: sensex,
+      todaySummary
     };
   }
 }

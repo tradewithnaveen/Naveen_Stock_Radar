@@ -335,7 +335,7 @@ function renderStockCards(stocks) {
       <div class="trigger-alert-banner">
         <div style="display:flex; flex-direction:column;">
           <span style="font-size:10px; color:var(--text-muted); font-weight:600;">TRIGGER CONDITION</span>
-          <span style="font-size:12px; font-weight:700; color:#fff;">
+          <span style="font-size:12px; font-weight:700; color:var(--text-primary);">
             ${formatCondition(stock.alertCondition)} ₹${stock.triggerPrice.toFixed(2)}
           </span>
         </div>
@@ -469,39 +469,48 @@ async function renderLightweightCandlestickChart(stock) {
 
     container.innerHTML = ''; // clear loading state
 
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const chartBg = isDark ? '#0e131d' : '#ffffff';
+    const chartTextColor = isDark ? '#a3b3cc' : '#64748b';
+    const chartGridColor = isDark ? 'rgba(31, 44, 66, 0.45)' : 'rgba(226, 232, 240, 0.8)';
+    const chartBorderColor = isDark ? '#1f2c42' : '#e2e8f0';
+    const bullColor = isDark ? '#10b981' : '#059669';
+    const bearColor = isDark ? '#f43f5e' : '#e11d48';
+    const triggerColor = isDark ? '#00f0ff' : '#2563eb';
+
     const chart = LightweightCharts.createChart(container, {
       width: container.clientWidth || 340,
       height: 220,
       layout: {
-        background: { color: '#0d121c' },
-        textColor: '#8492a6',
+        background: { color: chartBg },
+        textColor: chartTextColor,
         fontSize: 10,
         fontFamily: "'JetBrains Mono', monospace"
       },
       grid: {
-        vertLines: { color: 'rgba(35, 49, 72, 0.35)' },
-        horzLines: { color: 'rgba(35, 49, 72, 0.35)' }
+        vertLines: { color: chartGridColor },
+        horzLines: { color: chartGridColor }
       },
       crosshair: {
         mode: LightweightCharts.CrosshairMode.Normal,
       },
       rightPriceScale: {
-        borderColor: '#233148',
+        borderColor: chartBorderColor,
         scaleMargins: { top: 0.1, bottom: 0.1 }
       },
       timeScale: {
-        borderColor: '#233148',
+        borderColor: chartBorderColor,
         timeVisible: true,
         secondsVisible: false
       }
     });
 
     const candleSeries = chart.addCandlestickSeries({
-      upColor: '#00e676',
-      downColor: '#ff5252',
+      upColor: bullColor,
+      downColor: bearColor,
       borderVisible: false,
-      wickUpColor: '#00e676',
-      wickDownColor: '#ff5252'
+      wickUpColor: bullColor,
+      wickDownColor: bearColor
     });
 
     candleSeries.setData(candles);
@@ -510,7 +519,7 @@ async function renderLightweightCandlestickChart(stock) {
     if (stock.triggerPrice > 0) {
       candleSeries.createPriceLine({
         price: stock.triggerPrice,
-        color: '#00e5ff',
+        color: triggerColor,
         lineWidth: 2,
         lineStyle: LightweightCharts.LineStyle.Dashed,
         axisLabelVisible: true,
@@ -521,7 +530,7 @@ async function renderLightweightCandlestickChart(stock) {
     if (stock.targetPrice > 0) {
       candleSeries.createPriceLine({
         price: stock.targetPrice,
-        color: '#00e676',
+        color: bullColor,
         lineWidth: 1,
         lineStyle: LightweightCharts.LineStyle.Dotted,
         axisLabelVisible: true,
@@ -532,7 +541,7 @@ async function renderLightweightCandlestickChart(stock) {
     if (stock.stopLoss > 0) {
       candleSeries.createPriceLine({
         price: stock.stopLoss,
-        color: '#ff5252',
+        color: bearColor,
         lineWidth: 1,
         lineStyle: LightweightCharts.LineStyle.Dotted,
         axisLabelVisible: true,
@@ -619,7 +628,7 @@ async function inspectNews(symbol, companyName) {
       <div style="display:flex; gap:16px;">
         <div style="text-align:right;">
           <div style="font-size:10px; color:var(--text-muted);">OVERNIGHT ARTICLES</div>
-          <div style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:#fff;">${data.overnightCount}</div>
+          <div style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:var(--text-primary);">${data.overnightCount}</div>
         </div>
         <div style="text-align:right;">
           <div style="font-size:10px; color:var(--text-muted);">HIGH IMPACT</div>
@@ -728,6 +737,9 @@ async function pollRecentAlerts() {
         audioAlert.playAlertChime();
         showToast(`🚨 PRICE ALERT: ${alert.symbol} hit ₹${alert.currentPrice} (Trigger: ₹${alert.triggerPrice})`, 'alert');
 
+        // Show High-Impact Redesigned Alert Modal Popup
+        openPriceAlertPopup(alert);
+
         // Browser notification if permitted
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(`🚨 Naveen Stock Radar: ${alert.symbol}`, {
@@ -743,6 +755,47 @@ async function pollRecentAlerts() {
   } catch (err) {
     // silent catch on polling
   }
+}
+
+let activeAlertForChart = null;
+
+function openPriceAlertPopup(alert) {
+  const modal = document.getElementById('priceAlertPopupModal');
+  if (!modal) return;
+
+  activeAlertForChart = alert;
+  document.getElementById('alertPopupSymbol').textContent = alert.symbol || 'STOCK';
+  document.getElementById('alertPopupSetup').textContent = `${alert.pattern || 'Technical Breakout'} (${alert.timeframe || 'Daily'})`;
+  document.getElementById('alertPopupCmp').textContent = `₹${(alert.currentPrice || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  document.getElementById('alertPopupTrigger').textContent = `₹${(alert.triggerPrice || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  document.getElementById('alertPopupTarget').textContent = alert.targetPrice ? `₹${alert.targetPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '--';
+  document.getElementById('alertPopupStopLoss').textContent = alert.stopLoss ? `₹${alert.stopLoss.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '--';
+
+  modal.classList.add('active');
+}
+
+const btnCloseAlertPopup = document.getElementById('btnCloseAlertPopup');
+if (btnCloseAlertPopup) {
+  btnCloseAlertPopup.addEventListener('click', () => {
+    document.getElementById('priceAlertPopupModal').classList.remove('active');
+  });
+}
+
+const btnAckAlert = document.getElementById('btnAckAlert');
+if (btnAckAlert) {
+  btnAckAlert.addEventListener('click', () => {
+    document.getElementById('priceAlertPopupModal').classList.remove('active');
+  });
+}
+
+const btnViewChartFromAlert = document.getElementById('btnViewChartFromAlert');
+if (btnViewChartFromAlert) {
+  btnViewChartFromAlert.addEventListener('click', () => {
+    document.getElementById('priceAlertPopupModal').classList.remove('active');
+    if (activeAlertForChart) {
+      openFullChart(activeAlertForChart.symbol, activeAlertForChart.exchange || 'NSE');
+    }
+  });
 }
 
 // Stock Modals & Actions
@@ -887,25 +940,57 @@ document.getElementById('watchlistForm').addEventListener('submit', async (e) =>
   }
 });
 
-// Settings & Telegram
+// Settings & Gmail Alerts
 async function loadSettings() {
   try {
     const res = await fetch('/api/settings');
     const data = await res.json();
     const s = data.settings || {};
 
-    document.getElementById('settingTgToken').value = s.telegramBotToken || '';
-    document.getElementById('settingTgChatId').value = s.telegramChatId || '';
-    document.getElementById('settingTgEnabled').checked = !!s.telegramAlertsEnabled;
-    document.getElementById('settingSoundEnabled').checked = s.soundAlertsEnabled !== false;
+    // Gmail settings
+    const gmailUserEl = document.getElementById('settingGmailUser');
+    const gmailPassEl = document.getElementById('settingGmailPass');
+    const alertEmailEl = document.getElementById('settingAlertEmail');
+    const emailEnabledEl = document.getElementById('settingEmailAlertsEnabled');
+
+    if (gmailUserEl) gmailUserEl.value = s.gmailUser || '';
+    if (gmailPassEl) gmailPassEl.value = s.gmailAppPassword || '';
+    if (alertEmailEl) alertEmailEl.value = s.alertRecipientEmail || '';
+    if (emailEnabledEl) emailEnabledEl.checked = s.emailAlertsEnabled !== false;
+
+    // Telegram settings (secondary/optional)
+    const tgTokenEl = document.getElementById('settingTgToken');
+    const tgChatEl = document.getElementById('settingTgChatId');
+    const tgEnabledEl = document.getElementById('settingTgEnabled');
+
+    if (tgTokenEl) tgTokenEl.value = s.telegramBotToken || '';
+    if (tgChatEl) tgChatEl.value = s.telegramChatId || '';
+    if (tgEnabledEl) tgEnabledEl.checked = !!s.telegramAlertsEnabled;
+
+    const soundEl = document.getElementById('settingSoundEnabled');
+    if (soundEl) soundEl.checked = s.soundAlertsEnabled !== false;
+
+    // Gmail Status Badge in footer
+    const gmailBadge = document.getElementById('gmailStatusBadge');
+    if (gmailBadge) {
+      if (s.emailAlertsEnabled && s.gmailUser && s.gmailAppPassword) {
+        gmailBadge.className = 'badge-status-on';
+        gmailBadge.textContent = 'Active (Connected)';
+      } else {
+        gmailBadge.className = 'badge-status-off';
+        gmailBadge.textContent = 'Disabled';
+      }
+    }
 
     const tgBadge = document.getElementById('tgStatusBadge');
-    if (s.telegramAlertsEnabled && s.telegramBotToken && s.telegramChatId) {
-      tgBadge.className = 'badge-status-on';
-      tgBadge.textContent = 'Active (Connected)';
-    } else {
-      tgBadge.className = 'badge-status-off';
-      tgBadge.textContent = 'Disabled';
+    if (tgBadge) {
+      if (s.telegramAlertsEnabled && s.telegramBotToken && s.telegramChatId) {
+        tgBadge.className = 'badge-status-on';
+        tgBadge.textContent = 'Active';
+      } else {
+        tgBadge.className = 'badge-status-off';
+        tgBadge.textContent = 'Disabled';
+      }
     }
   } catch (err) {
     console.error('Failed to load settings:', err);
@@ -915,10 +1000,15 @@ async function loadSettings() {
 document.getElementById('settingsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const payload = {
-    telegramBotToken: document.getElementById('settingTgToken').value.trim(),
-    telegramChatId: document.getElementById('settingTgChatId').value.trim(),
-    telegramAlertsEnabled: document.getElementById('settingTgEnabled').checked,
-    soundAlertsEnabled: document.getElementById('settingSoundEnabled').checked
+    gmailUser: (document.getElementById('settingGmailUser')?.value || '').trim(),
+    gmailAppPassword: (document.getElementById('settingGmailPass')?.value || '').trim(),
+    alertRecipientEmail: (document.getElementById('settingAlertEmail')?.value || '').trim(),
+    emailAlertsEnabled: !!document.getElementById('settingEmailAlertsEnabled')?.checked,
+
+    telegramBotToken: (document.getElementById('settingTgToken')?.value || '').trim(),
+    telegramChatId: (document.getElementById('settingTgChatId')?.value || '').trim(),
+    telegramAlertsEnabled: !!document.getElementById('settingTgEnabled')?.checked,
+    soundAlertsEnabled: !!document.getElementById('settingSoundEnabled')?.checked
   };
 
   try {
@@ -929,42 +1019,82 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
     });
     if (!res.ok) throw new Error('Failed to save settings');
     document.getElementById('settingsModal').classList.remove('active');
-    showToast('Settings & Telegram alerts updated!', 'success');
+    showToast('Settings & Gmail alert preferences saved successfully!', 'success');
     await loadSettings();
   } catch (err) {
     showToast(err.message, 'error');
   }
 });
 
-document.getElementById('btnTestTelegram').addEventListener('click', async () => {
-  const botToken = document.getElementById('settingTgToken').value.trim();
-  const chatId = document.getElementById('settingTgChatId').value.trim();
+// Test Gmail Button
+const btnTestEmail = document.getElementById('btnTestEmail');
+if (btnTestEmail) {
+  btnTestEmail.addEventListener('click', async () => {
+    const gmailUser = (document.getElementById('settingGmailUser')?.value || '').trim();
+    const gmailPass = (document.getElementById('settingGmailPass')?.value || '').trim();
+    const alertEmail = (document.getElementById('settingAlertEmail')?.value || '').trim();
 
-  if (!botToken || !chatId) {
-    showToast('Please enter both Bot Token and Chat ID to test', 'error');
-    return;
-  }
+    if (!gmailUser || !gmailPass) {
+      showToast('Please enter your Gmail address and 16-character App Password to test', 'error');
+      return;
+    }
 
-  const btn = document.getElementById('btnTestTelegram');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending test...';
+    btnTestEmail.disabled = true;
+    btnTestEmail.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending test email...';
 
-  try {
-    const res = await fetch('/api/settings/test-telegram', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ botToken, chatId })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.error || 'Failed to send');
-    showToast('🚀 Test message delivered to your Telegram app!', 'success');
-  } catch (err) {
-    showToast(`Telegram Error: ${err.message}`, 'error');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-brands fa-telegram"></i> Send Test Message';
-  }
-});
+    try {
+      const res = await fetch('/api/settings/test-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gmailUser,
+          gmailAppPassword: gmailPass,
+          alertRecipientEmail: alertEmail
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to send test email');
+      showToast('📬 Test email delivered successfully to your Gmail inbox!', 'success');
+    } catch (err) {
+      showToast(`Gmail Error: ${err.message}`, 'error');
+    } finally {
+      btnTestEmail.disabled = false;
+      btnTestEmail.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Test Alert Email';
+    }
+  });
+}
+
+const btnTestTg = document.getElementById('btnTestTelegram');
+if (btnTestTg) {
+  btnTestTg.addEventListener('click', async () => {
+    const botToken = (document.getElementById('settingTgToken')?.value || '').trim();
+    const chatId = (document.getElementById('settingTgChatId')?.value || '').trim();
+
+    if (!botToken || !chatId) {
+      showToast('Please enter both Bot Token and Chat ID to test', 'error');
+      return;
+    }
+
+    btnTestTg.disabled = true;
+    btnTestTg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending test...';
+
+    try {
+      const res = await fetch('/api/settings/test-telegram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ botToken, chatId })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to send');
+      showToast('🚀 Test message delivered to your Telegram app!', 'success');
+    } catch (err) {
+      showToast(`Telegram Error: ${err.message}`, 'error');
+    } finally {
+      btnTestTg.disabled = false;
+      btnTestTg.innerHTML = '<i class="fa-brands fa-telegram"></i> Send Test Message';
+    }
+  });
+}
 
 // Alert History Modal
 document.getElementById('btnAlertHistory').addEventListener('click', async () => {
@@ -988,7 +1118,7 @@ document.getElementById('btnAlertHistory').addEventListener('click', async () =>
       return `
         <div class="history-item">
           <div class="history-item-left">
-            <span style="font-family:var(--font-mono); font-weight:800; font-size:14px; color:#fff;">${item.symbol}</span>
+            <span style="font-family:var(--font-mono); font-weight:800; font-size:14px; color:var(--text-primary);">${item.symbol}</span>
             <span style="font-size:12px; color:var(--warning); font-weight:700;">Trigger: ₹${item.triggerPrice} (Hit: ₹${item.currentPrice})</span>
           </div>
           <span class="history-time">${timeStr} IST</span>
@@ -1188,6 +1318,63 @@ function renderGlobalBarometer() {
       </button>
     </div>
   `;
+
+  // Render Today's Executive Global Summary
+  renderGlobalTodaySummary();
+}
+
+function renderGlobalTodaySummary() {
+  const container = document.getElementById('globalTodaySummaryCard');
+  if (!container) return;
+
+  const summary = (globalNewsData && globalNewsData.todayGlobalSummary) || null;
+  if (!summary) {
+    container.style.display = 'none';
+    return;
+  }
+
+  container.style.display = 'block';
+
+  const moodText = summary.globalMood || summary.netGlobalMood || '⚪ Mixed Global Cues';
+  let moodClass = 'neutral';
+  let moodIcon = 'fa-scale-balanced';
+  if (moodText.toLowerCase().includes('bullish') || moodText.toLowerCase().includes('risk-on')) {
+    moodClass = 'bullish';
+    moodIcon = 'fa-arrow-trend-up';
+  } else if (moodText.toLowerCase().includes('bearish') || moodText.toLowerCase().includes('risk-off')) {
+    moodClass = 'bearish';
+    moodIcon = 'fa-arrow-trend-down';
+  }
+
+  const dateStr = summary.generatedAt ? new Date(summary.generatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Today';
+
+  container.innerHTML = `
+    <div class="executive-summary-header">
+      <div class="summary-header-left">
+        <i class="fa-solid fa-earth-americas text-accent"></i>
+        <span class="summary-title">Today's Global Transmission & Indian Index Impact Summary</span>
+        <span class="summary-date-badge">${dateStr}</span>
+      </div>
+      <span class="idx-sentiment-tag ${moodClass}" style="font-size:11px; padding:3px 8px;">
+        <i class="fa-solid ${moodIcon}"></i> ${moodText}
+      </span>
+    </div>
+
+    <div class="summary-grid-3col">
+      <div class="summary-col">
+        <div class="summary-col-label"><i class="fa-solid fa-chart-line text-accent"></i> NIFTY 50 Transmission Effect</div>
+        <p class="summary-col-text">${summary.niftyImpact || summary.transmissionToNifty || 'Global cues suggest steady opening for NIFTY 50.'}</p>
+      </div>
+      <div class="summary-col">
+        <div class="summary-col-label"><i class="fa-solid fa-building-columns text-bullish"></i> BANK NIFTY & Banking Channels</div>
+        <p class="summary-col-text">${summary.bankNiftyImpact || summary.transmissionToBankNifty || 'Banking index to track US 10-year yield stability.'}</p>
+      </div>
+      <div class="summary-col">
+        <div class="summary-col-label"><i class="fa-solid fa-oil-well text-warning"></i> Key Commodities & FII Channels</div>
+        <p class="summary-col-text">${summary.keyGlobalDrivers || `Bullish Cues: ${summary.bullishCues ?? 0} | Bearish Cues: ${summary.bearishCues ?? 0}`}</p>
+      </div>
+    </div>
+  `;
 }
 
 function renderGlobalMarketGrid() {
@@ -1321,6 +1508,9 @@ function renderIndexOverviewCards() {
   const container = document.getElementById('indexOverviewGrid');
   if (!indexRadarData) return;
 
+  // Render Today's Macro Executive Summary Card
+  renderIndexTodaySummary();
+
   const indicesConfig = [
     { id: 'NIFTY50', quoteId: 'NIFTY50', name: 'NIFTY 50', icon: 'fa-chart-line' },
     { id: 'BANKNIFTY', quoteId: 'BANKNIFTY', name: 'BANK NIFTY', icon: 'fa-building-columns' },
@@ -1373,6 +1563,77 @@ function selectIndexCard(indexId) {
   renderIndexOverviewCards();
   renderActiveIndexAnalysis();
   renderIndexNewsStream();
+}
+
+function renderIndexTodaySummary() {
+  const container = document.getElementById('indexTodaySummaryCard');
+  if (!container) return;
+
+  const summary = (indexRadarData && indexRadarData.radar && indexRadarData.radar.todaySummary) || null;
+  if (!summary) {
+    container.style.display = 'none';
+    return;
+  }
+
+  container.style.display = 'block';
+
+  let moodClass = 'neutral';
+  let moodIcon = 'fa-scale-balanced';
+  if (summary.expectedMarketMood && summary.expectedMarketMood.toLowerCase().includes('bullish')) {
+    moodClass = 'bullish';
+    moodIcon = 'fa-arrow-trend-up';
+  } else if (summary.expectedMarketMood && summary.expectedMarketMood.toLowerCase().includes('bearish')) {
+    moodClass = 'bearish';
+    moodIcon = 'fa-arrow-trend-down';
+  }
+
+  const dateStr = summary.generatedAt ? new Date(summary.generatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Today';
+
+  // Format catalysts gracefully if they are objects { title, tag, source } or strings
+  const catalystsHtml = (summary.topCatalysts || []).map(cat => {
+    if (typeof cat === 'object' && cat !== null) {
+      const tagBadge = cat.tag ? `<span class="badge-catalyst ${cat.sentiment || 'neutral'}" style="margin-right:6px; font-size:10px;">${cat.tag}</span>` : '';
+      return `<div class="catalyst-flow-item"><i class="fa-solid fa-angles-right text-accent"></i> ${tagBadge}${cat.title || ''}</div>`;
+    }
+    return `<div class="catalyst-flow-item"><i class="fa-solid fa-angles-right text-accent"></i> ${cat}</div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="executive-summary-header">
+      <div class="summary-header-left">
+        <i class="fa-solid fa-brain text-accent"></i>
+        <span class="summary-title">Today's Executive Index Analysis & Price Impact</span>
+        <span class="summary-date-badge">${dateStr}</span>
+      </div>
+      <span class="idx-sentiment-tag ${moodClass}" style="font-size:11px; padding:3px 8px;">
+        <i class="fa-solid ${moodIcon}"></i> ${summary.expectedMarketMood}
+      </span>
+    </div>
+
+    <div class="today-catalysts-container">
+      <div style="font-size:11px; color:var(--text-muted); font-weight:700; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">
+        <i class="fa-solid fa-fire text-warning"></i> Top Day Catalysts:
+      </div>
+      <div class="catalyst-items-flow">
+        ${catalystsHtml || '<div style="color:var(--text-muted); font-size:11px;">No high-impact macro shocks detected. Normal technical trading session.</div>'}
+      </div>
+    </div>
+
+    <div class="summary-grid-3col">
+      <div class="summary-col">
+        <div class="summary-col-label"><i class="fa-solid fa-chart-line text-accent"></i> NIFTY 50 Impact</div>
+        <p class="summary-col-text">${summary.niftyMovement || '--'}</p>
+      </div>
+      <div class="summary-col">
+        <div class="summary-col-label"><i class="fa-solid fa-building-columns text-bullish"></i> BANK NIFTY Impact</div>
+        <p class="summary-col-text">${summary.bankNiftyMovement || '--'}</p>
+      </div>
+      <div class="summary-col">
+        <div class="summary-col-label"><i class="fa-solid fa-landmark text-accent"></i> BSE SENSEX Impact</div>
+        <p class="summary-col-text">${summary.sensexMovement || '--'}</p>
+      </div>
+    </div>
+  `;
 }
 
 function renderActiveIndexAnalysis() {
@@ -1500,8 +1761,46 @@ function updateMarketSessionTag() {
   }
 }
 
+// Theme Toggle (Light / Dark Mode)
+function initTheme() {
+  const savedTheme = localStorage.getItem('nsr_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  updateThemeIcon(savedTheme);
+
+  const btnToggle = document.getElementById('btnThemeToggle');
+  if (btnToggle) {
+    btnToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('nsr_theme', next);
+      updateThemeIcon(next);
+      
+      // Re-render chart instances with updated colors
+      if (currentWatchlist && currentWatchlist.stocks) {
+        currentWatchlist.stocks.forEach(stock => {
+          renderLightweightChart(stock);
+        });
+      }
+    });
+  }
+}
+
+function updateThemeIcon(theme) {
+  const icon = document.getElementById('themeIcon');
+  if (!icon) return;
+  if (theme === 'dark') {
+    icon.className = 'fa-solid fa-sun';
+    icon.style.color = '#f59e0b';
+  } else {
+    icon.className = 'fa-solid fa-moon';
+    icon.style.color = 'var(--text-secondary)';
+  }
+}
+
 // Init App
 (async function init() {
+  initTheme();
   updateClock();
   setInterval(updateClock, 1000);
 

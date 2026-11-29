@@ -70,6 +70,10 @@ const DEFAULT_DATA = {
     }
   ],
   settings: {
+    gmailUser: 'tradewithnaveen1014@gmail.com',
+    gmailAppPassword: '',
+    alertRecipientEmail: 'tradewithnaveen1014@gmail.com',
+    emailAlertsEnabled: true,
     telegramBotToken: '',
     telegramChatId: '',
     telegramAlertsEnabled: false,
