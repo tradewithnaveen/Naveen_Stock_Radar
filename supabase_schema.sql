@@ -92,3 +92,4 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO settings (id, telegram_alerts_enabled, sound_alerts_enabled)
 VALUES ('default_settings', false, true)
 ON CONFLICT (id) DO NOTHING;
+
