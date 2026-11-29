@@ -420,9 +420,9 @@ function renderStockCards(stocks) {
 
         <div class="card-actions-bar">
           <div class="card-actions-left">
-            <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent((stock.exchange === 'BSE' ? 'BSE' : 'NSE') + ':' + stock.symbol)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">
-              <i class="fa-solid fa-chart-line"></i> TradingView ↗
-            </a>
+            <button class="btn btn-sm btn-ghost" style="color:var(--accent-cyan);" onclick="inspectFundamentals('${stock.symbol}', '${stock.exchange || 'NSE'}')">
+              <i class="fa-solid fa-gem"></i> Fundamentals
+            </button>
             <button class="btn btn-sm btn-ghost" onclick="openEditStockModal('${stock.id}')">
               <i class="fa-solid fa-pen"></i> Edit
             </button>
@@ -698,6 +698,119 @@ async function inspectNews(symbol, companyName) {
   } catch (err) {
     bannerEl.innerHTML = `<div style="color:var(--bearish);">Failed to fetch news feed: ${err.message}</div>`;
   }
+}
+
+// Fundamental & Business Moat Inspection Modal
+async function inspectFundamentals(symbol, exchange = 'NSE') {
+  const modal = document.getElementById('fundamentalModal');
+  const titleSymbol = document.getElementById('fundamentalSymbol');
+  const bodyEl = document.getElementById('fundamentalModalBody');
+
+  titleSymbol.textContent = symbol;
+  bodyEl.innerHTML = `
+    <div style="text-align:center; padding:40px; color:var(--text-muted);">
+      <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+      <p style="margin-top:10px;">Analyzing balance sheet, ROE, promoter pledge & business moat for ${symbol}...</p>
+    </div>
+  `;
+  modal.classList.add('active');
+
+  try {
+    const res = await fetch(`/api/stocks/${symbol}/fundamentals?exchange=${exchange}`);
+    const data = await res.json();
+    if (!res.ok || !data) throw new Error(data.error || 'Failed to load fundamental analysis');
+
+    const m = data.moat || {};
+    const criteria = data.criteria || [];
+
+    bodyEl.innerHTML = `
+      <!-- Verdict & Score Header Banner -->
+      <div class="fundamental-verdict-banner">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Naveen Stock Checklist Scorecard</div>
+          <div style="font-size:18px; font-weight:800; color:var(--text-primary);">${data.grade}</div>
+          <p style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${data.verdict}</p>
+        </div>
+        <div class="fundamental-score-pill">
+          <i class="fa-solid fa-award"></i>
+          <span>${data.score}</span>
+        </div>
+      </div>
+
+      <!-- 7 Criteria Financial Health Table -->
+      <div style="margin: 18px 0;">
+        <h4 style="font-size:13px; font-weight:800; color:var(--text-primary); margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+          <i class="fa-solid fa-list-check text-accent"></i> Key Fundamental Criteria (Financial Check)
+        </h4>
+        <div class="criteria-table-wrapper">
+          <table class="criteria-table">
+            <thead>
+              <tr>
+                <th>Criteria Metric</th>
+                <th>Target Benchmark</th>
+                <th>Actual Value</th>
+                <th>Status</th>
+                <th>Analysis & Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${criteria.map(c => `
+                <tr>
+                  <td><b>${c.name}</b></td>
+                  <td style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px;">${c.target}</td>
+                  <td style="font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${c.actual}</td>
+                  <td>
+                    <span class="status-pill ${c.status.toLowerCase()}">
+                      ${c.status === 'PASS' ? '<i class="fa-solid fa-check"></i> PASS' : c.status === 'FAIL' ? '<i class="fa-solid fa-xmark"></i> FAIL' : '<i class="fa-solid fa-triangle-exclamation"></i> WATCH'}
+                    </span>
+                  </td>
+                  <td style="font-size:11px; color:var(--text-secondary);">${c.verdict}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Business Model & Competitive Moat Breakdown -->
+      <div class="moat-card-container">
+        <h4 style="font-size:13px; font-weight:800; color:var(--text-primary); margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+          <i class="fa-solid fa-chess-rook text-accent"></i> Business Model & Competitive Moat Analysis
+        </h4>
+
+        <div class="moat-grid">
+          <div class="moat-block">
+            <span class="moat-label"><i class="fa-solid fa-building text-accent"></i> Industry & Core Business Model</span>
+            <p class="moat-text"><b>${m.industry}:</b> ${m.businessModel}</p>
+          </div>
+
+          <div class="moat-block">
+            <span class="moat-label"><i class="fa-solid fa-shield-halved text-bullish"></i> Competitive Advantages (Moat) & Supply-Demand</span>
+            <p class="moat-text">${m.competitiveAdvantage}</p>
+          </div>
+
+          <div class="moat-block">
+            <span class="moat-label"><i class="fa-solid fa-award text-warning"></i> Brand Reputation & Customer Retention</span>
+            <p class="moat-text">${m.brandReputation}</p>
+          </div>
+
+          <div class="moat-block">
+            <span class="moat-label"><i class="fa-solid fa-network-wired text-accent"></i> Network Strength & Distribution Reach</span>
+            <p class="moat-text">${m.networkStrength}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    bodyEl.innerHTML = `<div style="color:var(--bearish); text-align:center; padding:30px;">Error loading fundamentals: ${err.message}</div>`;
+  }
+}
+
+const btnCloseFundamentalModal = document.getElementById('btnCloseFundamentalModal');
+if (btnCloseFundamentalModal) {
+  btnCloseFundamentalModal.addEventListener('click', () => {
+    document.getElementById('fundamentalModal').classList.remove('active');
+  });
 }
 
 // Scan all stocks in watchlist for overnight news

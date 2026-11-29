@@ -10,6 +10,7 @@ const emailService = require('./services/emailService');
 const alertEngine = require('./services/alertEngine');
 const telegramService = require('./services/telegramService');
 const schedulerService = require('./services/schedulerService');
+const fundamentalService = require('./services/fundamentalService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -224,6 +225,19 @@ app.get('/api/stocks/:symbol/news', async (req, res) => {
     const { name } = req.query;
     const newsData = await newsScanner.scanStockNews(symbol, name || '');
     res.json(newsData);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get Fundamental & Business Moat Analysis for a stock
+app.get('/api/stocks/:symbol/fundamentals', async (req, res) => {
+  try {
+    const { symbol } = req.params;
+    const { exchange } = req.query;
+    const data = await fundamentalService.getFundamentalAnalysis(symbol, exchange || 'NSE');
+    if (!data) return res.status(404).json({ error: 'Fundamental data unavailable' });
+    res.json(data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

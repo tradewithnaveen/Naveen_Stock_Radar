@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=2.2">
+  <link rel="stylesheet" href="/css/styles.css?v=2.3">
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
@@ -511,6 +511,26 @@
         <button class="btn-close" id="btnCloseFullChart">&times;</button>
       </div>
       <div id="fullTradingViewContainer" style="width: 100%; height: 75vh; border-radius: 8px; overflow: hidden; background: #121824;"></div>
+    </div>
+  </div>
+
+  <!-- Fundamental & Business Moat Analysis Modal -->
+  <div class="modal-overlay" id="fundamentalModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 id="fundamentalModalTitle"><i class="fa-solid fa-gem text-accent"></i> Fundamental & Business Analysis: <code id="fundamentalSymbol">TCS</code></h3>
+          <p class="modal-subtitle">7-Point Balance Sheet Scorecard + Business Model & Competitive Moat</p>
+        </div>
+        <button class="btn-close" id="btnCloseFundamentalModal">&times;</button>
+      </div>
+
+      <div id="fundamentalModalBody">
+        <div style="text-align:center; padding:40px; color:var(--text-muted);">
+          <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+          <p style="margin-top:10px;">Compiling financial ratios and business model moat...</p>
+        </div>
+      </div>
     </div>
   </div>
 
