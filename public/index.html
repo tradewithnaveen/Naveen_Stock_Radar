@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Naveen Stock Radar | Indian Market Technical & Overnight Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar with Market Indices -->
+    <header class="top-header">
+      <div class="header-brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-radar fa-spin-pulse" style="--fa-animation-duration: 3s;"></i>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">NAVEEN <span>STOCK RADAR</span></div>
+          <div class="brand-subtitle">Pre-Market & Overnight Catalyst Terminal</div>
+        </div>
+      </div>
+
+      <!-- Live Indices Marquee -->
+      <div class="indices-strip" id="indicesStrip">
+        <div class="index-pill placeholder-shimmer">Loading Indian Indices...</div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <div class="ist-clock">
+          <span class="live-dot"></span>
+          <span id="marketTime">--:--:-- IST</span>
+        </div>
+        <button class="btn btn-scan" id="btnSendBriefing" title="Send 8:45 AM Pre-Market Briefing to Telegram">
+          <i class="fa-solid fa-paper-plane"></i> 8:45 AM Briefing
+        </button>
+        <button class="btn btn-secondary" id="btnAlertHistory" title="Alert History">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge-dot" id="historyDot" style="display:none;"></span>
+        </button>
+        <button class="btn btn-secondary" id="btnSettings" title="Telegram & Alert Settings">
+          <i class="fa-solid fa-gear"></i> Settings
+        </button>
+        <button class="btn btn-primary" id="btnAddStock">
+          <i class="fa-solid fa-plus"></i> Add Setup
+        </button>
+      </div>
+    </header>
+
+    <!-- Terminal Mode Navigation -->
+    <div class="terminal-nav-bar">
+      <div class="nav-tabs-left">
+        <button class="nav-tab-pill active" id="tabBtnStockRadar">
+          <i class="fa-solid fa-crosshairs"></i> Stock Radar
+        </button>
+        <button class="nav-tab-pill" id="tabBtnIndexRadar">
+          <i class="fa-solid fa-chart-pie"></i> Index Macro Radar (NIFTY / BANK NIFTY / SENSEX)
+          <span class="live-dot" style="margin-left:6px; width:6px; height:6px;"></span>
+        </button>
+        <button class="nav-tab-pill" id="tabBtnGlobalRadar">
+          <i class="fa-solid fa-earth-americas"></i> Global Cues & Transmission
+        </button>
+      </div>
+      <div class="nav-tabs-right">
+        <span class="market-badge-session" id="currentSessionTag"><i class="fa-solid fa-clock"></i> Market Session Monitor</span>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- SECTION 1: STOCK RADAR -->
+      <div id="stockRadarView">
+        <!-- Watchlists Bar & Controls -->
+        <div class="watchlist-header-bar">
+          <div class="watchlist-tabs" id="watchlistTabs">
+            <!-- Dynamic Watchlist Tabs -->
+          </div>
+          <div class="watchlist-tools">
+            <button class="btn btn-ghost" id="btnNewWatchlist" title="New Watchlist">
+              <i class="fa-solid fa-folder-plus"></i> New List
+            </button>
+            <button class="btn btn-scan" id="btnScanAllNews">
+              <i class="fa-solid fa-newspaper"></i> Scan Overnight News
+            </button>
+            <button class="btn btn-ghost" id="btnRefreshPrices" title="Refresh Live Quotes">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Watchlist Banner -->
+        <div class="watchlist-info-card">
+          <div class="wl-info-left">
+            <h2 id="currentWlName">Watchlist</h2>
+            <p id="currentWlDesc">Technical setups ready for overnight monitoring & trigger alerts</p>
+          </div>
+          <div class="wl-stats">
+            <div class="stat-box">
+              <span class="stat-label">Total Setups</span>
+              <span class="stat-value" id="statTotalSetups">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Alerts Armed</span>
+              <span class="stat-value text-accent" id="statArmedAlerts">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Overnight News</span>
+              <span class="stat-value text-bullish" id="statOvernightNews">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock Cards Grid -->
+        <div class="stocks-grid" id="stocksGrid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- SECTION 2: DEDICATED INDEX & MACRO RADAR -->
+      <div id="indexRadarView" style="display:none;">
+        <!-- Index Cards Overview Grid -->
+        <div class="index-overview-grid" id="indexOverviewGrid">
+          <!-- NIFTY 50, BANK NIFTY, SENSEX cards rendered here -->
+        </div>
+
+        <!-- Index Control Bar (Active Index Selector & Timing Session Filter) -->
+        <div class="index-control-bar">
+          <div class="index-tabs-pills" id="indexSelectorTabs">
+            <button class="idx-tab-btn active" data-index="NIFTY50">
+              <i class="fa-solid fa-chart-line"></i> NIFTY 50
+            </button>
+            <button class="idx-tab-btn" data-index="BANKNIFTY">
+              <i class="fa-solid fa-building-columns"></i> BANK NIFTY
+            </button>
+            <button class="idx-tab-btn" data-index="SENSEX">
+              <i class="fa-solid fa-landmark"></i> SENSEX
+            </button>
+          </div>
+
+          <div class="session-filter-pills" id="sessionFilterPills">
+            <button class="session-pill active" data-session="all">
+              <i class="fa-solid fa-layer-group"></i> All News
+            </button>
+            <button class="session-pill" data-session="overnight">
+              <i class="fa-solid fa-moon"></i> Overnight & Pre-Open
+            </button>
+            <button class="session-pill" data-session="live">
+              <i class="fa-solid fa-bolt"></i> Live Trading Session
+            </button>
+            <button class="session-pill" data-session="post_market">
+              <i class="fa-solid fa-sun"></i> Post-Market Wrap
+            </button>
+            <button class="btn btn-sm btn-scan" id="btnScanIndexNewsManual" title="Force Refresh Index News Now">
+              <i class="fa-solid fa-arrows-rotate"></i> Scan Latest
+            </button>
+          </div>
+        </div>
+
+        <!-- Index Deep Price Movement Analysis Box -->
+        <div class="index-analysis-card" id="indexAnalysisCard">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Index News Stream -->
+        <div class="index-news-stream-header">
+          <div class="stream-title">
+            <i class="fa-solid fa-newspaper"></i>
+            <span id="indexStreamTitle">News Catalysts Affecting NIFTY 50</span>
+          </div>
+          <span class="stream-count" id="indexStreamCount">0 Articles</span>
+        </div>
+
+        <div class="news-list-container" id="indexNewsList">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- SECTION 3: GLOBAL CUES & INDIAN MARKET TRANSMISSION -->
+      <div id="globalRadarView" style="display:none;">
+        <!-- Global Barometer Banner -->
+        <div class="global-barometer-banner" id="globalBarometerBanner">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Global Market Grid (US, Asia, Macro Barometer) -->
+        <div class="global-market-grid" id="globalMarketGrid">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Global Transmission Channels to Indian Markets -->
+        <div class="transmission-section">
+          <div class="stream-title" style="margin-bottom:12px;">
+            <i class="fa-solid fa-network-wired" style="color:var(--accent-cyan);"></i>
+            <span>Global Macro Transmission Channels to Indian Stock Market</span>
+          </div>
+          <div class="transmission-grid" id="transmissionGrid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Global News Stream -->
+        <div class="index-news-stream-header" style="margin-top:24px;">
+          <div class="stream-title">
+            <i class="fa-solid fa-earth-americas"></i>
+            <span>Breaking Global News & Impact on Indian Sectors</span>
+          </div>
+          <button class="btn btn-sm btn-scan" id="btnRefreshGlobalNews">
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh Global News
+          </button>
+        </div>
+
+        <div class="news-list-container" id="globalNewsList">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Status -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>⚡ <b>Auto Scanner:</b> Active every 25s</span>
+        <span>•</span>
+        <span>🔔 <b>Telegram Alerts:</b> <span id="tgStatusBadge" class="badge-status-off">Disabled</span></span>
+      </div>
+      <div class="footer-right">
+        <span>Indian Market Hours: 09:15 AM - 03:30 PM IST (Pre-Market 09:00 - 09:08 AM)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Add/Edit Stock Setup Modal -->
+  <div class="modal-overlay" id="stockModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="stockModalTitle"><i class="fa-solid fa-chart-line"></i> Add Technical Setup to Radar</h3>
+        <button class="btn-close" id="btnCloseStockModal">&times;</button>
+      </div>
+      <form id="stockForm">
+        <input type="hidden" id="editStockId" value="">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label>NSE / BSE Stock Symbol *</label>
+            <input type="text" id="inputSymbol" placeholder="e.g. RELIANCE, TATAMOTORS, INFY, DIXON" required autocomplete="off" uppercase>
+            <small class="form-hint">Type the plain ticker without .NS or .BO</small>
+          </div>
+          <div class="form-group flex-1">
+            <label>Exchange</label>
+            <select id="inputExchange">
+              <option value="NSE" selected>NSE</option>
+              <option value="BSE">BSE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label>Technical Pattern / Setup</label>
+            <input type="text" id="inputPattern" placeholder="e.g. Cup & Handle Breakout, 200 EMA Bounce, Trendline Breakout">
+          </div>
+          <div class="form-group flex-1">
+            <label>Timeframe</label>
+            <select id="inputTimeframe">
+              <option value="Daily" selected>Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="4-Hour">4-Hour</option>
+              <option value="15-Min">15-Min Intraday</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Trigger Alert Price (₹) *</label>
+            <input type="number" step="0.05" id="inputTriggerPrice" placeholder="e.g. 1420.00" required>
+          </div>
+          <div class="form-group flex-1">
+            <label>Alert Trigger Condition</label>
+            <select id="inputCondition">
+              <option value="crosses_above" selected>Price Crosses Above ↗</option>
+              <option value="crosses_below">Price Crosses Below ↘</option>
+              <option value="near_1_percent">Within 1% Proximity 🎯</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Target Price (₹)</label>
+            <input type="number" step="0.05" id="inputTargetPrice" placeholder="e.g. 1550.00">
+          </div>
+          <div class="form-group flex-1">
+            <label>Stop Loss (₹)</label>
+            <input type="number" step="0.05" id="inputStopLoss" placeholder="e.g. 1360.00">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>My Technical Analysis Notes & Game Plan</label>
+          <textarea id="inputNotes" rows="3" placeholder="e.g. Weekly breakout retest completed with above-average volume. Wait for 15-min candle close above 1420 before opening full swing position. If overnight gap-up exceeds 3%, trail stoploss immediately."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelStock">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveStock">
+            <i class="fa-solid fa-check"></i> Save to Radar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Overnight News Inspector Modal -->
+  <div class="modal-overlay" id="newsModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 id="newsModalTitle"><i class="fa-solid fa-newspaper"></i> Overnight & Weekend News Radar</h3>
+          <p id="newsModalSubtitle" class="modal-subtitle">Genuine market-moving catalysts before Indian market open</p>
+        </div>
+        <button class="btn-close" id="btnCloseNewsModal">&times;</button>
+      </div>
+
+      <div class="news-verdict-banner" id="newsVerdictBanner">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Overnight News Price Movement Impact Section -->
+      <div class="news-impact-box" id="newsImpactBox">
+        <!-- Rendered dynamically with price movement impact -->
+      </div>
+
+      <div class="news-section-divider">
+        <span>OVERNIGHT & RECENT HEADLINES</span>
+      </div>
+
+      <div class="news-list-container" id="newsListContainer">
+        <!-- News items -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Telegram Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-bell"></i> Telegram Alerts & Preferences</h3>
+        <button class="btn-close" id="btnCloseSettings">&times;</button>
+      </div>
+      <div class="settings-guide">
+        <div class="guide-badge">100% Free Setup (Takes 60 seconds)</div>
+        <ol>
+          <li>Open Telegram and search for <b>@BotFather</b></li>
+          <li>Send <code>/newbot</code>, choose a name, and copy your <b>Bot Token</b>.</li>
+          <li>Search for <b>@userinfobot</b> on Telegram to get your personal <b>Chat ID</b>.</li>
+          <li>Start your new bot (click Start) and paste the Token & Chat ID below!</li>
+        </ol>
+      </div>
+
+      <form id="settingsForm">
+        <div class="form-group">
+          <label>Telegram Bot Token</label>
+          <input type="text" id="settingTgToken" placeholder="e.g. 123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ">
+        </div>
+        <div class="form-group">
+          <label>Telegram Chat ID</label>
+          <input type="text" id="settingTgChatId" placeholder="e.g. 987654321">
+        </div>
+
+        <div class="form-check-group">
+          <label class="toggle-switch">
+            <input type="checkbox" id="settingTgEnabled">
+            <span class="slider"></span>
+          </label>
+          <span class="toggle-label">Enable Instant Telegram Alerts (Price triggers & overnight catalysts)</span>
+        </div>
+
+        <div class="form-check-group">
+          <label class="toggle-switch">
+            <input type="checkbox" id="settingSoundEnabled" checked>
+            <span class="slider"></span>
+          </label>
+          <span class="toggle-label">Enable In-Browser Audio Notification Bell</span>
+        </div>
+
+        <div class="settings-actions">
+          <button type="button" class="btn btn-secondary" id="btnTestTelegram">
+            <i class="fa-brands fa-telegram"></i> Send Test Message
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Save Settings
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Alert History Modal -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Alert Trigger History</h3>
+        <button class="btn-close" id="btnCloseHistory">&times;</button>
+      </div>
+      <div class="history-actions">
+        <button class="btn btn-sm btn-ghost" id="btnClearHistory">
+          <i class="fa-solid fa-trash"></i> Clear Log
+        </button>
+      </div>
+      <div class="history-list" id="historyList">
+        <!-- Rendered history -->
+      </div>
+    </div>
+  </div>
+
+  <!-- New Watchlist Modal -->
+  <div class="modal-overlay" id="watchlistModal">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-folder-plus"></i> New Watchlist</h3>
+        <button class="btn-close" id="btnCloseWlModal">&times;</button>
+      </div>
+      <form id="watchlistForm">
+        <div class="form-group">
+          <label>Watchlist Name *</label>
+          <input type="text" id="newWlName" placeholder="e.g. Swing Radar, Defence & PSU Plays" required>
+        </div>
+        <div class="form-group">
+          <label>Description (Optional)</label>
+          <input type="text" id="newWlDesc" placeholder="e.g. Setups for the upcoming earnings season">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelNewWl">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Watchlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full Screen TradingView Chart Studio Modal -->
+  <div class="modal-overlay" id="fullChartModal">
+    <div class="modal-card modal-full-screen">
+      <div class="modal-header">
+        <div>
+          <h3 id="fullChartTitle"><i class="fa-solid fa-chart-candlestick"></i> Full Chart Studio: <span id="fullChartSymbol">TCS</span></h3>
+          <p class="modal-subtitle">Interactive candlestick technical analysis with drawings, EMAs, and volume</p>
+        </div>
+        <button class="btn-close" id="btnCloseFullChart">&times;</button>
+      </div>
+      <div id="fullTradingViewContainer" style="width: 100%; height: 75vh; border-radius: 8px; overflow: hidden; background: #121824;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
