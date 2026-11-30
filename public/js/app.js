@@ -460,6 +460,9 @@ function renderStockCards(stocks) {
             <button class="btn btn-sm btn-ghost" style="color:var(--bullish); font-weight:800;" onclick="openLogTradeForStock('${stock.symbol}', ${stock.triggerPrice || stock.cmp || 0}, ${stock.stopLoss || 0}, ${stock.targetPrice || 0}, '${(stock.pattern || 'Technical Breakout').replace(/'/g, "\\'")}', '${stock.exchange || 'NSE'}')">
               <i class="fa-solid fa-book-bookmark"></i> + Trade
             </button>
+            <button class="btn btn-sm btn-ghost" style="color:var(--accent-purple); font-weight:800;" onclick="inspectSmartMoneyFootprint('${stock.symbol}', '${stock.exchange || 'NSE'}')">
+              <i class="fa-solid fa-fingerprint"></i> Footprint
+            </button>
             <button class="btn btn-sm btn-ghost" style="color:var(--accent-cyan);" onclick="inspectFundamentals('${stock.symbol}', '${stock.exchange || 'NSE'}')">
               <i class="fa-solid fa-gem"></i> Fundamentals
             </button>
@@ -2002,18 +2005,117 @@ function renderSmartBadgesHtml(container, data) {
   const sm = data.smartMoney || {};
 
   const rsPillClass = rs.rsScore >= 80 ? 'rs-leader' : 'rs-normal';
-  const rsText = `RS ${rs.rsScore || '--'} (${rs.isLeader ? 'Leader 🚀' : 'Contender'})`;
+  const rsText = `RS ${rs.rsScore || '--'} (${rs.isLeader ? 'Leader 🚀' : 'Contender ⭐'})`;
 
   container.innerHTML = `
-    <span class="smart-pill ${rsPillClass}" title="Mansfield / Minervini Relative Strength vs Nifty 50 over 3M & 6M">
-      <i class="fa-solid fa-gauge-high"></i> ${rsText}
-    </span>
-    <span class="smart-pill" style="background-color:rgba(37,99,235,0.12); color:${sm.volumeColor || 'var(--text-secondary)'}; border:1px solid var(--border-color);" title="Volume multiple vs 20-Day Average Daily Volume">
-      <i class="fa-solid fa-chart-simple"></i> ${sm.volumeBadge || 'Liquidity Normal'}
-    </span>
-    ${sm.isTightBase ? `<span class="smart-pill vcp-tight" title="Volatility Contraction Pattern detected"><i class="fa-solid fa-compress"></i> VCP Tightness</span>` : ''}
+    <div class="smart-footprint-card-box" onclick="inspectSmartMoneyFootprint('${data.symbol}', 'NSE')" title="Click for Institutional Footprint & VCP Diagnostic Deep Dive">
+      <div class="smart-footprint-header">
+        <span class="sf-title"><i class="fa-solid fa-fingerprint" style="color:var(--accent-cyan);"></i> Pillar 3: Smart Money & Footprint</span>
+        <span class="smart-pill ${rsPillClass}"><i class="fa-solid fa-gauge-high"></i> ${rsText}</span>
+      </div>
+      <div class="smart-footprint-metrics">
+        <span style="color:${sm.volumeColor || 'var(--text-primary)'}; font-weight:800;">
+          <i class="fa-solid fa-chart-simple"></i> ${sm.volumeBadge || 'Normal Volume'}
+        </span>
+        <span style="color:var(--text-muted);">•</span>
+        <span style="color:var(--text-secondary);">
+          ADV: <b>${sm.adv20 ? (sm.adv20 / 100000).toFixed(1) + 'L' : '--'}</b>
+        </span>
+        <span style="color:var(--text-muted);">•</span>
+        <span style="color:${sm.isTightBase ? 'var(--warning)' : 'var(--text-secondary)'}; font-weight:700;">
+          <i class="fa-solid fa-compress"></i> ${sm.vcpStatus || 'Consolidation'}
+        </span>
+      </div>
+    </div>
   `;
 }
+
+async function inspectSmartMoneyFootprint(symbol, exchange = 'NSE') {
+  const modal = document.getElementById('smartMoneyModal');
+  const titleSymbol = document.getElementById('smartMoneySymbol');
+  const body = document.getElementById('smartMoneyModalBody');
+  if (!modal || !body) return;
+
+  if (titleSymbol) titleSymbol.textContent = symbol;
+  modal.classList.add('active');
+
+  body.innerHTML = `
+    <div style="text-align:center; padding:40px; color:var(--text-muted);">
+      <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+      <p style="margin-top:10px;">Compiling institutional volume multiple, VCP base contraction, and relative strength...</p>
+    </div>
+  `;
+
+  try {
+    let data = smartAnalysisCache[symbol];
+    if (!data) {
+      const res = await fetch(`/api/stocks/${encodeURIComponent(symbol)}/smart-analysis?exchange=${encodeURIComponent(exchange)}`);
+      data = await res.json();
+      smartAnalysisCache[symbol] = data;
+    }
+
+    const sm = data.smartMoney || {};
+    const rs = data.relativeStrength || {};
+    const volPct = Math.min(250, Math.round((sm.volumeMultiple || 1.0) * 100));
+
+    body.innerHTML = `
+      <div class="smart-modal-grid">
+        <!-- Card 1: Volume vs 20-Day ADV -->
+        <div class="sm-card">
+          <span class="sm-card-title"><i class="fa-solid fa-chart-simple" style="color:var(--bullish);"></i> 1. Volume vs 20-Day ADV</span>
+          <span class="sm-card-val" style="color:${sm.volumeColor || 'var(--text-primary)'};">${sm.volumeMultiple || 1.0}x ADV</span>
+          <div class="sm-progress-bar-bg">
+            <div class="sm-progress-bar-fill" style="width:${Math.min(100, Math.round((volPct / 2.5)))}%; background-color:${sm.volumeColor || 'var(--accent-cyan)'};"></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+            Latest Daily Volume: <b>${(sm.latestVolume ? (sm.latestVolume / 100000).toFixed(2) + ' Lakhs' : '--')}</b><br>
+            20-Day Avg Daily Volume (ADV): <b>${(sm.adv20 ? (sm.adv20 / 100000).toFixed(2) + ' Lakhs' : '--')}</b><br>
+            Pocket Pivot Verdict: <b style="color:${sm.isVolumeSpike ? 'var(--bullish)' : 'var(--text-muted)'};">${sm.isVolumeSpike ? '🔥 Institutional Volume Expansion' : 'Standard Baseline Activity'}</b>
+          </div>
+        </div>
+
+        <!-- Card 2: Volatility Contraction Pattern (VCP) -->
+        <div class="sm-card">
+          <span class="sm-card-title"><i class="fa-solid fa-compress" style="color:var(--warning);"></i> 2. VCP Base Contraction Ratio</span>
+          <span class="sm-card-val" style="color:${sm.isTightBase ? 'var(--bullish)' : 'var(--text-primary)'};">${sm.contractionRatio || 1.0}</span>
+          <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+            5-Day Average Daily Range: <b>${sm.rangeLast5 || '--'}%</b><br>
+            15-Day Average Daily Range: <b>${sm.rangePrior15 || '--'}%</b><br>
+            Coiled Spring Diagnosis: <b style="color:${sm.isTightBase ? 'var(--bullish)' : 'var(--text-primary)'};">${sm.vcpStatus || 'Normal Consolidation'}</b>
+          </div>
+        </div>
+
+        <!-- Card 3: Relative Strength vs Nifty 50 -->
+        <div class="sm-card">
+          <span class="sm-card-title"><i class="fa-solid fa-gauge-high" style="color:var(--accent-cyan);"></i> 3. Minervini Relative Strength</span>
+          <span class="sm-card-val" style="color:${rs.rsScore >= 80 ? 'var(--bullish)' : 'var(--accent-cyan)'};">RS ${rs.rsScore || '--'}</span>
+          <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+            Verdict: <b>${rs.ratingText || 'Good Momentum'}</b><br>
+            3M Alpha vs Nifty 50: <b style="color:${(rs.alphaSpread3M || 0) >= 0 ? 'var(--bullish)' : 'var(--bearish)'};">${(rs.alphaSpread3M || 0) >= 0 ? '+' : ''}${rs.alphaSpread3M || 0}%</b><br>
+            6M Alpha vs Nifty 50: <b style="color:${(rs.alphaSpread6M || 0) >= 0 ? 'var(--bullish)' : 'var(--bearish)'};">${(rs.alphaSpread6M || 0) >= 0 ? '+' : ''}${rs.alphaSpread6M || 0}%</b>
+          </div>
+        </div>
+
+        <!-- Card 4: Institutional Delivery & Composite Score -->
+        <div class="sm-card">
+          <span class="sm-card-title"><i class="fa-solid fa-fingerprint" style="color:var(--accent-purple);"></i> 4. Composite Smart Money Score</span>
+          <span class="sm-card-val" style="color:var(--accent-cyan);">${sm.smartMoneyScore || 75}<span style="font-size:14px; color:var(--text-muted);">/100</span></span>
+          <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+            Estimated Delivery %: <b>${sm.estimatedDeliveryPct || 50}%</b><br>
+            Institutional Footprint: <b>${sm.smartMoneyScore >= 75 ? 'Institutional Accumulation' : 'Neutral Retail Flow'}</b><br>
+            Sector: <b>${rs.sectorId || 'Diversified'}</b>
+          </div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    body.innerHTML = `<div style="padding:30px; text-align:center; color:var(--bearish);">Failed to load smart money analysis: ${err.message}</div>`;
+  }
+}
+
+document.getElementById('btnCloseSmartMoneyModal')?.addEventListener('click', () => {
+  document.getElementById('smartMoneyModal')?.classList.remove('active');
+});
 
 // Pillar 1: Market Regime Engine
 async function loadMarketRegime() {
