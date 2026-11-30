@@ -2613,12 +2613,20 @@ document.getElementById('btnRefreshJournal')?.addEventListener('click', () => {
 // PILLAR 3: SMART MONEY SWING RADAR & BACKTESTED PICKS
 // ============================================================
 window.swingPicksData = [];
+window.allSwingCandidates = [];
 window.activeSwingFilter = 'ALL';
 
-async function loadSwingPicks() {
+async function loadSwingPicks(force = false) {
   const grid = document.getElementById('swingCardsGrid');
   const countBadge = document.getElementById('swingPicksCountBadge');
+  const syncBadge = document.getElementById('swingDailySyncBadge');
+  const refreshBtn = document.getElementById('btnRefreshSwingPicks');
   if (!grid) return;
+
+  if (refreshBtn) {
+    refreshBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Scanning Live Daily Candles...`;
+    refreshBtn.disabled = true;
+  }
 
   if (window.swingPicksData.length === 0) {
     grid.innerHTML = `
@@ -2628,24 +2636,41 @@ async function loadSwingPicks() {
   }
 
   try {
-    const res = await fetch('/api/swing-picks');
+    const url = force ? '/api/swing-picks?force=true' : '/api/swing-picks';
+    const res = await fetch(url);
     const data = await res.json();
     window.swingPicksData = data.picks || [];
+    window.allSwingCandidates = data.allCandidates || [];
 
     if (countBadge) {
-      countBadge.textContent = `${window.swingPicksData.length} Institutional Setups`;
+      countBadge.textContent = `${data.totalPicks || window.swingPicksData.length} Actively Forming Bases (${data.readyCount || 0} On-Deck)`;
+    }
+
+    if (syncBadge && data.lastDailyScanAt) {
+      const scanDate = new Date(data.lastDailyScanAt);
+      const timeStr = scanDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      syncBadge.innerHTML = `<i class="fa-solid fa-check-circle" style="color:#10b981;"></i> Synced: ${timeStr} IST • Auto-Daily at 08:30 AM`;
     }
 
     renderSwingCards();
+
+    if (force) {
+      showToast(`✅ Live scan completed: ${window.swingPicksData.length} stocks actively forming bases!`, 'success');
+    }
   } catch (err) {
     console.error('[SwingRadar] Failed to load swing recommendations:', err);
     grid.innerHTML = `
       <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--bearish);">
         <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
         <p style="margin-top:10px; font-weight:700;">Could not load swing recommendations: ${err.message}</p>
-        <button class="btn btn-secondary" onclick="loadSwingPicks()" style="margin-top:12px;">Try Again</button>
+        <button class="btn btn-secondary" onclick="loadSwingPicks(true)" style="margin-top:12px;">Try Again</button>
       </div>
     `;
+  } finally {
+    if (refreshBtn) {
+      refreshBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Run Live AI Scan Now`;
+      refreshBtn.disabled = false;
+    }
   }
 }
 
@@ -2667,21 +2692,34 @@ function renderSwingCards() {
   const countTag = document.getElementById('swingFilterCountTag');
   if (!grid) return;
 
-  const filtered = (window.activeSwingFilter === 'ALL')
-    ? window.swingPicksData
-    : window.swingPicksData.filter(p => p.patternType === window.activeSwingFilter);
+  let filtered = [];
+  if (window.activeSwingFilter === 'ALL') {
+    filtered = window.swingPicksData;
+  } else if (window.activeSwingFilter === 'READY_ON_DECK') {
+    filtered = window.swingPicksData.filter(p => p.setupState === 'READY_ON_DECK');
+  } else if (window.activeSwingFilter === 'FORMING_VCP_COIL') {
+    filtered = window.swingPicksData.filter(p => p.setupState === 'FORMING_VCP_COIL');
+  } else if (window.activeSwingFilter === 'ALREADY_FORMED_EXTENDED') {
+    filtered = window.allSwingCandidates.filter(p => p.setupState === 'ALREADY_FORMED_EXTENDED');
+  } else {
+    filtered = window.swingPicksData.filter(p => p.patternType === window.activeSwingFilter);
+  }
 
   if (countTag) {
-    countTag.textContent = `Showing ${filtered.length} of ${window.swingPicksData.length} setups`;
+    if (window.activeSwingFilter === 'ALREADY_FORMED_EXTENDED') {
+      countTag.textContent = `Showing ${filtered.length} extended setups (Avoid chasing)`;
+    } else {
+      countTag.textContent = `Showing ${filtered.length} of ${window.swingPicksData.length} forming setups`;
+    }
   }
 
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div style="grid-column:1/-1; text-align:center; padding:50px; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-md);">
         <i class="fa-solid fa-filter fa-2x" style="color:var(--text-muted);"></i>
-        <h4 style="margin:12px 0 4px 0; color:var(--text-primary);">No setups match this filter</h4>
-        <p style="font-size:12px; color:var(--text-secondary);">Try selecting "All Setups" to view all active Pillar 3 institutional recommendations.</p>
-        <button class="btn btn-secondary" onclick="filterSwingPicks('ALL')" style="margin-top:12px;">View All Setups</button>
+        <h4 style="margin:12px 0 4px 0; color:var(--text-primary);">No setups currently match this filter</h4>
+        <p style="font-size:12px; color:var(--text-secondary);">Currently monitoring live daily candles for base contraction.</p>
+        <button class="btn btn-secondary" onclick="filterSwingPicks('ALL')" style="margin-top:12px;">View All Forming Setups</button>
       </div>
     `;
     return;
@@ -2693,10 +2731,13 @@ function renderSwingCards() {
     let stateBadgeText = '🎯 COILING IN BASE';
     if (pick.setupState === 'READY_ON_DECK') {
       stateBadgeClass = 'state-ready';
-      stateBadgeText = '⚡ READY ON-DECK (Near Pivot)';
-    } else if (pick.setupState === 'TRIGGERED') {
+      stateBadgeText = '⚡ STAGE 2: READY ON-DECK (0-1.8% from Pivot)';
+    } else if (pick.setupState === 'FORMING_VCP_COIL') {
+      stateBadgeClass = 'state-coiling';
+      stateBadgeText = '🎯 STAGE 1: COILING IN BASE (1.8-5.5% from Pivot)';
+    } else if (pick.setupState === 'ALREADY_FORMED_EXTENDED') {
       stateBadgeClass = 'state-triggered';
-      stateBadgeText = '🚀 TRIGGERED (Above Pivot)';
+      stateBadgeText = '⚠️ EXTENDED / ALREADY BROKE OUT';
     }
 
     const chgClass = (pick.changePercent >= 0) ? 'text-bullish' : 'text-bearish';
@@ -2717,6 +2758,9 @@ function renderSwingCards() {
           <div class="swing-price-col">
             <span class="swing-cur-price">₹${Number(pick.currentPrice || 0).toFixed(2)}</span>
             <span class="swing-cur-chg ${chgClass}">${chgPrefix}${Number(pick.changePercent || 0).toFixed(2)}%</span>
+            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px;">
+              ${pick.distanceToEntry >= 0 ? `-${pick.distanceToEntry}% to Pivot` : `+${Math.abs(pick.distanceToEntry)}% past Pivot`}
+            </span>
           </div>
         </div>
 
@@ -2729,7 +2773,7 @@ function renderSwingCards() {
             <i class="fa-solid fa-bolt"></i> ${escapeHtml(pick.pillar3.volumeBadge || 'Normal Volume')}
           </span>
           <span class="p3-chip vcp">
-            <i class="fa-solid fa-bullseye"></i> VCP Ratio: ${pick.pillar3.contractionRatio}x (${pick.pillar3.isTightBase ? 'Tight Base' : 'Consolidating'})
+            <i class="fa-solid fa-bullseye"></i> VCP Ratio: ${pick.pillar3.contractionRatio}x (${pick.pillar3.isTightBase ? 'Tight Base' : 'Coiling'})
           </span>
           <span class="p3-chip rs">
             <i class="fa-solid fa-arrow-trend-up"></i> RS: ${pick.pillar3.rsRating}/99 (${escapeHtml(pick.pillar3.rsRatingText || 'Leader')})
@@ -2745,12 +2789,12 @@ function renderSwingCards() {
             <div class="level-cell buy-cell">
               <span class="level-tag" style="color:var(--accent-blue);">WHERE TO BUY</span>
               <span class="level-val" style="color:var(--accent-blue);">₹${Number(pick.entryPrice).toFixed(2)}</span>
-              <span class="level-hint">Pivot Trigger</span>
+              <span class="level-hint">Dynamic Base Pivot</span>
             </div>
             <div class="level-cell sl-cell">
               <span class="level-tag" style="color:var(--bearish);">STOP LOSS (SL)</span>
               <span class="level-val" style="color:var(--bearish);">₹${Number(pick.stopLoss).toFixed(2)}</span>
-              <span class="level-hint">-${pick.stopLossPct}% Risk</span>
+              <span class="level-hint">-${pick.stopLossPct}% Base Support</span>
             </div>
             <div class="level-cell target-cell">
               <span class="level-tag" style="color:var(--bullish);">TARGET 1 (2R)</span>
@@ -2767,7 +2811,7 @@ function renderSwingCards() {
         <!-- Reason to Buy (Institutional Catalyst & Footprint) -->
         <div class="swing-reason-box">
           <div class="reason-header">
-            <i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i> Reason to Buy (Pillar 3 Footprint & Catalyst)
+            <i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i> Reason to Buy (Active Formation & Footprint)
           </div>
           <ul class="reason-bullets">
             ${(pick.reasonToBuy.footprintPoints || []).map(pt => `
@@ -2814,9 +2858,105 @@ function renderSwingCards() {
   }).join('');
 }
 
+// Manual User Search: Analyze Custom Stock for Pillar 3 Base Formation
+async function analyzeCustomStockFormation() {
+  const input = document.getElementById('inputCustomSwingSymbol');
+  const resultArea = document.getElementById('customStockResultArea');
+  const btn = document.getElementById('btnAnalyzeCustomStock');
+  if (!input || !resultArea) return;
+
+  const symbol = (input.value || '').trim().toUpperCase();
+  if (!symbol) {
+    showToast('Please type a stock symbol (e.g. TATAPOWER, TITAN, ZOMATO)', 'warning');
+    input.focus();
+    return;
+  }
+
+  if (btn) {
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking...`;
+    btn.disabled = true;
+  }
+
+  resultArea.style.display = 'block';
+  resultArea.innerHTML = `
+    <div style="padding:20px; text-align:center; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+      <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:var(--accent-cyan);"></i>
+      <p style="margin-top:8px; font-size:12px; color:var(--text-secondary);">Fetching daily candles & testing Pillar 3 formation for ${symbol}...</p>
+    </div>
+  `;
+
+  try {
+    const res = await fetch('/api/swing-picks/scan-custom', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not analyze stock');
+
+    const s = data.setup;
+    const isFormingBadge = s.isForming
+      ? `<span class="badge-status-on" style="background:#10b981; color:#000; font-weight:800; padding:3px 8px; border-radius:4px;">✅ ACTIVELY FORMING (${s.formingStageTitle})</span>`
+      : `<span style="background:#f43f5e; color:#fff; font-weight:800; padding:3px 8px; border-radius:4px; font-size:11px;">⚠️ ${s.formingStageTitle}</span>`;
+
+    resultArea.innerHTML = `
+      <div style="background:var(--bg-card); border:2px solid var(--accent-cyan); border-radius:var(--radius-md); padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <span style="font-size:20px; font-weight:900; font-family:var(--font-mono); color:var(--text-primary);">${s.symbol}</span>
+            <span style="font-size:13px; color:var(--text-secondary); margin-left:8px;">${s.name} (${s.sector})</span>
+          </div>
+          <div>${isFormingBadge}</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-bottom:14px; background:var(--bg-subtle); padding:10px; border-radius:var(--radius-sm);">
+          <div><span style="font-size:10px; color:var(--text-muted);">CURRENT PRICE</span><br><b style="font-family:var(--font-mono); font-size:16px;">₹${s.currentPrice}</b></div>
+          <div><span style="font-size:10px; color:var(--accent-blue);">DYNAMIC PIVOT</span><br><b style="font-family:var(--font-mono); font-size:16px; color:var(--accent-blue);">₹${s.entryPrice}</b></div>
+          <div><span style="font-size:10px; color:var(--bearish);">STOP LOSS</span><br><b style="font-family:var(--font-mono); font-size:16px; color:var(--bearish);">₹${s.stopLoss}</b></div>
+          <div><span style="font-size:10px; color:var(--bullish);">TARGET 1 (2R)</span><br><b style="font-family:var(--font-mono); font-size:16px; color:var(--bullish);">₹${s.target1}</b></div>
+          <div><span style="font-size:10px; color:var(--text-muted);">VCP RATIO</span><br><b style="font-family:var(--font-mono); font-size:16px;">${s.pillar3.contractionRatio}x</b></div>
+          <div><span style="font-size:10px; color:var(--text-muted);">DISTANCE</span><br><b style="font-family:var(--font-mono); font-size:16px;">${s.distanceToEntry}%</b></div>
+        </div>
+
+        <div style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;">
+          <b>Pillar 3 Diagnostic:</b> ${escapeHtml(s.formingStageDesc)} • Backtested Pattern Win Rate: <b>${s.backtest.winRate}%</b>.
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="addCustomScannedStock('${s.symbol}')" style="font-size:12px;">
+            <i class="fa-solid fa-crosshairs"></i> + Add ${s.symbol} to My Radar
+          </button>
+          <button class="btn btn-secondary" onclick="document.getElementById('customStockResultArea').style.display='none'" style="font-size:12px;">
+            Close Preview
+          </button>
+        </div>
+      </div>
+    `;
+
+    // Cache setup in window for 1-click addition
+    window.customScannedSetup = s;
+  } catch (err) {
+    resultArea.innerHTML = `
+      <div style="padding:16px; background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.3); border-radius:var(--radius-sm); color:var(--bearish); font-size:12px;">
+        <i class="fa-solid fa-triangle-exclamation"></i> <b>Analysis Failed:</b> ${err.message}
+      </div>
+    `;
+  } finally {
+    if (btn) {
+      btn.innerHTML = `<i class="fa-solid fa-microchip"></i> Check Formation Status`;
+      btn.disabled = false;
+    }
+  }
+}
+
+async function addCustomScannedStock(symbol) {
+  if (!window.customScannedSetup || window.customScannedSetup.symbol !== symbol) return;
+  await addSwingPickToRadar(symbol, window.customScannedSetup);
+}
+
 // 1-Click: Add suggested pick to Active Watchlist
-async function addSwingPickToRadar(symbol) {
-  const pick = window.swingPicksData.find(p => p.symbol.toUpperCase() === symbol.toUpperCase());
+async function addSwingPickToRadar(symbol, explicitPick = null) {
+  const pick = explicitPick || window.swingPicksData.find(p => p.symbol.toUpperCase() === symbol.toUpperCase()) || window.allSwingCandidates.find(p => p.symbol.toUpperCase() === symbol.toUpperCase());
   if (!pick) return;
 
   try {
@@ -2837,7 +2977,7 @@ async function addSwingPickToRadar(symbol) {
 
 // 1-Click: Pre-fill and open Trade Journal modal
 function logSwingPickToJournal(symbol) {
-  const pick = window.swingPicksData.find(p => p.symbol.toUpperCase() === symbol.toUpperCase());
+  const pick = window.swingPicksData.find(p => p.symbol.toUpperCase() === symbol.toUpperCase()) || window.allSwingCandidates.find(p => p.symbol.toUpperCase() === symbol.toUpperCase());
   if (!pick) return;
 
   // Open modal
@@ -2909,8 +3049,19 @@ document.getElementById('tabBtnJournal')?.addEventListener('click', () => switch
 document.getElementById('btnQuickJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
 document.getElementById('btnOpenRegimeModal')?.addEventListener('click', () => switchTerminalTab('regimeSectorsView'));
 document.getElementById('btnRefreshSwingPicks')?.addEventListener('click', () => {
-  showToast('Re-scanning Pillar 3 volume footprints...', 'info');
-  loadSwingPicks();
+  showToast('Initiating real-time AI scan across liquid Indian equities...', 'info');
+  loadSwingPicks(true);
+});
+
+document.getElementById('btnAnalyzeCustomStock')?.addEventListener('click', () => {
+  analyzeCustomStockFormation();
+});
+
+document.getElementById('inputCustomSwingSymbol')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    analyzeCustomStockFormation();
+  }
 });
 
 // Update existing tab handlers for indexRadar & globalRadar

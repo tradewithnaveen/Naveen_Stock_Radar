@@ -305,13 +305,28 @@ app.get('/api/stocks/:symbol/smart-analysis', async (req, res) => {
   }
 });
 
-// Pillar 3: AI Smart Money Swing Radar & Backtested Picks
+// Pillar 3: AI Smart Money Swing Radar & Backtested Picks (Filtered for Actively Forming Setups)
 app.get('/api/swing-picks', async (req, res) => {
   try {
-    const recommendations = await swingScannerService.getSwingRecommendations();
+    const force = req.query.force === 'true' || req.query.refresh === 'true';
+    const recommendations = await swingScannerService.getSwingRecommendations(force);
     res.json(recommendations);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Manual Option: Analyze ANY custom stock for Pillar 3 formation status
+app.post('/api/swing-picks/scan-custom', async (req, res) => {
+  try {
+    const { symbol, exchange } = req.body;
+    if (!symbol || !symbol.trim()) {
+      return res.status(400).json({ error: 'Stock symbol is required' });
+    }
+    const evaluation = await swingScannerService.analyzeCustomStock(symbol.trim(), exchange || 'NSE');
+    res.json({ success: true, setup: evaluation });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 

@@ -7,15 +7,29 @@ const globalMarketService = require('./globalMarketService');
 const telegramService = require('./telegramService');
 const marketRegimeService = require('./marketRegimeService');
 const relativeStrengthService = require('./relativeStrengthService');
+const swingScannerService = require('./swingScannerService');
 
 class SchedulerService {
   constructor() {
     this.cronTask = null;
+    this.swingScannerTask = null;
   }
 
   start() {
-    // 08:45 AM IST Monday through Friday
-    // cron syntax: min hour day-of-month month day-of-week
+    // 1. Automatic Daily Pillar 3 Forming Base Scanner at 08:30 AM IST Monday through Friday
+    this.swingScannerTask = cron.schedule('30 8 * * 1-5', async () => {
+      console.log('[Scheduler] ⏰ Running Automatic Daily 08:30 AM Pillar 3 Swing Base Scanner...');
+      try {
+        await swingScannerService.getSwingRecommendations(true);
+      } catch (e) {
+        console.warn('[Scheduler] Daily swing scan error:', e.message);
+      }
+    }, {
+      scheduled: true,
+      timezone: 'Asia/Kolkata'
+    });
+
+    // 2. Pre-Market Email & Telegram Briefing at 08:45 AM IST Monday through Friday
     this.cronTask = cron.schedule('45 8 * * 1-5', async () => {
       console.log('[Scheduler] ⏰ Running Daily 08:45 AM Pre-Market Briefing Job...');
       await this.triggerBriefingNow();
@@ -24,7 +38,7 @@ class SchedulerService {
       timezone: 'Asia/Kolkata'
     });
 
-    console.log('[Scheduler] Daily 08:45 AM IST Pre-Market Briefing scheduler initialized');
+    console.log('[Scheduler] Automated Daily Schedulers active: 08:30 AM Pillar 3 Swing Scanner & 08:45 AM Morning Briefing');
   }
 
   async triggerBriefingNow() {

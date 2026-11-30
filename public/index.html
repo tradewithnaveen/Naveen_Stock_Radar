@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=3.4">
+  <link rel="stylesheet" href="/css/styles.css?v=3.5">
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
@@ -425,17 +425,32 @@
               <h2 class="section-title">
                 <i class="fa-solid fa-bolt" style="color:#f59e0b;"></i> Smart Money Swing Radar (Pillar 3 Engine)
               </h2>
-              <span class="swing-badge-count" id="swingPicksCountBadge">8 Institutional Setups</span>
+              <span class="swing-badge-count" id="swingPicksCountBadge">Actively Forming Bases</span>
+              <span class="swing-badge-auto" id="swingDailySyncBadge" title="Automated daily scan executes every morning at 08:30 AM IST">
+                <i class="fa-solid fa-clock-rotate-left"></i> Auto-Updated Daily at 08:30 AM IST
+              </span>
             </div>
             <p class="section-desc">
-              High-conviction swing trade recommendations analyzed through <b>Pillar 3 (20D Volume vs ADV & Minervini VCP Contraction)</b>. Includes exact buy pivot, invalidation stop loss, multi-target R:R parameters, and multi-year backtested win rates.
+              Curated swing trading recommendations that are <b>ACTIVELY FORMING their Pillar 3 base right now</b> (VCP volatility contraction + volume dry-up). Already extended / triggered stocks are filtered out so you only see pre-breakout setups where you have time to plan risk and execute.
             </p>
           </div>
           <div class="swing-header-actions">
-            <button class="btn btn-secondary" id="btnRefreshSwingPicks">
-              <i class="fa-solid fa-arrows-rotate"></i> Re-Scan Footprints
+            <button class="btn btn-primary" id="btnRefreshSwingPicks" title="Run real-time institutional volume scan on live daily candles">
+              <i class="fa-solid fa-bolt"></i> Run Live AI Scan Now
             </button>
           </div>
+        </div>
+
+        <!-- Manual Custom Stock Lookup Bar -->
+        <div class="swing-manual-lookup-card">
+          <div class="lookup-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass lookup-icon"></i>
+            <input type="text" id="inputCustomSwingSymbol" placeholder="Type ANY NSE symbol (e.g. TATAPOWER, TITAN, ZOMATO, KPITTECH) to check if forming Pillar 3 base..." uppercase>
+            <button class="btn btn-secondary" id="btnAnalyzeCustomStock">
+              <i class="fa-solid fa-microchip"></i> Check Formation Status
+            </button>
+          </div>
+          <div id="customStockResultArea" style="display:none; margin-top:14px;"></div>
         </div>
 
         <!-- Backtesting Telemetry & Statistical Edge Banner -->
@@ -461,25 +476,26 @@
             <span class="sb-sub">Asymmetric Risk-to-Reward</span>
           </div>
           <div class="sb-stat-box">
-            <span class="sb-label">PILLAR 3 FILTER RULES</span>
-            <span class="sb-value" style="font-size:13px; font-weight:700; color:var(--text-primary); line-height:1.4;">
-              VCP &lt; 0.65 | ADV &gt; 1.5x | RS &gt; 75
+            <span class="sb-label">FORMING BASE POLICY</span>
+            <span class="sb-value text-bullish" style="font-size:13px; font-weight:800; line-height:1.4;">
+              Pre-Breakout Only
             </span>
-            <span class="sb-sub">Strict Institutional Supply Exhaustion</span>
+            <span class="sb-sub">Excludes Already Extended / Chased Stocks</span>
           </div>
         </div>
 
         <!-- Filter Pills Bar -->
         <div class="swing-filter-bar">
           <div class="filter-pills-row" id="swingPatternFilterRow">
-            <button class="filter-pill active" data-filter="ALL" onclick="filterSwingPicks('ALL')">All Setups</button>
-            <button class="filter-pill" data-filter="VCP_BREAKOUT" onclick="filterSwingPicks('VCP_BREAKOUT')">🎯 Minervini VCP (74.2% Win Rate)</button>
-            <button class="filter-pill" data-filter="POCKET_PIVOT" onclick="filterSwingPicks('POCKET_PIVOT')">🔥 Pocket Pivot (68.8% Win Rate)</button>
-            <button class="filter-pill" data-filter="HIGH_TIGHT_FLAG" onclick="filterSwingPicks('HIGH_TIGHT_FLAG')">🚀 High Tight Flag (71.5% Win Rate)</button>
-            <button class="filter-pill" data-filter="EMA20_PULLBACK" onclick="filterSwingPicks('EMA20_PULLBACK')">🛡️ 20 EMA Support (65.4% Win Rate)</button>
+            <button class="filter-pill active" data-filter="ALL" onclick="filterSwingPicks('ALL')">All Forming Setups</button>
+            <button class="filter-pill" data-filter="READY_ON_DECK" onclick="filterSwingPicks('READY_ON_DECK')">⚡ Stage 2: Ready On-Deck (0-1.8% from Pivot)</button>
+            <button class="filter-pill" data-filter="FORMING_VCP_COIL" onclick="filterSwingPicks('FORMING_VCP_COIL')">🎯 Stage 1: Coiling in Base (1.8-5.5% from Pivot)</button>
+            <button class="filter-pill" data-filter="VCP_BREAKOUT" onclick="filterSwingPicks('VCP_BREAKOUT')">Minervini VCP Pattern (74.2% Win Rate)</button>
+            <button class="filter-pill" data-filter="POCKET_PIVOT" onclick="filterSwingPicks('POCKET_PIVOT')">Pocket Pivot Accumulation (68.8% Win Rate)</button>
+            <button class="filter-pill" data-filter="ALREADY_FORMED_EXTENDED" onclick="filterSwingPicks('ALREADY_FORMED_EXTENDED')">⚠️ Extended / Already Broke Out</button>
           </div>
           <div class="swing-filter-meta">
-            <span id="swingFilterCountTag" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Showing 8 setups</span>
+            <span id="swingFilterCountTag" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Showing forming setups</span>
           </div>
         </div>
 
@@ -966,6 +982,6 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/js/app.js?v=3.4"></script>
+  <script src="/js/app.js?v=3.5"></script>
 </body>
 </html>
