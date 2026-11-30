@@ -2609,10 +2609,267 @@ document.getElementById('btnRefreshJournal')?.addEventListener('click', () => {
   loadJournalAnalytics();
 });
 
-// App Tab Navigation Engine (5 Workspaces)
+// ============================================================
+// PILLAR 3: SMART MONEY SWING RADAR & BACKTESTED PICKS
+// ============================================================
+window.swingPicksData = [];
+window.activeSwingFilter = 'ALL';
+
+async function loadSwingPicks() {
+  const grid = document.getElementById('swingCardsGrid');
+  const countBadge = document.getElementById('swingPicksCountBadge');
+  if (!grid) return;
+
+  if (window.swingPicksData.length === 0) {
+    grid.innerHTML = `
+      <div class="placeholder-shimmer" style="height:340px; border-radius:var(--radius-md);"></div>
+      <div class="placeholder-shimmer" style="height:340px; border-radius:var(--radius-md);"></div>
+    `;
+  }
+
+  try {
+    const res = await fetch('/api/swing-picks');
+    const data = await res.json();
+    window.swingPicksData = data.picks || [];
+
+    if (countBadge) {
+      countBadge.textContent = `${window.swingPicksData.length} Institutional Setups`;
+    }
+
+    renderSwingCards();
+  } catch (err) {
+    console.error('[SwingRadar] Failed to load swing recommendations:', err);
+    grid.innerHTML = `
+      <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--bearish);">
+        <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+        <p style="margin-top:10px; font-weight:700;">Could not load swing recommendations: ${err.message}</p>
+        <button class="btn btn-secondary" onclick="loadSwingPicks()" style="margin-top:12px;">Try Again</button>
+      </div>
+    `;
+  }
+}
+
+function filterSwingPicks(filterType) {
+  window.activeSwingFilter = filterType;
+  const pills = document.querySelectorAll('#swingPatternFilterRow .filter-pill');
+  pills.forEach(p => {
+    if (p.getAttribute('data-filter') === filterType) {
+      p.classList.add('active');
+    } else {
+      p.classList.remove('active');
+    }
+  });
+  renderSwingCards();
+}
+
+function renderSwingCards() {
+  const grid = document.getElementById('swingCardsGrid');
+  const countTag = document.getElementById('swingFilterCountTag');
+  if (!grid) return;
+
+  const filtered = (window.activeSwingFilter === 'ALL')
+    ? window.swingPicksData
+    : window.swingPicksData.filter(p => p.patternType === window.activeSwingFilter);
+
+  if (countTag) {
+    countTag.textContent = `Showing ${filtered.length} of ${window.swingPicksData.length} setups`;
+  }
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1; text-align:center; padding:50px; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-md);">
+        <i class="fa-solid fa-filter fa-2x" style="color:var(--text-muted);"></i>
+        <h4 style="margin:12px 0 4px 0; color:var(--text-primary);">No setups match this filter</h4>
+        <p style="font-size:12px; color:var(--text-secondary);">Try selecting "All Setups" to view all active Pillar 3 institutional recommendations.</p>
+        <button class="btn btn-secondary" onclick="filterSwingPicks('ALL')" style="margin-top:12px;">View All Setups</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(pick => {
+    // State Badge
+    let stateBadgeClass = 'state-coiling';
+    let stateBadgeText = '🎯 COILING IN BASE';
+    if (pick.setupState === 'READY_ON_DECK') {
+      stateBadgeClass = 'state-ready';
+      stateBadgeText = '⚡ READY ON-DECK (Near Pivot)';
+    } else if (pick.setupState === 'TRIGGERED') {
+      stateBadgeClass = 'state-triggered';
+      stateBadgeText = '🚀 TRIGGERED (Above Pivot)';
+    }
+
+    const chgClass = (pick.changePercent >= 0) ? 'text-bullish' : 'text-bearish';
+    const chgPrefix = (pick.changePercent >= 0) ? '+' : '';
+
+    return `
+      <div class="swing-card">
+        <!-- Header: Identity & Current Quote -->
+        <div class="swing-card-header">
+          <div class="swing-stock-ident">
+            <div class="swing-sym-title">
+              <span class="swing-sym-name">${escapeHtml(pick.symbol)}</span>
+              <span class="swing-sector-badge">${escapeHtml(pick.sector)}</span>
+              <span class="swing-state-badge ${stateBadgeClass}">${stateBadgeText}</span>
+            </div>
+            <div class="swing-co-name">${escapeHtml(pick.name)} • ${escapeHtml(pick.industry)}</div>
+          </div>
+          <div class="swing-price-col">
+            <span class="swing-cur-price">₹${Number(pick.currentPrice || 0).toFixed(2)}</span>
+            <span class="swing-cur-chg ${chgClass}">${chgPrefix}${Number(pick.changePercent || 0).toFixed(2)}%</span>
+          </div>
+        </div>
+
+        <!-- Pillar 3 Footprint Tags Strip -->
+        <div class="swing-p3-strip">
+          <span class="p3-chip highlight">
+            <i class="fa-solid fa-chart-simple"></i> ADV: ${(pick.pillar3.adv20 || 0).toLocaleString()}
+          </span>
+          <span class="p3-chip highlight" style="color:${pick.pillar3.volumeColor || '#00e5ff'};">
+            <i class="fa-solid fa-bolt"></i> ${escapeHtml(pick.pillar3.volumeBadge || 'Normal Volume')}
+          </span>
+          <span class="p3-chip vcp">
+            <i class="fa-solid fa-bullseye"></i> VCP Ratio: ${pick.pillar3.contractionRatio}x (${pick.pillar3.isTightBase ? 'Tight Base' : 'Consolidating'})
+          </span>
+          <span class="p3-chip rs">
+            <i class="fa-solid fa-arrow-trend-up"></i> RS: ${pick.pillar3.rsRating}/99 (${escapeHtml(pick.pillar3.rsRatingText || 'Leader')})
+          </span>
+          <span class="p3-chip">
+            <i class="fa-solid fa-shield-halved"></i> Smart Money: ${pick.pillar3.smartMoneyScore}/100
+          </span>
+        </div>
+
+        <!-- Execution Levels Table -->
+        <div class="swing-levels-box">
+          <div class="swing-levels-grid">
+            <div class="level-cell buy-cell">
+              <span class="level-tag" style="color:var(--accent-blue);">WHERE TO BUY</span>
+              <span class="level-val" style="color:var(--accent-blue);">₹${Number(pick.entryPrice).toFixed(2)}</span>
+              <span class="level-hint">Pivot Trigger</span>
+            </div>
+            <div class="level-cell sl-cell">
+              <span class="level-tag" style="color:var(--bearish);">STOP LOSS (SL)</span>
+              <span class="level-val" style="color:var(--bearish);">₹${Number(pick.stopLoss).toFixed(2)}</span>
+              <span class="level-hint">-${pick.stopLossPct}% Risk</span>
+            </div>
+            <div class="level-cell target-cell">
+              <span class="level-tag" style="color:var(--bullish);">TARGET 1 (2R)</span>
+              <span class="level-val" style="color:var(--bullish);">₹${Number(pick.target1).toFixed(2)}</span>
+              <span class="level-hint">+${pick.target1Pct}% (+2.0R)</span>
+            </div>
+          </div>
+          <div class="level-execution-note">
+            <span><b>Execution:</b> ${escapeHtml(pick.entryTriggerText)} | Zone: ${escapeHtml(pick.entryZone)}</span>
+            <span style="font-family:var(--font-mono); font-weight:800; color:var(--accent-cyan);">${pick.riskRewardRatio} R:R</span>
+          </div>
+        </div>
+
+        <!-- Reason to Buy (Institutional Catalyst & Footprint) -->
+        <div class="swing-reason-box">
+          <div class="reason-header">
+            <i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i> Reason to Buy (Pillar 3 Footprint & Catalyst)
+          </div>
+          <ul class="reason-bullets">
+            ${(pick.reasonToBuy.footprintPoints || []).map(pt => `
+              <li><i class="fa-solid fa-circle-check"></i> <span>${escapeHtml(pt)}</span></li>
+            `).join('')}
+            <li><i class="fa-solid fa-industry" style="color:var(--accent-cyan);"></i> <span><b>Catalyst:</b> ${escapeHtml(pick.reasonToBuy.fundamentalCatalyst || '')}</span></li>
+          </ul>
+        </div>
+
+        <!-- Backtesting Verification & Win Rate -->
+        <div class="swing-backtest-card">
+          <div class="sb-header">
+            <span class="sb-name">
+              <i class="fa-solid fa-microscope" style="color:#f59e0b;"></i> ${escapeHtml(pick.backtest.patternName)}
+            </span>
+            <span class="sb-badge">${pick.backtest.winRate}% WIN RATE</span>
+          </div>
+          <div class="sb-metrics-row">
+            <span class="sb-metric-item">Sample: <b>${pick.backtest.sampleSize} Swings</b></span>
+            <span class="sb-metric-item">Profit Factor: <b>${pick.backtest.profitFactor}</b></span>
+            <span class="sb-metric-item">Avg Win: <b>+${pick.backtest.avgWinR}R</b></span>
+            <span class="sb-metric-item">Expectancy: <b>+${pick.backtest.expectancyR}R</b></span>
+            <span class="sb-metric-item">Avg Hold: <b>${pick.suggestedHolding}</b></span>
+          </div>
+          <div class="sb-thesis-text">
+            "${escapeHtml(pick.backtest.thesis || '')}"
+          </div>
+        </div>
+
+        <!-- Actions: Add to Radar & Log to Journal -->
+        <div class="swing-card-actions">
+          <button class="btn-swing-radar" onclick="addSwingPickToRadar('${pick.symbol}')" title="Copy to your Active Watchlist with alerts">
+            <i class="fa-solid fa-crosshairs"></i> + Add to My Radar
+          </button>
+          <button class="btn-swing-journal" onclick="logSwingPickToJournal('${pick.symbol}')" title="Log this trade in Pillar 5 Journal">
+            <i class="fa-solid fa-book-bookmark"></i> + Journal
+          </button>
+          <button class="btn-swing-journal" onclick="inspectSmartMoneyFootprint('${pick.symbol}', 'NSE')" title="Deep Dive Pillar 3 Footprint">
+            <i class="fa-solid fa-chart-column"></i> P3 Deep Dive
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// 1-Click: Add suggested pick to Active Watchlist
+async function addSwingPickToRadar(symbol) {
+  const pick = window.swingPicksData.find(p => p.symbol.toUpperCase() === symbol.toUpperCase());
+  if (!pick) return;
+
+  try {
+    const res = await fetch('/api/swing-picks/add-to-radar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pick })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Failed to add setup to Radar');
+
+    showToast(`✅ ${pick.symbol} added to your active Radar with 1% near-pivot alert!`, 'success');
+    await loadActiveWatchlistData();
+  } catch (err) {
+    showToast(err.message, 'warning');
+  }
+}
+
+// 1-Click: Pre-fill and open Trade Journal modal
+function logSwingPickToJournal(symbol) {
+  const pick = window.swingPicksData.find(p => p.symbol.toUpperCase() === symbol.toUpperCase());
+  if (!pick) return;
+
+  // Open modal
+  const modal = document.getElementById('logTradeModal');
+  if (!modal) return;
+
+  document.getElementById('editTradeId').value = '';
+  document.getElementById('logTradeForm').reset();
+  document.getElementById('logTradeModalTitle').innerHTML = `<i class="fa-solid fa-book-bookmark"></i> Log Swing Setup (${pick.symbol})`;
+
+  // Prepopulate
+  document.getElementById('jInputSymbol').value = pick.symbol;
+  document.getElementById('jInputExchange').value = 'NSE';
+  document.getElementById('jInputPattern').value = `${pick.patternName} (Pillar 3 Setup)`;
+  document.getElementById('jInputStatus').value = 'OPEN';
+  document.getElementById('jInputEntry').value = pick.entryPrice;
+  document.getElementById('jInputSL').value = pick.stopLoss;
+  document.getElementById('jInputTarget').value = pick.target1;
+  document.getElementById('jInputQty').value = Math.max(1, Math.round(50000 / pick.entryPrice)); // default sensible qty
+  document.getElementById('jInputNotes').value = `[Pillar 3 Swing Setup] Win Rate: ${pick.backtest.winRate}%, Profit Factor: ${pick.backtest.profitFactor}. Thesis: ${pick.reasonToBuy.summary}`;
+  document.getElementById('jExitPriceGroup').style.display = 'none';
+
+  // Trigger sizing update
+  calculateJournalPositionSizing();
+
+  modal.classList.add('active');
+}
+
+// App Tab Navigation Engine (6 Workspaces)
 function switchTerminalTab(targetTab) {
-  const views = ['stockRadarView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
-  const tabBtns = ['tabBtnStockRadar', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
+  const views = ['stockRadarView', 'swingRadarView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
+  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
 
   views.forEach(v => {
     const el = document.getElementById(v);
@@ -2625,7 +2882,10 @@ function switchTerminalTab(targetTab) {
   });
 
   if (targetTab === 'stockRadarView') document.getElementById('tabBtnStockRadar')?.classList.add('active');
-  else if (targetTab === 'regimeSectorsView') {
+  else if (targetTab === 'swingRadarView') {
+    document.getElementById('tabBtnSwingRadar')?.classList.add('active');
+    loadSwingPicks();
+  } else if (targetTab === 'regimeSectorsView') {
     document.getElementById('tabBtnRegimeSectors')?.classList.add('active');
     loadMarketRegime();
     loadSectorRotation();
@@ -2643,10 +2903,15 @@ function switchTerminalTab(targetTab) {
 }
 
 document.getElementById('tabBtnStockRadar')?.addEventListener('click', () => switchTerminalTab('stockRadarView'));
+document.getElementById('tabBtnSwingRadar')?.addEventListener('click', () => switchTerminalTab('swingRadarView'));
 document.getElementById('tabBtnRegimeSectors')?.addEventListener('click', () => switchTerminalTab('regimeSectorsView'));
 document.getElementById('tabBtnJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
 document.getElementById('btnQuickJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
 document.getElementById('btnOpenRegimeModal')?.addEventListener('click', () => switchTerminalTab('regimeSectorsView'));
+document.getElementById('btnRefreshSwingPicks')?.addEventListener('click', () => {
+  showToast('Re-scanning Pillar 3 volume footprints...', 'info');
+  loadSwingPicks();
+});
 
 // Update existing tab handlers for indexRadar & globalRadar
 document.getElementById('tabBtnIndexRadar')?.addEventListener('click', () => switchTerminalTab('indexRadarView'));
@@ -2673,6 +2938,7 @@ document.getElementById('tabBtnGlobalRadar')?.addEventListener('click', () => sw
   loadSectorRotation();
   loadJournalTrades();
   loadJournalAnalytics();
+  loadSwingPicks();
   setInterval(loadMarketRegime, 60000); // refresh market regime every 60s
 
   // Background refresh of quotes every 20s

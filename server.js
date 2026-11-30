@@ -15,6 +15,7 @@ const marketRegimeService = require('./services/marketRegimeService');
 const relativeStrengthService = require('./services/relativeStrengthService');
 const smartMoneyService = require('./services/smartMoneyService');
 const journalService = require('./services/journalService');
+const swingScannerService = require('./services/swingScannerService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -299,6 +300,48 @@ app.get('/api/stocks/:symbol/smart-analysis', async (req, res) => {
       relativeStrength: rsData,
       smartMoney: smartMoney
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Pillar 3: AI Smart Money Swing Radar & Backtested Picks
+app.get('/api/swing-picks', async (req, res) => {
+  try {
+    const recommendations = await swingScannerService.getSwingRecommendations();
+    res.json(recommendations);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 1-Click: Add Swing Pick to Active Radar Watchlist
+app.post('/api/swing-picks/add-to-radar', async (req, res) => {
+  try {
+    const { pick } = req.body;
+    if (!pick || !pick.symbol) {
+      return res.status(400).json({ error: 'Pick details are required' });
+    }
+    const activeWl = storage.getActiveWatchlist();
+    const existing = activeWl.stocks.find(s => s.symbol.toUpperCase() === pick.symbol.toUpperCase());
+    if (existing) {
+      return res.status(400).json({ error: `${pick.symbol} is already in your active radar!` });
+    }
+
+    const added = storage.addStockToWatchlist(activeWl.id, {
+      symbol: pick.symbol.toUpperCase(),
+      exchange: 'NSE',
+      name: pick.name || pick.symbol,
+      pattern: `${pick.patternName} (Pillar 3 Setup)`,
+      timeframe: 'Daily',
+      technicalNotes: `[Pillar 3 Swing Setup] Entry: ₹${pick.entryPrice} | SL: ₹${pick.stopLoss} | T1: ₹${pick.target1} | Win Rate: ${pick.backtest?.winRate}% (${pick.backtest?.sampleSize} setups). Reason: ${pick.reasonToBuy?.summary || ''}`,
+      triggerPrice: parseFloat(pick.entryPrice) || 0,
+      alertCondition: 'near_1_percent',
+      targetPrice: parseFloat(pick.target1) || null,
+      stopLoss: parseFloat(pick.stopLoss) || null
+    });
+
+    res.json({ success: true, stock: added, message: `${pick.symbol} successfully added to your Radar with Stage-1 alert monitoring!` });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
