@@ -8,11 +8,13 @@ const telegramService = require('./telegramService');
 const marketRegimeService = require('./marketRegimeService');
 const relativeStrengthService = require('./relativeStrengthService');
 const swingScannerService = require('./swingScannerService');
+const goldenSwingService = require('./goldenSwingService');
 
 class SchedulerService {
   constructor() {
     this.cronTask = null;
     this.swingScannerTask = null;
+    this.goldenSwingTask = null;
   }
 
   start() {
@@ -29,7 +31,20 @@ class SchedulerService {
       timezone: 'Asia/Kolkata'
     });
 
-    // 2. Pre-Market Email & Telegram Briefing at 08:45 AM IST Monday through Friday
+    // 2. Automatic Daily Money Making Swing (EMA 20/200 Golden Cross) Scanner at 08:35 AM IST
+    this.goldenSwingTask = cron.schedule('35 8 * * 1-5', async () => {
+      console.log('[Scheduler] ⏰ Running Automatic Daily 08:35 AM Money Making Swing (EMA 20/200) Scanner...');
+      try {
+        await goldenSwingService.scanMoneyMakingSwings(true);
+      } catch (e) {
+        console.warn('[Scheduler] Daily golden swing scan error:', e.message);
+      }
+    }, {
+      scheduled: true,
+      timezone: 'Asia/Kolkata'
+    });
+
+    // 3. Pre-Market Email & Telegram Briefing at 08:45 AM IST Monday through Friday
     this.cronTask = cron.schedule('45 8 * * 1-5', async () => {
       console.log('[Scheduler] ⏰ Running Daily 08:45 AM Pre-Market Briefing Job...');
       await this.triggerBriefingNow();
@@ -38,7 +53,7 @@ class SchedulerService {
       timezone: 'Asia/Kolkata'
     });
 
-    console.log('[Scheduler] Automated Daily Schedulers active: 08:30 AM Pillar 3 Swing Scanner & 08:45 AM Morning Briefing');
+    console.log('[Scheduler] Automated Daily Schedulers active: 08:30 AM Pillar 3, 08:35 AM Money Making Swing & 08:45 AM Morning Briefing');
   }
 
   async triggerBriefingNow() {

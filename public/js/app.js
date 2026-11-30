@@ -3060,10 +3060,429 @@ function logSwingPickToJournal(symbol) {
   modal.classList.add('active');
 }
 
-// App Tab Navigation Engine (6 Workspaces)
+// ============================================================
+// MONEY MAKING SWING (EMA 20/200 GOLDEN CROSS & RETEST ENGINE)
+// ============================================================
+window.goldenSwingsData = [];
+window.activeGoldenFilter = 'ALL';
+
+async function loadGoldenSwings(force = false) {
+  const grid = document.getElementById('goldenCardsGrid');
+  const countBadge = document.getElementById('goldenSetupsCountBadge');
+  const syncBadge = document.getElementById('goldenDailySyncBadge');
+  const refreshBtn = document.getElementById('btnRefreshGoldenSwings');
+  if (!grid) return;
+
+  if (refreshBtn) {
+    refreshBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Scanning Indices & Sub-Indices...`;
+    refreshBtn.disabled = true;
+  }
+
+  if (window.goldenSwingsData.length === 0) {
+    grid.innerHTML = `
+      <div class="placeholder-shimmer" style="height:340px; border-radius:var(--radius-md);"></div>
+      <div class="placeholder-shimmer" style="height:340px; border-radius:var(--radius-md);"></div>
+    `;
+  }
+
+  try {
+    const url = force ? '/api/money-making-swings?force=true' : '/api/money-making-swings';
+    const res = await fetch(url);
+    const data = await res.json();
+    window.goldenSwingsData = data.setups || [];
+
+    if (countBadge) {
+      countBadge.textContent = `${window.goldenSwingsData.length} Golden Cross Retests (${data.testingEma20Count || 0} on 20 EMA, ${data.testingEma200Count || 0} on 200 EMA)`;
+    }
+
+    if (syncBadge && data.lastDailyScanAt) {
+      const scanDate = new Date(data.lastDailyScanAt);
+      const timeStr = scanDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      syncBadge.innerHTML = `<i class="fa-solid fa-check-circle" style="color:#10b981;"></i> Synced: ${timeStr} IST • Auto-Daily at 08:35 AM`;
+    }
+
+    renderGoldenCards();
+
+    if (force) {
+      showToast(`✅ Money Making Swing scan completed: Found ${window.goldenSwingsData.length} stocks in Golden Cross testing EMAs!`, 'success');
+    }
+  } catch (err) {
+    console.error('[GoldenSwing] Failed to load setups:', err);
+    grid.innerHTML = `
+      <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--bearish);">
+        <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+        <p style="margin-top:10px; font-weight:700;">Could not load Money Making Swing setups: ${err.message}</p>
+        <button class="btn btn-secondary" onclick="loadGoldenSwings(true)" style="margin-top:12px;">Try Again</button>
+      </div>
+    `;
+  } finally {
+    if (refreshBtn) {
+      refreshBtn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Run Live EMA Scan Now`;
+      refreshBtn.disabled = false;
+    }
+  }
+}
+
+function filterGoldenSwings(filterType) {
+  window.activeGoldenFilter = filterType;
+  const pills = document.querySelectorAll('#goldenFilterRow .filter-pill');
+  pills.forEach(p => {
+    if (p.getAttribute('data-filter') === filterType) {
+      p.classList.add('active');
+    } else {
+      p.classList.remove('active');
+    }
+  });
+  renderGoldenCards();
+}
+
+function renderGoldenCards() {
+  const grid = document.getElementById('goldenCardsGrid');
+  const countTag = document.getElementById('goldenFilterCountTag');
+  if (!grid) return;
+
+  let filtered = [];
+  if (window.activeGoldenFilter === 'ALL') {
+    filtered = window.goldenSwingsData;
+  } else {
+    filtered = window.goldenSwingsData.filter(s => s.testType === window.activeGoldenFilter);
+  }
+
+  if (countTag) {
+    countTag.textContent = `Showing ${filtered.length} of ${window.goldenSwingsData.length} Golden Cross Retest Setups`;
+  }
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1; text-align:center; padding:50px; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-md);">
+        <i class="fa-solid fa-filter fa-2x" style="color:var(--text-muted);"></i>
+        <h4 style="margin:12px 0 4px 0; color:var(--text-primary);">No stocks currently testing this specific EMA</h4>
+        <p style="font-size:12px; color:var(--text-secondary);">Currently monitoring 35+ major Indian index and sub-index constituents for EMA touchpoints.</p>
+        <button class="btn btn-secondary" onclick="filterGoldenSwings('ALL')" style="margin-top:12px;">View All Golden Setups</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(pick => {
+    const chgClass = (pick.changePercent >= 0) ? 'text-bullish' : 'text-bearish';
+    const chgPrefix = (pick.changePercent >= 0) ? '+' : '';
+
+    return `
+      <div class="swing-card">
+        <!-- Header -->
+        <div class="swing-card-header">
+          <div class="swing-stock-ident">
+            <div class="swing-sym-title">
+              <span class="swing-sym-name">${escapeHtml(pick.symbol)}</span>
+              <span class="swing-sector-badge">${escapeHtml(pick.sector)}</span>
+              <span class="swing-state-badge" style="background:${pick.testBadgeColor}20; color:${pick.testBadgeColor}; border:1px solid ${pick.testBadgeColor}50;">
+                ${escapeHtml(pick.testBadgeText)}
+              </span>
+            </div>
+            <div class="swing-co-name">${escapeHtml(pick.name)} • ${escapeHtml(pick.index)}</div>
+            <!-- Interlock Badges -->
+            <div class="swing-interlock-strip">
+              <span class="interlock-chip regime-chip" style="color:#10b981;">
+                <i class="fa-solid fa-arrow-trend-up"></i> Golden Crossover (EMA 20 > 200)
+              </span>
+              <span class="interlock-chip sector-chip">
+                <i class="fa-solid fa-arrows-spin"></i> ${escapeHtml(pick.sectorRank)}
+              </span>
+              <span class="interlock-chip tcount-chip">
+                <i class="fa-solid fa-chart-line"></i> Spread: +${pick.goldenSpreadPct}%
+              </span>
+            </div>
+          </div>
+          <div class="swing-price-col">
+            <span class="swing-cur-price">₹${Number(pick.currentPrice || 0).toFixed(2)}</span>
+            <span class="swing-cur-chg ${chgClass}">${chgPrefix}${Number(pick.changePercent || 0).toFixed(2)}%</span>
+            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px;">
+              ${pick.testDistancePct >= 0 ? `+${pick.testDistancePct}% from EMA` : `${pick.testDistancePct}% from EMA`}
+            </span>
+          </div>
+        </div>
+
+        <!-- Visual EMA 20 vs EMA 200 Telemetry Meter -->
+        <div class="ema-meter-box">
+          <div class="ema-meter-grid">
+            <div class="ema-meter-item">
+              <span class="ema-meter-label">20-DAY EMA</span>
+              <span class="ema-meter-val" style="color:#00e5ff;">₹${Number(pick.ema20).toFixed(2)}</span>
+              <span style="font-size:10px; color:var(--text-muted);">${pick.distToEma20Pct >= 0 ? '+' : ''}${pick.distToEma20Pct}%</span>
+            </div>
+            <div class="ema-meter-item">
+              <span class="ema-meter-label">200-DAY EMA</span>
+              <span class="ema-meter-val" style="color:#f59e0b;">₹${Number(pick.ema200).toFixed(2)}</span>
+              <span style="font-size:10px; color:var(--text-muted);">${pick.distToEma200Pct >= 0 ? '+' : ''}${pick.distToEma200Pct}%</span>
+            </div>
+            <div class="ema-meter-item">
+              <span class="ema-meter-label">GOLDEN SPREAD</span>
+              <span class="ema-meter-val text-bullish">+${pick.goldenSpreadPct}%</span>
+              <span style="font-size:10px; color:var(--bullish);">Bull Trend</span>
+            </div>
+            <div class="ema-meter-item">
+              <span class="ema-meter-label">TEST DISTANCE</span>
+              <span class="ema-meter-val" style="color:${pick.testBadgeColor};">${pick.testDistancePct >= 0 ? '+' : ''}${pick.testDistancePct}%</span>
+              <span style="font-size:10px; color:var(--accent-cyan);">At Support</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Execution Levels Table -->
+        <div class="swing-levels-box">
+          <div class="swing-levels-grid">
+            <div class="level-cell buy-cell">
+              <span class="level-tag" style="color:var(--accent-blue);">WHERE TO BUY</span>
+              <span class="level-val" style="color:var(--accent-blue);">₹${Number(pick.entryPrice).toFixed(2)}</span>
+              <span class="level-hint">Rebound Confirmation</span>
+            </div>
+            <div class="level-cell sl-cell">
+              <span class="level-tag" style="color:var(--bearish);">STOP LOSS (SL)</span>
+              <span class="level-val" style="color:var(--bearish);">₹${Number(pick.stopLoss).toFixed(2)}</span>
+              <span class="level-hint">-${pick.stopLossPct}% Below Tested EMA</span>
+            </div>
+            <div class="level-cell target-cell">
+              <span class="level-tag" style="color:var(--bullish);">TRANCHE 1 (2R)</span>
+              <span class="level-val" style="color:var(--bullish);">₹${Number(pick.target1).toFixed(2)}</span>
+              <span class="level-hint">+${pick.target1Pct}% (De-Risk 50%)</span>
+            </div>
+          </div>
+          <div class="level-execution-note">
+            <span><b>Execution:</b> ${escapeHtml(pick.entryTriggerText)} | Zone: ${escapeHtml(pick.entryZone)}</span>
+            <span style="font-family:var(--font-mono); font-weight:800; color:var(--accent-cyan);">${pick.riskRewardRatio}</span>
+          </div>
+        </div>
+
+        <!-- Dual-Tranche Plan -->
+        <div class="swing-dual-tranche-box">
+          <div class="tranche-header">
+            <i class="fa-solid fa-arrows-split-up-and-left" style="color:var(--bullish);"></i> Dual-Tranche Institutional Exit Strategy
+          </div>
+          <div class="tranche-steps-grid">
+            <div class="tranche-step-card">
+              <div class="t-title" style="color:var(--bullish);">
+                <span>1. De-Risk 50% Position</span>
+                <b>${pick.dualTranchePlan?.tranche1?.gainPct || '+8%'}</b>
+              </div>
+              <div class="t-rule">${escapeHtml(pick.dualTranchePlan?.tranche1?.rule || 'Sell 50% at 2R target and move SL to cost.')}</div>
+            </div>
+            <div class="tranche-step-card">
+              <div class="t-title" style="color:var(--accent-blue);">
+                <span>2. Trend Runner 50%</span>
+                <b>Trail 20 EMA</b>
+              </div>
+              <div class="t-rule">${escapeHtml(pick.dualTranchePlan?.tranche2?.rule || 'Hold 50% while closing daily above rising 20 EMA.')}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reason to Buy & Golden Cross Analysis -->
+        <div class="swing-reason-box">
+          <div class="reason-header">
+            <i class="fa-solid fa-coins" style="color:#10b981;"></i> Money Making Swing Edge (Golden Cross &amp; EMA Retest)
+          </div>
+          <ul class="reason-bullets">
+            ${(pick.reasonToBuy.footprintPoints || []).map(pt => `
+              <li><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <span>${escapeHtml(pt)}</span></li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <!-- Backtesting Verification Card -->
+        <div class="swing-backtest-card" style="background:rgba(16,185,129,0.06); border-color:rgba(16,185,129,0.25);">
+          <div class="sb-header">
+            <span class="sb-name">
+              <i class="fa-solid fa-microscope" style="color:#10b981;"></i> ${escapeHtml(pick.backtest.strategyName)}
+            </span>
+            <span class="sb-badge" style="background:#10b981; color:#000;">${pick.backtest.winRate}% WIN RATE</span>
+          </div>
+          <div class="sb-metrics-row">
+            <span class="sb-metric-item">Sample: <b>${pick.backtest.sampleSize} Swings</b></span>
+            <span class="sb-metric-item">Profit Factor: <b>${pick.backtest.profitFactor}</b></span>
+            <span class="sb-metric-item">Avg Win: <b>+${pick.backtest.avgWinR}R</b></span>
+            <span class="sb-metric-item">Expectancy: <b>+${pick.backtest.expectancyR}R</b></span>
+            <span class="sb-metric-item">Avg Hold: <b>${pick.backtest.holdingPeriodDays}</b></span>
+          </div>
+          <div class="sb-thesis-text">
+            "${escapeHtml(pick.backtest.thesis || '')}"
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="swing-card-actions">
+          <button class="btn-swing-radar" onclick="addGoldenPickToRadar('${pick.symbol}')" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff;" title="Copy to active Radar watchlist with alert monitoring">
+            <i class="fa-solid fa-crosshairs"></i> + Add to My Radar
+          </button>
+          <button class="btn-swing-journal" onclick="logGoldenPickToJournal('${pick.symbol}')" title="Log in Pillar 5 Trade Journal">
+            <i class="fa-solid fa-book-bookmark"></i> + Journal
+          </button>
+          <button class="btn-swing-journal" onclick="inspectSmartMoneyFootprint('${pick.symbol}', 'NSE')" title="Deep Dive Volume Footprint">
+            <i class="fa-solid fa-chart-column"></i> P3 Deep Dive
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Manual User Search: Analyze Custom Stock for Golden Cross & EMA Retest
+async function analyzeCustomGoldenFormation() {
+  const input = document.getElementById('inputCustomGoldenSymbol');
+  const resultArea = document.getElementById('customGoldenResultArea');
+  const btn = document.getElementById('btnAnalyzeCustomGolden');
+  if (!input || !resultArea) return;
+
+  const symbol = (input.value || '').trim().toUpperCase();
+  if (!symbol) {
+    showToast('Please type a stock symbol (e.g. RELIANCE, DRREDDY, JSWSTEEL)', 'warning');
+    input.focus();
+    return;
+  }
+
+  if (btn) {
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking EMAs...`;
+    btn.disabled = true;
+  }
+
+  resultArea.style.display = 'block';
+  resultArea.innerHTML = `
+    <div style="padding:20px; text-align:center; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+      <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:#10b981;"></i>
+      <p style="margin-top:8px; font-size:12px; color:var(--text-secondary);">Calculating 1-year daily candles & testing EMA 20/200 Golden Cross for ${symbol}...</p>
+    </div>
+  `;
+
+  try {
+    const res = await fetch('/api/money-making-swings/scan-custom', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not analyze stock');
+
+    const s = data.setup;
+    if (!s.qualifies) {
+      resultArea.innerHTML = `
+        <div style="padding:16px; background:rgba(244,63,94,0.08); border:1px solid rgba(244,63,94,0.3); border-radius:var(--radius-sm); color:var(--text-primary); font-size:12px;">
+          <b style="color:var(--bearish);">${s.symbol}: Does not qualify for Money Making Swing</b><br>
+          <span style="color:var(--text-secondary);">${escapeHtml(s.reason)}</span>
+        </div>
+      `;
+      return;
+    }
+
+    resultArea.innerHTML = `
+      <div style="background:var(--bg-card); border:2px solid #10b981; border-radius:var(--radius-md); padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <span style="font-size:20px; font-weight:900; font-family:var(--font-mono); color:var(--text-primary);">${s.symbol}</span>
+            <span style="font-size:13px; color:var(--text-secondary); margin-left:8px;">${s.name} (${s.sector})</span>
+          </div>
+          <div>
+            <span style="background:#10b981; color:#000; font-weight:800; padding:4px 10px; border-radius:4px; font-size:11px;">
+              ✅ ${escapeHtml(s.testBadgeText)}
+            </span>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px; background:var(--bg-subtle); padding:10px; border-radius:var(--radius-sm);">
+          <div><span style="font-size:10px; color:var(--text-muted);">CURRENT PRICE</span><br><b style="font-family:var(--font-mono); font-size:16px;">₹${s.currentPrice}</b></div>
+          <div><span style="font-size:10px; color:#00e5ff;">EMA 20</span><br><b style="font-family:var(--font-mono); font-size:16px; color:#00e5ff;">₹${s.ema20}</b></div>
+          <div><span style="font-size:10px; color:#f59e0b;">EMA 200</span><br><b style="font-family:var(--font-mono); font-size:16px; color:#f59e0b;">₹${s.ema200}</b></div>
+          <div><span style="font-size:10px; color:var(--bullish);">GOLDEN SPREAD</span><br><b style="font-family:var(--font-mono); font-size:16px; color:var(--bullish);">+${s.goldenSpreadPct}%</b></div>
+          <div><span style="font-size:10px; color:var(--accent-blue);">WHERE TO BUY</span><br><b style="font-family:var(--font-mono); font-size:16px; color:var(--accent-blue);">₹${s.entryPrice}</b></div>
+          <div><span style="font-size:10px; color:var(--bearish);">STOP LOSS</span><br><b style="font-family:var(--font-mono); font-size:16px; color:var(--bearish);">₹${s.stopLoss}</b></div>
+        </div>
+
+        <div style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;">
+          <b>Analysis:</b> ${escapeHtml(s.reasonToBuy.summary)} • Backtested Strategy Win Rate: <b>${s.backtest.winRate}%</b>.
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="addCustomGoldenStock('${s.symbol}')" style="font-size:12px; background:linear-gradient(135deg, #10b981, #059669);">
+            <i class="fa-solid fa-crosshairs"></i> + Add ${s.symbol} to My Radar
+          </button>
+          <button class="btn btn-secondary" onclick="document.getElementById('customGoldenResultArea').style.display='none'" style="font-size:12px;">
+            Close Preview
+          </button>
+        </div>
+      </div>
+    `;
+
+    window.customGoldenSetup = s;
+  } catch (err) {
+    resultArea.innerHTML = `
+      <div style="padding:16px; background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.3); border-radius:var(--radius-sm); color:var(--bearish); font-size:12px;">
+        <i class="fa-solid fa-triangle-exclamation"></i> <b>Analysis Failed:</b> ${err.message}
+      </div>
+    `;
+  } finally {
+    if (btn) {
+      btn.innerHTML = `<i class="fa-solid fa-microchip"></i> Check EMA Retest Status`;
+      btn.disabled = false;
+    }
+  }
+}
+
+async function addCustomGoldenStock(symbol) {
+  if (!window.customGoldenSetup || window.customGoldenSetup.symbol !== symbol) return;
+  await addGoldenPickToRadar(symbol, window.customGoldenSetup);
+}
+
+// 1-Click: Add Golden Pick to Active Radar Watchlist
+async function addGoldenPickToRadar(symbol, explicitPick = null) {
+  const pick = explicitPick || window.goldenSwingsData.find(s => s.symbol.toUpperCase() === symbol.toUpperCase());
+  if (!pick) return;
+
+  try {
+    const res = await fetch('/api/money-making-swings/add-to-radar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pick })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Failed to add setup to Radar');
+
+    showToast(`✅ ${pick.symbol} added to Radar from Money Making Swing with Stage-1 alert monitoring!`, 'success');
+    await loadActiveWatchlistData();
+  } catch (err) {
+    showToast(err.message, 'warning');
+  }
+}
+
+// 1-Click: Log Golden Pick to Trade Journal
+function logGoldenPickToJournal(symbol) {
+  const pick = window.goldenSwingsData.find(s => s.symbol.toUpperCase() === symbol.toUpperCase());
+  if (!pick) return;
+
+  const modal = document.getElementById('logTradeModal');
+  if (!modal) return;
+
+  document.getElementById('editTradeId').value = '';
+  document.getElementById('logTradeForm').reset();
+  document.getElementById('logTradeModalTitle').innerHTML = `<i class="fa-solid fa-coins" style="color:#10b981;"></i> Log Money Making Swing (${pick.symbol})`;
+
+  document.getElementById('jInputSymbol').value = pick.symbol;
+  document.getElementById('jInputExchange').value = 'NSE';
+  document.getElementById('jInputPattern').value = `Golden Cross & Retest (${pick.testType === 'TESTING_EMA_20' ? '20 EMA' : '200 EMA'})`;
+  document.getElementById('jInputStatus').value = 'OPEN';
+  document.getElementById('jInputEntry').value = pick.entryPrice;
+  document.getElementById('jInputSL').value = pick.stopLoss;
+  document.getElementById('jInputTarget').value = pick.target1;
+  document.getElementById('jInputQty').value = Math.max(1, Math.round(50000 / pick.entryPrice));
+  document.getElementById('jInputNotes').value = `[Money Making Swing] EMA20: ₹${pick.ema20} | EMA200: ₹${pick.ema200} | Win Rate: ${pick.backtest.winRate}%, Profit Factor: ${pick.backtest.profitFactor}. ${pick.reasonToBuy.summary}`;
+  document.getElementById('jExitPriceGroup').style.display = 'none';
+
+  calculateJournalPositionSizing();
+  modal.classList.add('active');
+}
+
+// App Tab Navigation Engine (7 Workspaces)
 function switchTerminalTab(targetTab) {
-  const views = ['stockRadarView', 'swingRadarView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
-  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
+  const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
+  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnMoneyMakingSwing', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
 
   views.forEach(v => {
     const el = document.getElementById(v);
@@ -3079,6 +3498,9 @@ function switchTerminalTab(targetTab) {
   else if (targetTab === 'swingRadarView') {
     document.getElementById('tabBtnSwingRadar')?.classList.add('active');
     loadSwingPicks();
+  } else if (targetTab === 'moneyMakingSwingView') {
+    document.getElementById('tabBtnMoneyMakingSwing')?.classList.add('active');
+    loadGoldenSwings();
   } else if (targetTab === 'regimeSectorsView') {
     document.getElementById('tabBtnRegimeSectors')?.classList.add('active');
     loadMarketRegime();
@@ -3098,6 +3520,7 @@ function switchTerminalTab(targetTab) {
 
 document.getElementById('tabBtnStockRadar')?.addEventListener('click', () => switchTerminalTab('stockRadarView'));
 document.getElementById('tabBtnSwingRadar')?.addEventListener('click', () => switchTerminalTab('swingRadarView'));
+document.getElementById('tabBtnMoneyMakingSwing')?.addEventListener('click', () => switchTerminalTab('moneyMakingSwingView'));
 document.getElementById('tabBtnRegimeSectors')?.addEventListener('click', () => switchTerminalTab('regimeSectorsView'));
 document.getElementById('tabBtnJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
 document.getElementById('btnQuickJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
@@ -3106,15 +3529,28 @@ document.getElementById('btnRefreshSwingPicks')?.addEventListener('click', () =>
   showToast('Initiating real-time AI scan across liquid Indian equities...', 'info');
   loadSwingPicks(true);
 });
+document.getElementById('btnRefreshGoldenSwings')?.addEventListener('click', () => {
+  showToast('Initiating real-time scan across Indian indices for EMA 20/200 Golden Cross retests...', 'info');
+  loadGoldenSwings(true);
+});
 
 document.getElementById('btnAnalyzeCustomStock')?.addEventListener('click', () => {
   analyzeCustomStockFormation();
+});
+document.getElementById('btnAnalyzeCustomGolden')?.addEventListener('click', () => {
+  analyzeCustomGoldenFormation();
 });
 
 document.getElementById('inputCustomSwingSymbol')?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
     analyzeCustomStockFormation();
+  }
+});
+document.getElementById('inputCustomGoldenSymbol')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    analyzeCustomGoldenFormation();
   }
 });
 
@@ -3144,6 +3580,7 @@ document.getElementById('tabBtnGlobalRadar')?.addEventListener('click', () => sw
   loadJournalTrades();
   loadJournalAnalytics();
   loadSwingPicks();
+  loadGoldenSwings();
   setInterval(loadMarketRegime, 60000); // refresh market regime every 60s
 
   // Background refresh of quotes every 20s

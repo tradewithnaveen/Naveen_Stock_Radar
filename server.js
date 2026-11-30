@@ -16,6 +16,7 @@ const relativeStrengthService = require('./services/relativeStrengthService');
 const smartMoneyService = require('./services/smartMoneyService');
 const journalService = require('./services/journalService');
 const swingScannerService = require('./services/swingScannerService');
+const goldenSwingService = require('./services/goldenSwingService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -357,6 +358,65 @@ app.post('/api/swing-picks/add-to-radar', async (req, res) => {
     });
 
     res.json({ success: true, stock: added, message: `${pick.symbol} successfully added to your Radar with Stage-1 alert monitoring!` });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// =================== MONEY MAKING SWING (EMA 20/200 GOLDEN CROSS & RETEST) ===================
+
+// GET /api/money-making-swings
+app.get('/api/money-making-swings', async (req, res) => {
+  try {
+    const force = req.query.force === 'true' || req.query.refresh === 'true';
+    const results = await goldenSwingService.scanMoneyMakingSwings(force);
+    res.json(results);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/money-making-swings/scan-custom
+app.post('/api/money-making-swings/scan-custom', async (req, res) => {
+  try {
+    const { symbol, exchange } = req.body;
+    if (!symbol || !symbol.trim()) {
+      return res.status(400).json({ error: 'Stock symbol is required' });
+    }
+    const evaluation = await goldenSwingService.analyzeCustomStock(symbol.trim(), exchange || 'NSE');
+    res.json({ success: true, setup: evaluation });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// POST /api/money-making-swings/add-to-radar
+app.post('/api/money-making-swings/add-to-radar', async (req, res) => {
+  try {
+    const { pick } = req.body;
+    if (!pick || !pick.symbol) {
+      return res.status(400).json({ error: 'Pick details are required' });
+    }
+    const activeWl = storage.getActiveWatchlist();
+    const existing = activeWl.stocks.find(s => s.symbol.toUpperCase() === pick.symbol.toUpperCase());
+    if (existing) {
+      return res.status(400).json({ error: `${pick.symbol} is already in your active radar!` });
+    }
+
+    const added = storage.addStockToWatchlist(activeWl.id, {
+      symbol: pick.symbol.toUpperCase(),
+      exchange: 'NSE',
+      name: pick.name || pick.symbol,
+      pattern: `Golden Cross & Retest (${pick.testType === 'TESTING_EMA_20' ? '20 EMA' : '200 EMA'})`,
+      timeframe: 'Daily',
+      technicalNotes: `[Money Making Swing] Entry: ₹${pick.entryPrice} | SL: ₹${pick.stopLoss} | T1: ₹${pick.target1} | EMA20: ₹${pick.ema20} | EMA200: ₹${pick.ema200} | Win Rate: ${pick.backtest?.winRate}% (${pick.backtest?.sampleSize} setups). Reason: ${pick.reasonToBuy?.summary || ''}`,
+      triggerPrice: parseFloat(pick.entryPrice) || 0,
+      alertCondition: 'near_1_percent',
+      targetPrice: parseFloat(pick.target1) || null,
+      stopLoss: parseFloat(pick.stopLoss) || null
+    });
+
+    res.json({ success: true, stock: added, message: `${pick.symbol} added to Radar from Money Making Swing with Stage-1 alert monitoring!` });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
