@@ -995,12 +995,22 @@ async function handleStockSubmit(e) {
 async function deleteStock(stockId, symbol) {
   if (!confirm(`Are you sure you want to remove ${symbol} from the radar?`)) return;
   try {
-    const res = await fetch(`/api/stocks/${stockId}`, { method: 'DELETE' });
+    // Optimistic removal from UI immediately
+    if (currentWatchlist && currentWatchlist.stocks) {
+      currentWatchlist.stocks = currentWatchlist.stocks.filter(s => s.id !== stockId && s.symbol !== symbol);
+      renderStockCards(currentWatchlist.stocks);
+      updateSummaryStats(currentWatchlist.stocks);
+    }
+
+    const wlId = currentWatchlist ? currentWatchlist.id : '';
+    const res = await fetch(`/api/stocks/${stockId}?watchlistId=${encodeURIComponent(wlId)}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete');
     showToast(`${symbol} removed from radar`, 'info');
     await loadActiveWatchlistData();
+    await loadWatchlists();
   } catch (err) {
     showToast(err.message, 'error');
+    await loadActiveWatchlistData();
   }
 }
 
@@ -1276,7 +1286,7 @@ if (briefingBtn) {
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to dispatch briefing');
       }
-      showToast('🌅 8:45 AM Pre-Market Briefing sent to your Telegram!', 'success');
+      showToast(data.message || '🌅 8:45 AM Pre-Market Briefing dispatched successfully!', 'success');
     } catch (err) {
       showToast(`Briefing: ${err.message}`, 'error');
     } finally {

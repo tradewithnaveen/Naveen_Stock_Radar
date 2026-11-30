@@ -11,56 +11,7 @@ const DEFAULT_DATA = {
       id: 'wl-default',
       name: 'Monday Breakout Radar',
       description: 'Stocks with strong technical chart setups to track for overnight catalysts',
-      stocks: [
-        {
-          id: 'stock-1',
-          symbol: 'TCS',
-          exchange: 'NSE',
-          name: 'Tata Consultancy Services Ltd',
-          pattern: 'Flag & Pole Breakout',
-          timeframe: 'Daily',
-          technicalNotes: 'Bullish pennant breakout retest at 2570. Watching for IT sector momentum.',
-          triggerPrice: 2600.0,
-          alertCondition: 'crosses_above',
-          targetPrice: 2750.0,
-          stopLoss: 2520.0,
-          alertTriggered: false,
-          lastAlertAt: null,
-          addedAt: new Date().toISOString()
-        },
-        {
-          id: 'stock-2',
-          symbol: 'RELIANCE',
-          exchange: 'NSE',
-          name: 'Reliance Industries Ltd',
-          pattern: 'Support Bounce',
-          timeframe: 'Weekly',
-          technicalNotes: 'Bounced off 200 EMA support with bullish hammer candle. Tracking tariff/telecom news.',
-          triggerPrice: 1310.0,
-          alertCondition: 'crosses_above',
-          targetPrice: 1380.0,
-          stopLoss: 1260.0,
-          alertTriggered: true,
-          lastAlertAt: new Date().toISOString(),
-          addedAt: new Date().toISOString()
-        },
-        {
-          id: 'stock-3',
-          symbol: 'INFY',
-          exchange: 'NSE',
-          name: 'Infosys Ltd',
-          pattern: 'Range Breakout',
-          timeframe: 'Daily',
-          technicalNotes: 'Tight consolidation ahead of US Fed macro cues. Key resistance at 1920.',
-          triggerPrice: 1920.0,
-          alertCondition: 'crosses_above',
-          targetPrice: 2010.0,
-          stopLoss: 1870.0,
-          alertTriggered: false,
-          lastAlertAt: null,
-          addedAt: new Date().toISOString()
-        }
-      ]
+      stocks: []
     },
     {
       id: 'wl-swing',
@@ -295,11 +246,31 @@ class Storage {
 
   updateStock(watchlistId, stockId, updates) {
     const data = this.load();
-    const targetId = watchlistId || data.activeWatchlistId;
-    const wl = data.watchlists.find(w => w.id === targetId);
-    if (!wl) throw new Error('Watchlist not found');
+    let stock = null;
+    let targetWl = null;
 
-    const stock = wl.stocks.find(s => s.id === stockId);
+    // Search targeted watchlist first
+    if (watchlistId) {
+      targetWl = data.watchlists.find(w => w.id === watchlistId);
+      if (targetWl && targetWl.stocks) {
+        stock = targetWl.stocks.find(s => s.id === stockId);
+      }
+    }
+
+    // Fallback: search across all watchlists to prevent watchlist-mismatch errors
+    if (!stock) {
+      for (const wl of data.watchlists) {
+        if (wl.stocks) {
+          const match = wl.stocks.find(s => s.id === stockId);
+          if (match) {
+            stock = match;
+            targetWl = wl;
+            break;
+          }
+        }
+      }
+    }
+
     if (!stock) throw new Error('Stock not found');
 
     if (updates.pattern !== undefined) stock.pattern = updates.pattern;
@@ -333,22 +304,47 @@ class Storage {
 
   deleteStock(watchlistId, stockId) {
     const data = this.load();
-    const wl = data.watchlists.find(w => w.id === (watchlistId || data.activeWatchlistId));
-    if (!wl) throw new Error('Watchlist not found');
+    let deleted = false;
 
-    wl.stocks = wl.stocks.filter(s => s.id !== stockId);
+    // Search and remove across ALL watchlists so there are no ghost stocks or mismatches
+    if (data.watchlists && Array.isArray(data.watchlists)) {
+      data.watchlists.forEach(wl => {
+        if (wl.stocks && Array.isArray(wl.stocks)) {
+          const beforeCount = wl.stocks.length;
+          wl.stocks = wl.stocks.filter(s => s.id !== stockId && s.symbol !== stockId);
+          if (wl.stocks.length < beforeCount) {
+            deleted = true;
+          }
+        }
+      });
+    }
+
     this.save(data);
 
     if (supabase) {
       supabase.from('stocks').delete().eq('id', stockId).then();
     }
 
-    return true;
+    return deleted;
   }
 
   getSettings() {
     const data = this.load();
-    return data.settings;
+    const s = data.settings || {};
+    return {
+      ...s,
+      gmailUser: (process.env.GMAIL_USER || s.gmailUser || 'tradewithnaveen1014@gmail.com').trim(),
+      gmailAppPassword: (process.env.GMAIL_APP_PASSWORD || s.gmailAppPassword || '').trim(),
+      alertRecipientEmail: (process.env.ALERT_RECIPIENT_EMAIL || s.alertRecipientEmail || s.gmailUser || 'tradewithnaveen1014@gmail.com').trim(),
+      emailAlertsEnabled: s.emailAlertsEnabled !== undefined ? s.emailAlertsEnabled : true,
+      telegramBotToken: (process.env.TELEGRAM_BOT_TOKEN || s.telegramBotToken || '').trim(),
+      telegramChatId: (process.env.TELEGRAM_CHAT_ID || s.telegramChatId || '').trim(),
+      telegramAlertsEnabled: s.telegramAlertsEnabled !== undefined ? s.telegramAlertsEnabled : false,
+      soundAlertsEnabled: s.soundAlertsEnabled !== false,
+      browserNotificationsEnabled: s.browserNotificationsEnabled !== false,
+      autoScanOvernightNews: s.autoScanOvernightNews !== false,
+      refreshIntervalSeconds: s.refreshIntervalSeconds || 30
+    };
   }
 
   updateSettings(newSettings) {

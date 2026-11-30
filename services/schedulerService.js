@@ -32,7 +32,10 @@ class SchedulerService {
       const hasTelegram = settings.telegramAlertsEnabled && settings.telegramBotToken && settings.telegramChatId;
 
       if (!hasGmail && !hasTelegram) {
-        return { success: false, error: 'Neither Gmail nor Telegram is configured in Settings. Please set up your Gmail in Settings.' };
+        return {
+          success: false,
+          error: 'Gmail 16-character App Password is not configured. Please open Settings -> enter your 16-letter Gmail App Password -> click Save Settings.'
+        };
       }
 
       const activeWl = storage.getActiveWatchlist();
@@ -100,6 +103,15 @@ class SchedulerService {
       }
 
       const isSuccess = emailResult.success || tgResult.success;
+      let msg = '';
+      if (emailResult.success && tgResult.success) {
+        msg = `🌅 Morning Briefing dispatched to ${settings.alertRecipientEmail || settings.gmailUser} and Telegram!`;
+      } else if (emailResult.success) {
+        msg = `🌅 Morning Briefing dispatched to ${settings.alertRecipientEmail || settings.gmailUser}!`;
+      } else if (tgResult.success) {
+        msg = '🌅 Morning Briefing dispatched to Telegram!';
+      }
+
       if (isSuccess) {
         storage.recordAlert({
           symbol: 'ALL',
@@ -107,12 +119,13 @@ class SchedulerService {
           currentPrice: 0,
           triggerPrice: 0,
           condition: 'briefing',
-          message: `08:45 AM Pre-Market Briefing dispatched via ${emailResult.success ? 'Gmail' : ''} ${tgResult.success ? 'Telegram' : ''}`
+          message: msg
         });
       }
 
       return {
         success: isSuccess,
+        message: msg,
         error: isSuccess ? null : (emailResult.error || tgResult.error || 'Failed to dispatch briefing')
       };
     } catch (err) {

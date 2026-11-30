@@ -191,9 +191,9 @@ app.put('/api/stocks/:id', (req, res) => {
 // Delete stock
 app.delete('/api/stocks/:id', (req, res) => {
   try {
-    const activeWl = storage.getActiveWatchlist();
-    storage.deleteStock(activeWl.id, req.params.id);
-    res.json({ success: true });
+    const watchlistId = req.query.watchlistId || null;
+    const deleted = storage.deleteStock(watchlistId, req.params.id);
+    res.json({ success: true, deleted, id: req.params.id });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -405,19 +405,24 @@ app.post('/api/settings/test-email', async (req, res) => {
   }
 });
 
-// Send Daily Pre-Market Briefing on demand
-app.post('/api/briefing/send-now', async (req, res) => {
+// Send Daily Pre-Market Briefing on demand (supports POST & GET for Vercel Cron)
+const handleSendBriefing = async (req, res) => {
   try {
     const result = await schedulerService.triggerBriefingNow();
     if (result.success) {
-      res.json({ success: true, message: 'Morning Pre-Market Briefing sent to Telegram!' });
+      res.json({
+        success: true,
+        message: result.message || 'Morning Pre-Market Briefing sent successfully!'
+      });
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+};
+app.post('/api/briefing/send-now', handleSendBriefing);
+app.get('/api/briefing/send-now', handleSendBriefing);
 
 // Fallback to index.html for SPA
 app.get('{*path}', (req, res) => {
