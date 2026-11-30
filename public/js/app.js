@@ -1947,7 +1947,7 @@ function initTheme() {
       // Re-render chart instances with updated colors
       if (currentWatchlist && currentWatchlist.stocks) {
         currentWatchlist.stocks.forEach(stock => {
-          renderLightweightChart(stock);
+          renderLightweightCandlestickChart(stock);
         });
       }
     });
