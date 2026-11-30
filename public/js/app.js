@@ -202,10 +202,12 @@ async function loadActiveWatchlistData() {
   try {
     const res = await fetch('/api/watchlist');
     const data = await res.json();
-    currentWatchlist = data.watchlist;
+    currentWatchlist = data.watchlist || { id: 'wl-default', name: 'Monday Breakout Radar', description: 'Stocks with strong technical chart setups to track for overnight catalysts', stocks: [] };
 
-    document.getElementById('currentWlName').textContent = currentWatchlist.name;
-    document.getElementById('currentWlDesc').textContent = currentWatchlist.description || 'Custom technical setups and price triggers';
+    const nameEl = document.getElementById('currentWlName');
+    const descEl = document.getElementById('currentWlDesc');
+    if (nameEl) nameEl.textContent = currentWatchlist.name || 'Watchlist';
+    if (descEl) descEl.textContent = currentWatchlist.description || 'Custom technical setups and price triggers';
 
     renderStockCards(currentWatchlist.stocks || []);
     updateSummaryStats(currentWatchlist.stocks || []);
@@ -215,17 +217,23 @@ async function loadActiveWatchlistData() {
 }
 
 function updateSummaryStats(stocks) {
-  document.getElementById('statTotalSetups').textContent = stocks.length;
-  const armedCount = stocks.filter(s => s.triggerPrice > 0).length;
-  document.getElementById('statArmedAlerts').textContent = armedCount;
+  const list = stocks || [];
+  const statTotal = document.getElementById('statTotalSetups');
+  if (statTotal) statTotal.textContent = list.length;
+
+  const armedCount = list.filter(s => s && s.triggerPrice > 0).length;
+  const statArmed = document.getElementById('statArmedAlerts');
+  if (statArmed) statArmed.textContent = armedCount;
 
   let totalOvernightNews = 0;
-  for (const s of stocks) {
-    if (newsSummaryCache[s.symbol] && newsSummaryCache[s.symbol].overnightCount) {
+  for (const s of list) {
+    if (s && newsSummaryCache[s.symbol] && newsSummaryCache[s.symbol].overnightCount) {
       totalOvernightNews += newsSummaryCache[s.symbol].overnightCount;
     }
   }
-  document.getElementById('statOvernightNews').textContent = totalOvernightNews;
+
+  const statNews = document.getElementById('statOvernightNews');
+  if (statNews) statNews.textContent = totalOvernightNews;
 }
 
 // Render Stock Cards
@@ -1926,6 +1934,18 @@ function updateMarketSessionTag() {
     tagEl.innerHTML = '<i class="fa-solid fa-sun text-accent"></i> Post-Market Wrap (FII/DII Cash Flow)';
   } else {
     tagEl.innerHTML = '<i class="fa-solid fa-moon text-warning"></i> Overnight Pre-Market Phase';
+  }
+}
+
+function updateThemeIcon(theme) {
+  const icon = document.getElementById('themeIcon');
+  if (!icon) return;
+  if (theme === 'dark') {
+    icon.className = 'fa-solid fa-sun';
+    if (icon.style) icon.style.color = '#f59e0b';
+  } else {
+    icon.className = 'fa-solid fa-moon';
+    if (icon.style) icon.style.color = 'var(--text-secondary)';
   }
 }
 
