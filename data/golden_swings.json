@@ -1,0 +1,479 @@
+{
+  "scanTime": "2026-11-30T16:45:11.159Z",
+  "lastDailyScanAt": "2026-11-30T16:45:11.160Z",
+  "totalUniverseScanned": 36,
+  "totalSetupsFound": 6,
+  "testingEma20Count": 5,
+  "testingEma200Count": 0,
+  "dualConfluenceCount": 1,
+  "marketRegime": {
+    "trafficLight": "GREEN",
+    "title": "🟢 Full Risk-On (Bullish Momentum)",
+    "isRiskOff": false,
+    "regimeDirective": "🟢 Market Tide Bullish: Golden Cross EMA pullbacks offer pristine high-probability entries."
+  },
+  "setups": [
+    {
+      "id": "golden-adanient-1796057109816",
+      "symbol": "ADANIENT",
+      "name": "Adani Enterprises",
+      "index": "NIFTY 50 / NIFTY INFRA",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "qualifies": true,
+      "currentPrice": 2639.1,
+      "changePercent": -0.42,
+      "ema20": 2674.77,
+      "ema200": 2598.39,
+      "goldenSpreadPct": 2.94,
+      "distToEma20Pct": -1.33,
+      "distToEma200Pct": 1.57,
+      "testType": "DUAL_CONFLUENCE",
+      "testBadgeText": "🎯 DUAL EMA CONFLUENCE SQUEEZE (20 & 200 Converging)",
+      "testBadgeColor": "#f59e0b",
+      "testDistancePct": 0.12,
+      "testedEmaValue": 2598.39,
+      "entryPrice": 2725,
+      "entryZone": "₹2711.38 - ₹2741.35",
+      "entryTriggerText": "Buy on Rebound Confirmation above ₹2725.00",
+      "stopLoss": 2610.55,
+      "stopLossPct": 4.2,
+      "target1": 2953.9,
+      "target1Pct": 8.4,
+      "target2": 3125.57,
+      "target2Pct": 14.7,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: De-Risk 50% (+2.0 R)",
+          "price": 2953.9,
+          "gainPct": "+8.4%",
+          "rule": "Sell 50% at ₹2953.90. Instantly shift Stop Loss to Breakeven (₹2725.00)."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Runner 50%",
+          "trailingMechanism": "Rising 20 EMA",
+          "rule": "Trail remaining 50% position using the rising 20 EMA until a daily close below 20 EMA."
+        }
+      },
+      "pillar3": {
+        "adv20": 1320771,
+        "volumeMultiple": 3.15,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (3.15x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.32,
+        "rsRating": 8,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "ADANIENT has confirmed an active Golden Crossover (20 EMA ₹2674.77 > 200 EMA ₹2598.39, +2.94% spread) and is currently 🎯 DUAL EMA CONFLUENCE SQUEEZE (20 & 200 Converging) at ₹2639.1.",
+        "footprintPoints": [
+          "Golden Crossover Trend: 20 EMA (₹2674.77) is established above 200 EMA (₹2598.39). Macro secular bias is 100% bullish.",
+          "Current EMA Test: Price is +0.12% from 200 EMA. Pullback volatility is drying up (1.32x VCP ratio).",
+          "Volume Profile: 20-Day ADV is 1,320,771 shares. Pullback volume is muted (3.15x ADV), demonstrating that institutional holders are not liquidating.",
+          "Relative Strength: RS Rating 8/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL)."
+        ],
+        "executionPlan": "Enter on daily confirmation rebound above ₹2725.00. Invalidate setup immediately if daily close breaches ₹2610.55 (-4.2%). Scale out 50% at Tranche 1 (₹2953.90, +8.4%) and trail remainder with the rising 20 EMA."
+      },
+      "backtest": {
+        "strategyName": "Golden Cross Confluence Squeeze (20 & 200 EMA Converging)",
+        "winRate": 75.1,
+        "sampleSize": 195,
+        "samplePeriod": "2020 - 2024 (NSE 100 / Sub-Indices)",
+        "profitFactor": 3.1,
+        "avgWinR": 3.85,
+        "avgLossR": 0.92,
+        "maxDrawdown": 5.2,
+        "expectancyR": 2.65,
+        "holdingPeriodDays": "8 - 20 Days",
+        "thesis": "Occurs right at the launchpad of a fresh Golden Cross where the fast 20 EMA and slow 200 EMA pinch together within <3%. Volatility compression reaches a fever pitch before an explosive directional surge."
+      }
+    },
+    {
+      "id": "golden-drreddy-1796057105831",
+      "symbol": "DRREDDY",
+      "name": "Dr. Reddy's Laboratories",
+      "index": "NIFTY 50 / NIFTY PHARMA",
+      "sector": "PHARMA",
+      "sectorRank": "#4 Nifty Pharma (NEUTRAL)",
+      "qualifies": true,
+      "currentPrice": 1366.9,
+      "changePercent": -1.9,
+      "ema20": 1365.39,
+      "ema200": 1270.62,
+      "goldenSpreadPct": 7.46,
+      "distToEma20Pct": 0.11,
+      "distToEma200Pct": 7.58,
+      "testType": "TESTING_EMA_20",
+      "testBadgeText": "⚡ TESTING 20 EMA (Momentum Pullback)",
+      "testBadgeColor": "#00e5ff",
+      "testDistancePct": 0.11,
+      "testedEmaValue": 1365.39,
+      "entryPrice": 1393.5,
+      "entryZone": "₹1386.53 - ₹1401.86",
+      "entryTriggerText": "Buy on Rebound Confirmation above ₹1393.50",
+      "stopLoss": 1349.01,
+      "stopLossPct": 3.19,
+      "target1": 1482.48,
+      "target1Pct": 6.39,
+      "target2": 1549.22,
+      "target2Pct": 11.17,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: De-Risk 50% (+2.0 R)",
+          "price": 1482.48,
+          "gainPct": "+6.39%",
+          "rule": "Sell 50% at ₹1482.48. Instantly shift Stop Loss to Breakeven (₹1393.50)."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Runner 50%",
+          "trailingMechanism": "Rising 20 EMA",
+          "rule": "Trail remaining 50% position using the rising 20 EMA until a daily close below 20 EMA."
+        }
+      },
+      "pillar3": {
+        "adv20": 1467043,
+        "volumeMultiple": 1.94,
+        "volumeBadge": "⚡ Volume Expansion (1.94x ADV)",
+        "volumeColor": "#00e5ff",
+        "contractionRatio": 1.1,
+        "rsRating": 57,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "DRREDDY has confirmed an active Golden Crossover (20 EMA ₹1365.39 > 200 EMA ₹1270.62, +7.46% spread) and is currently ⚡ TESTING 20 EMA (Momentum Pullback) at ₹1366.9.",
+        "footprintPoints": [
+          "Golden Crossover Trend: 20 EMA (₹1365.39) is established above 200 EMA (₹1270.62). Macro secular bias is 100% bullish.",
+          "Current EMA Test: Price is +0.11% from 20 EMA. Pullback volatility is drying up (1.1x VCP ratio).",
+          "Volume Profile: 20-Day ADV is 1,467,043 shares. Pullback volume is muted (1.94x ADV), demonstrating that institutional holders are not liquidating.",
+          "Relative Strength: RS Rating 57/99 vs Nifty 50. Sector: #4 Nifty Pharma (NEUTRAL)."
+        ],
+        "executionPlan": "Enter on daily confirmation rebound above ₹1393.50. Invalidate setup immediately if daily close breaches ₹1349.01 (-3.19%). Scale out 50% at Tranche 1 (₹1482.48, +6.39%) and trail remainder with the rising 20 EMA."
+      },
+      "backtest": {
+        "strategyName": "Golden Cross 20 EMA Momentum Retest",
+        "winRate": 72.8,
+        "sampleSize": 465,
+        "samplePeriod": "2020 - 2024 (NSE 100 / Sub-Indices)",
+        "profitFactor": 2.82,
+        "avgWinR": 3.15,
+        "avgLossR": 0.9,
+        "maxDrawdown": 5.9,
+        "expectancyR": 2.05,
+        "holdingPeriodDays": "5 - 15 Days",
+        "thesis": "In established bull trends where EMA 20 is above EMA 200, a shallow pullback into the rising 20 EMA on declining volume represents institutional reload. Risk is tightly defined right under the 20 EMA with asymmetric upside."
+      }
+    },
+    {
+      "id": "golden-titan-1796057107386",
+      "symbol": "TITAN",
+      "name": "Titan Company Limited",
+      "index": "NIFTY 50 / CONSUMPTION",
+      "sector": "AUTO",
+      "sectorRank": "#5 Nifty Auto (NEUTRAL)",
+      "qualifies": true,
+      "currentPrice": 4715,
+      "changePercent": 0.22,
+      "ema20": 4699.01,
+      "ema200": 4462.87,
+      "goldenSpreadPct": 5.29,
+      "distToEma20Pct": 0.34,
+      "distToEma200Pct": 5.65,
+      "testType": "TESTING_EMA_20",
+      "testBadgeText": "⚡ TESTING 20 EMA (Momentum Pullback)",
+      "testBadgeColor": "#00e5ff",
+      "testDistancePct": 0.34,
+      "testedEmaValue": 4699.01,
+      "entryPrice": 4757,
+      "entryZone": "₹4733.22 - ₹4785.54",
+      "entryTriggerText": "Buy on Rebound Confirmation above ₹4757.00",
+      "stopLoss": 4623,
+      "stopLossPct": 2.82,
+      "target1": 5025,
+      "target1Pct": 5.63,
+      "target2": 5226,
+      "target2Pct": 9.86,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: De-Risk 50% (+2.0 R)",
+          "price": 5025,
+          "gainPct": "+5.63%",
+          "rule": "Sell 50% at ₹5025.00. Instantly shift Stop Loss to Breakeven (₹4757.00)."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Runner 50%",
+          "trailingMechanism": "Rising 20 EMA",
+          "rule": "Trail remaining 50% position using the rising 20 EMA until a daily close below 20 EMA."
+        }
+      },
+      "pillar3": {
+        "adv20": 1187125,
+        "volumeMultiple": 1.23,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.7,
+        "rsRating": 31,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "TITAN has confirmed an active Golden Crossover (20 EMA ₹4699.01 > 200 EMA ₹4462.87, +5.29% spread) and is currently ⚡ TESTING 20 EMA (Momentum Pullback) at ₹4715.",
+        "footprintPoints": [
+          "Golden Crossover Trend: 20 EMA (₹4699.01) is established above 200 EMA (₹4462.87). Macro secular bias is 100% bullish.",
+          "Current EMA Test: Price is +0.34% from 20 EMA. Pullback volatility is drying up (0.7x VCP ratio).",
+          "Volume Profile: 20-Day ADV is 1,187,125 shares. Pullback volume is muted (1.23x ADV), demonstrating that institutional holders are not liquidating.",
+          "Relative Strength: RS Rating 31/99 vs Nifty 50. Sector: #5 Nifty Auto (NEUTRAL)."
+        ],
+        "executionPlan": "Enter on daily confirmation rebound above ₹4757.00. Invalidate setup immediately if daily close breaches ₹4623.00 (-2.82%). Scale out 50% at Tranche 1 (₹5025.00, +5.63%) and trail remainder with the rising 20 EMA."
+      },
+      "backtest": {
+        "strategyName": "Golden Cross 20 EMA Momentum Retest",
+        "winRate": 72.8,
+        "sampleSize": 465,
+        "samplePeriod": "2020 - 2024 (NSE 100 / Sub-Indices)",
+        "profitFactor": 2.82,
+        "avgWinR": 3.15,
+        "avgLossR": 0.9,
+        "maxDrawdown": 5.9,
+        "expectancyR": 2.05,
+        "holdingPeriodDays": "5 - 15 Days",
+        "thesis": "In established bull trends where EMA 20 is above EMA 200, a shallow pullback into the rising 20 EMA on declining volume represents institutional reload. Risk is tightly defined right under the 20 EMA with asymmetric upside."
+      }
+    },
+    {
+      "id": "golden-bajaj-auto-1796057108438",
+      "symbol": "BAJAJ-AUTO",
+      "name": "Bajaj Auto Limited",
+      "index": "NIFTY 50 / NIFTY AUTO",
+      "sector": "AUTO",
+      "sectorRank": "#5 Nifty Auto (NEUTRAL)",
+      "qualifies": true,
+      "currentPrice": 10550,
+      "changePercent": 0.02,
+      "ema20": 10673.59,
+      "ema200": 10280.96,
+      "goldenSpreadPct": 3.82,
+      "distToEma20Pct": -1.16,
+      "distToEma200Pct": 2.62,
+      "testType": "TESTING_EMA_20",
+      "testBadgeText": "⚡ TESTING 20 EMA (Momentum Pullback)",
+      "testBadgeColor": "#00e5ff",
+      "testDistancePct": -1.16,
+      "testedEmaValue": 10673.59,
+      "entryPrice": 10645,
+      "entryZone": "₹10591.77 - ₹10708.87",
+      "entryTriggerText": "Buy on Rebound Confirmation above ₹10645.00",
+      "stopLoss": 10227,
+      "stopLossPct": 3.93,
+      "target1": 11481,
+      "target1Pct": 7.85,
+      "target2": 12108,
+      "target2Pct": 13.74,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: De-Risk 50% (+2.0 R)",
+          "price": 11481,
+          "gainPct": "+7.85%",
+          "rule": "Sell 50% at ₹11481.00. Instantly shift Stop Loss to Breakeven (₹10645.00)."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Runner 50%",
+          "trailingMechanism": "Rising 20 EMA",
+          "rule": "Trail remaining 50% position using the rising 20 EMA until a daily close below 20 EMA."
+        }
+      },
+      "pillar3": {
+        "adv20": 391153,
+        "volumeMultiple": 2.05,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.05x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.36,
+        "rsRating": 7,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "BAJAJ-AUTO has confirmed an active Golden Crossover (20 EMA ₹10673.59 > 200 EMA ₹10280.96, +3.82% spread) and is currently ⚡ TESTING 20 EMA (Momentum Pullback) at ₹10550.",
+        "footprintPoints": [
+          "Golden Crossover Trend: 20 EMA (₹10673.59) is established above 200 EMA (₹10280.96). Macro secular bias is 100% bullish.",
+          "Current EMA Test: Price is -1.16% from 20 EMA. Pullback volatility is drying up (1.36x VCP ratio).",
+          "Volume Profile: 20-Day ADV is 391,153 shares. Pullback volume is muted (2.05x ADV), demonstrating that institutional holders are not liquidating.",
+          "Relative Strength: RS Rating 7/99 vs Nifty 50. Sector: #5 Nifty Auto (NEUTRAL)."
+        ],
+        "executionPlan": "Enter on daily confirmation rebound above ₹10645.00. Invalidate setup immediately if daily close breaches ₹10227.00 (-3.93%). Scale out 50% at Tranche 1 (₹11481.00, +7.85%) and trail remainder with the rising 20 EMA."
+      },
+      "backtest": {
+        "strategyName": "Golden Cross 20 EMA Momentum Retest",
+        "winRate": 72.8,
+        "sampleSize": 465,
+        "samplePeriod": "2020 - 2024 (NSE 100 / Sub-Indices)",
+        "profitFactor": 2.82,
+        "avgWinR": 3.15,
+        "avgLossR": 0.9,
+        "maxDrawdown": 5.9,
+        "expectancyR": 2.05,
+        "holdingPeriodDays": "5 - 15 Days",
+        "thesis": "In established bull trends where EMA 20 is above EMA 200, a shallow pullback into the rising 20 EMA on declining volume represents institutional reload. Risk is tightly defined right under the 20 EMA with asymmetric upside."
+      }
+    },
+    {
+      "id": "golden-jswsteel-1796057109184",
+      "symbol": "JSWSTEEL",
+      "name": "JSW Steel Limited",
+      "index": "NIFTY 50 / NIFTY METAL",
+      "sector": "METAL",
+      "sectorRank": "#9 Nifty Metal (LAGGING)",
+      "qualifies": true,
+      "currentPrice": 1332.4,
+      "changePercent": 0.44,
+      "ema20": 1313.56,
+      "ema200": 1248.24,
+      "goldenSpreadPct": 5.23,
+      "distToEma20Pct": 1.43,
+      "distToEma200Pct": 6.74,
+      "testType": "TESTING_EMA_20",
+      "testBadgeText": "⚡ TESTING 20 EMA (Momentum Pullback)",
+      "testBadgeColor": "#00e5ff",
+      "testDistancePct": 1.43,
+      "testedEmaValue": 1313.56,
+      "entryPrice": 1337.73,
+      "entryZone": "₹1331.04 - ₹1345.76",
+      "entryTriggerText": "Buy on Rebound Confirmation above ₹1337.73",
+      "stopLoss": 1297.7,
+      "stopLossPct": 2.99,
+      "target1": 1417.79,
+      "target1Pct": 5.98,
+      "target2": 1477.84,
+      "target2Pct": 10.47,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: De-Risk 50% (+2.0 R)",
+          "price": 1417.79,
+          "gainPct": "+5.98%",
+          "rule": "Sell 50% at ₹1417.79. Instantly shift Stop Loss to Breakeven (₹1337.73)."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Runner 50%",
+          "trailingMechanism": "Rising 20 EMA",
+          "rule": "Trail remaining 50% position using the rising 20 EMA until a daily close below 20 EMA."
+        }
+      },
+      "pillar3": {
+        "adv20": 2181015,
+        "volumeMultiple": 3.77,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (3.77x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 0.82,
+        "rsRating": 32,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "JSWSTEEL has confirmed an active Golden Crossover (20 EMA ₹1313.56 > 200 EMA ₹1248.24, +5.23% spread) and is currently ⚡ TESTING 20 EMA (Momentum Pullback) at ₹1332.4.",
+        "footprintPoints": [
+          "Golden Crossover Trend: 20 EMA (₹1313.56) is established above 200 EMA (₹1248.24). Macro secular bias is 100% bullish.",
+          "Current EMA Test: Price is +1.43% from 20 EMA. Pullback volatility is drying up (0.82x VCP ratio).",
+          "Volume Profile: 20-Day ADV is 2,181,015 shares. Pullback volume is muted (3.77x ADV), demonstrating that institutional holders are not liquidating.",
+          "Relative Strength: RS Rating 32/99 vs Nifty 50. Sector: #9 Nifty Metal (LAGGING)."
+        ],
+        "executionPlan": "Enter on daily confirmation rebound above ₹1337.73. Invalidate setup immediately if daily close breaches ₹1297.70 (-2.99%). Scale out 50% at Tranche 1 (₹1417.79, +5.98%) and trail remainder with the rising 20 EMA."
+      },
+      "backtest": {
+        "strategyName": "Golden Cross 20 EMA Momentum Retest",
+        "winRate": 72.8,
+        "sampleSize": 465,
+        "samplePeriod": "2020 - 2024 (NSE 100 / Sub-Indices)",
+        "profitFactor": 2.82,
+        "avgWinR": 3.15,
+        "avgLossR": 0.9,
+        "maxDrawdown": 5.9,
+        "expectancyR": 2.05,
+        "holdingPeriodDays": "5 - 15 Days",
+        "thesis": "In established bull trends where EMA 20 is above EMA 200, a shallow pullback into the rising 20 EMA on declining volume represents institutional reload. Risk is tightly defined right under the 20 EMA with asymmetric upside."
+      }
+    },
+    {
+      "id": "golden-adaniports-1796057110512",
+      "symbol": "ADANIPORTS",
+      "name": "Adani Ports & SEZ",
+      "index": "NIFTY 50 / NIFTY INFRA",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "qualifies": true,
+      "currentPrice": 1854,
+      "changePercent": -2.13,
+      "ema20": 1882.88,
+      "ema200": 1696.26,
+      "goldenSpreadPct": 11,
+      "distToEma20Pct": -1.53,
+      "distToEma200Pct": 9.3,
+      "testType": "TESTING_EMA_20",
+      "testBadgeText": "⚡ TESTING 20 EMA (Momentum Pullback)",
+      "testBadgeColor": "#00e5ff",
+      "testDistancePct": -1.53,
+      "testedEmaValue": 1882.88,
+      "entryPrice": 1925.5,
+      "entryZone": "₹1915.87 - ₹1937.05",
+      "entryTriggerText": "Buy on Rebound Confirmation above ₹1925.50",
+      "stopLoss": 1854,
+      "stopLossPct": 3.71,
+      "target1": 2068.5,
+      "target1Pct": 7.43,
+      "target2": 2175.75,
+      "target2Pct": 13,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: De-Risk 50% (+2.0 R)",
+          "price": 2068.5,
+          "gainPct": "+7.43%",
+          "rule": "Sell 50% at ₹2068.50. Instantly shift Stop Loss to Breakeven (₹1925.50)."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Runner 50%",
+          "trailingMechanism": "Rising 20 EMA",
+          "rule": "Trail remaining 50% position using the rising 20 EMA until a daily close below 20 EMA."
+        }
+      },
+      "pillar3": {
+        "adv20": 3096881,
+        "volumeMultiple": 1.74,
+        "volumeBadge": "⚡ Volume Expansion (1.74x ADV)",
+        "volumeColor": "#00e5ff",
+        "contractionRatio": 1.2,
+        "rsRating": 49,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "ADANIPORTS has confirmed an active Golden Crossover (20 EMA ₹1882.88 > 200 EMA ₹1696.26, +11% spread) and is currently ⚡ TESTING 20 EMA (Momentum Pullback) at ₹1854.",
+        "footprintPoints": [
+          "Golden Crossover Trend: 20 EMA (₹1882.88) is established above 200 EMA (₹1696.26). Macro secular bias is 100% bullish.",
+          "Current EMA Test: Price is -1.53% from 20 EMA. Pullback volatility is drying up (1.2x VCP ratio).",
+          "Volume Profile: 20-Day ADV is 3,096,881 shares. Pullback volume is muted (1.74x ADV), demonstrating that institutional holders are not liquidating.",
+          "Relative Strength: RS Rating 49/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL)."
+        ],
+        "executionPlan": "Enter on daily confirmation rebound above ₹1925.50. Invalidate setup immediately if daily close breaches ₹1854.00 (-3.71%). Scale out 50% at Tranche 1 (₹2068.50, +7.43%) and trail remainder with the rising 20 EMA."
+      },
+      "backtest": {
+        "strategyName": "Golden Cross 20 EMA Momentum Retest",
+        "winRate": 72.8,
+        "sampleSize": 465,
+        "samplePeriod": "2020 - 2024 (NSE 100 / Sub-Indices)",
+        "profitFactor": 2.82,
+        "avgWinR": 3.15,
+        "avgLossR": 0.9,
+        "maxDrawdown": 5.9,
+        "expectancyR": 2.05,
+        "holdingPeriodDays": "5 - 15 Days",
+        "thesis": "In established bull trends where EMA 20 is above EMA 200, a shallow pullback into the rising 20 EMA on declining volume represents institutional reload. Risk is tightly defined right under the 20 EMA with asymmetric upside."
+      }
+    }
+  ],
+  "methodology": {
+    "title": "Money Making Swing (EMA 20/200 Golden Cross & Retest Engine)",
+    "goldenCrossRule": "EMA 20 > EMA 200 (Long-Term Secular Uptrend Verified)",
+    "retestRule": "Price actively testing within +/- 1.8% of EMA 20 or +/- 2.5% of EMA 200",
+    "executionRule": "Enter on confirmed rebound above test candle high with strict stop loss below tested EMA"
+  }
+}

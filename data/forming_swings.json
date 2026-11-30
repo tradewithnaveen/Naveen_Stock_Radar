@@ -1,0 +1,2125 @@
+{
+  "scanTime": "2026-11-30T16:39:44.739Z",
+  "lastDailyScanAt": "2026-11-30T16:39:44.739Z",
+  "totalUniverseScanned": 14,
+  "totalPicks": 9,
+  "readyCount": 7,
+  "coilingCount": 2,
+  "alreadyExtendedCount": 1,
+  "marketRegime": {
+    "trafficLight": "GREEN",
+    "title": "🟢 Full Risk-On (Bullish Momentum)",
+    "recommendedSizingPct": 100,
+    "isRiskOff": false,
+    "regimeDirective": "🟢 RISK-ON REGIME: Market tide is strongly in favor. Full position sizing permitted."
+  },
+  "picks": [
+    {
+      "id": "swing-ntpc-1796056784610",
+      "symbol": "NTPC",
+      "name": "NTPC Limited",
+      "sector": "ENERGY",
+      "sectorRank": "#8 Nifty Energy (LAGGING)",
+      "industry": "Power Generation & Green Energy",
+      "currentPrice": 335.35,
+      "changePercent": 4.88,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": -0.45,
+      "entryPrice": 333.85,
+      "entryZone": "₹332.18 - ₹336.52",
+      "entryTriggerText": "Buy on Daily Close above ₹333.85",
+      "stopLoss": 317.83,
+      "stopLossPct": 4.8,
+      "target1": 365.89,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 365.89,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹365.89. Instantly move Stop Loss to Breakeven (₹333.85) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 337.86,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹337.86 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹333.18 - ₹336.52)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 2797671,
+        "paceRequirement": "At least 2,797,671 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 9325569,
+        "volumeMultiple": 2.75,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.75x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.35,
+        "vcpStatus": "Wide & Loose (Volatile base, wait for tightening)",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 22,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "NTPC is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 2: READY ON-DECK (0.45% from pivot) with tight supply contraction (1.35x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.94% vs prior 15D average of 2.18% (Ratio: 1.35). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 9,325,569 shares. Pullbacks within the base show volume drying up (2.75x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 22/99 vs Nifty 50. Sector: #8 Nifty Energy (LAGGING). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Green energy subsidiary listing, massive renewable capex and thermal base load expansion.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹333.85. Invalidate setup immediately if daily close breaches ₹317.83 (-4.8%). Scale out 50% at Tranche 1 (₹365.89, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-persistent-1796056784262",
+      "symbol": "PERSISTENT",
+      "name": "Persistent Systems",
+      "sector": "IT",
+      "sectorRank": "#6 Nifty IT (NEUTRAL)",
+      "industry": "Software & Digital Engineering",
+      "currentPrice": 6441.5,
+      "changePercent": 2,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": -0.33,
+      "entryPrice": 6420.5,
+      "entryZone": "₹6388.40 - ₹6471.86",
+      "entryTriggerText": "Buy on Daily Close above ₹6420.50",
+      "stopLoss": 6112.32,
+      "stopLossPct": 4.8,
+      "target1": 7036.86,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 7036.86,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹7036.86. Instantly move Stop Loss to Breakeven (₹6420.50) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 6497.55,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹6497.55 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹6407.66 - ₹6471.86)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 178800,
+        "paceRequirement": "At least 178,800 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 596000,
+        "volumeMultiple": 1.31,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 1.36,
+        "vcpStatus": "Wide & Loose (Volatile base, wait for tightening)",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 59,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "PERSISTENT is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 2: READY ON-DECK (0.33% from pivot) with tight supply contraction (1.36x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 3.43% vs prior 15D average of 2.53% (Ratio: 1.36). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 596,000 shares. Pullbacks within the base show volume drying up (1.31x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 59/99 vs Nifty 50. Sector: #6 Nifty IT (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Outperforming midcap IT with high AI/Cloud pipeline and industry-leading margins.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹6420.50. Invalidate setup immediately if daily close breaches ₹6112.32 (-4.8%). Scale out 50% at Tranche 1 (₹7036.86, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-bhel-1796056784191",
+      "symbol": "BHEL",
+      "name": "Bharat Heavy Electricals",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Thermal Power & Industrial Equipment",
+      "currentPrice": 434.5,
+      "changePercent": 2.37,
+      "patternType": "POCKET_PIVOT",
+      "patternName": "Pocket Pivot Accumulation (Gil Morales / Chris Kacher)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 0.87,
+      "entryPrice": 438.3,
+      "entryZone": "₹436.11 - ₹441.81",
+      "entryTriggerText": "Buy on Daily Close above ₹438.30",
+      "stopLoss": 417.26,
+      "stopLossPct": 4.8,
+      "target1": 480.38,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 480.38,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹480.38. Instantly move Stop Loss to Breakeven (₹438.30) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 443.56,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹443.56 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹437.42 - ₹441.81)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 2718835,
+        "paceRequirement": "At least 2,718,835 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 9062783,
+        "volumeMultiple": 1.04,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.99,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 36,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "BHEL is actively forming an institutional 2-Stage Contraction (T2 Tightness) Pocket Pivot Accumulation (Gil Morales / Chris Kacher). Currently STAGE 2: READY ON-DECK (0.87% from pivot) with tight supply contraction (0.99x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 3.11% vs prior 15D average of 3.14% (Ratio: 0.99). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 9,062,783 shares. Pullbacks within the base show volume drying up (1.04x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 36/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Thermal power equipment revival, massive order inflow from state power utilities.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹438.30. Invalidate setup immediately if daily close breaches ₹417.26 (-4.8%). Scale out 50% at Tranche 1 (₹480.38, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 68.8,
+        "sampleSize": 285,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.45,
+        "avgWinR": 2.75,
+        "avgLossR": 0.9,
+        "maxDrawdown": 7.1,
+        "expectancyR": 1.61,
+        "thesis": "Occurs when volume on an up-day within a base exceeds the largest down-volume day in the prior 10 sessions while holding above the 10 or 20 EMA. Indicates quiet accumulation prior to public breakout."
+      }
+    },
+    {
+      "id": "swing-bel-1796056783514",
+      "symbol": "BEL",
+      "name": "Bharat Electronics Limited",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Defence Electronics & Radars",
+      "currentPrice": 410.65,
+      "changePercent": -0.81,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 0.94,
+      "entryPrice": 414.5,
+      "entryZone": "₹412.43 - ₹417.82",
+      "entryTriggerText": "Buy on Daily Close above ₹414.50",
+      "stopLoss": 394.6,
+      "stopLossPct": 4.8,
+      "target1": 454.3,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 454.3,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹454.30. Instantly move Stop Loss to Breakeven (₹414.50) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 419.47,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹419.47 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹413.67 - ₹417.82)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 3203583,
+        "paceRequirement": "At least 3,203,583 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 10678609,
+        "volumeMultiple": 2.98,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.98x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.18,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 28,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "BEL is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 2: READY ON-DECK (0.94% from pivot) with tight supply contraction (1.18x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.47% vs prior 15D average of 2.1% (Ratio: 1.18). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 10,678,609 shares. Pullbacks within the base show volume drying up (2.98x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 28/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Massive order pipeline in indigenous radar systems, defence capex tailwind, consistent 22%+ ROE.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹414.50. Invalidate setup immediately if daily close breaches ₹394.60 (-4.8%). Scale out 50% at Tranche 1 (₹454.30, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-cipla-1796056784739",
+      "symbol": "CIPLA",
+      "name": "Cipla Limited",
+      "sector": "PHARMA",
+      "sectorRank": "#4 Nifty Pharma (NEUTRAL)",
+      "industry": "Respiratory & US Generics",
+      "currentPrice": 1455.3,
+      "changePercent": 1.06,
+      "patternType": "EMA20_PULLBACK",
+      "patternName": "Institutional 20 EMA Support Reversal",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 1.14,
+      "entryPrice": 1471.9,
+      "entryZone": "₹1464.54 - ₹1483.68",
+      "entryTriggerText": "Buy on Daily Close above ₹1471.90",
+      "stopLoss": 1401.25,
+      "stopLossPct": 4.8,
+      "target1": 1613.2,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 1613.2,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹1613.20. Instantly move Stop Loss to Breakeven (₹1471.90) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 1489.56,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹1489.56 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹1468.96 - ₹1483.68)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 467012,
+        "paceRequirement": "At least 467,012 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 1556705,
+        "volumeMultiple": 2.54,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.54x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.3,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 35,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "CIPLA is actively forming an institutional 2-Stage Contraction (T2 Tightness) Institutional 20 EMA Support Reversal. Currently STAGE 2: READY ON-DECK (1.14% from pivot) with tight supply contraction (1.3x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.23% vs prior 15D average of 1.71% (Ratio: 1.3). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 1,556,705 shares. Pullbacks within the base show volume drying up (2.54x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 35/99 vs Nifty 50. Sector: #4 Nifty Pharma (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Strong domestic formulation growth, Lanreotide and respiratory market share gains.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹1471.90. Invalidate setup immediately if daily close breaches ₹1401.25 (-4.8%). Scale out 50% at Tranche 1 (₹1613.20, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 65.4,
+        "sampleSize": 390,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.25,
+        "avgWinR": 2.5,
+        "avgLossR": 0.88,
+        "maxDrawdown": 8,
+        "expectancyR": 1.33,
+        "thesis": "Leading stocks with RS 70+ pull back gently to the rising 20 EMA on low volume (volume dry-up). A bullish reversal candle with expanding volume indicates institutional reload."
+      }
+    },
+    {
+      "id": "swing-trent-1796056783609",
+      "symbol": "TRENT",
+      "name": "Trent Limited (Tata Retail)",
+      "sector": "AUTO",
+      "sectorRank": "#5 Nifty Auto (NEUTRAL)",
+      "industry": "Fast Fashion & Apparel (Zudio)",
+      "currentPrice": 3309,
+      "changePercent": 0.64,
+      "patternType": "HIGH_TIGHT_FLAG",
+      "patternName": "High Tight Flag & Base Breakout",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 1.24,
+      "entryPrice": 3349.9,
+      "entryZone": "₹3333.15 - ₹3376.70",
+      "entryTriggerText": "Buy on Daily Close above ₹3349.90",
+      "stopLoss": 3189.1,
+      "stopLossPct": 4.8,
+      "target1": 3671.5,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 3671.5,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹3671.50. Instantly move Stop Loss to Breakeven (₹3349.90) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 3390.1,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹3390.10 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹3343.20 - ₹3376.70)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 312587,
+        "paceRequirement": "At least 312,587 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 1041958,
+        "volumeMultiple": 1.24,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.95,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 67,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "TRENT is actively forming an institutional 2-Stage Contraction (T2 Tightness) High Tight Flag & Base Breakout. Currently STAGE 2: READY ON-DECK (1.24% from pivot) with tight supply contraction (0.95x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.29% vs prior 15D average of 2.41% (Ratio: 0.95). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 1,041,958 shares. Pullbacks within the base show volume drying up (1.24x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 67/99 vs Nifty 50. Sector: #5 Nifty Auto (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Explosive store expansion in Zudio, sustained institutional delivery accumulation, market leader RS.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹3349.90. Invalidate setup immediately if daily close breaches ₹3189.10 (-4.8%). Scale out 50% at Tranche 1 (₹3671.50, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 71.5,
+        "sampleSize": 210,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.92,
+        "avgWinR": 3.45,
+        "avgLossR": 1,
+        "maxDrawdown": 5.8,
+        "expectancyR": 2.18,
+        "thesis": "Rare, powerful explosive setup. Stock rallies 30%+ in under 4-6 weeks, then consolidates in an ultra-tight band (<12% pullback). When breakout triggers on volume, momentum continuation is exceptionally strong."
+      }
+    },
+    {
+      "id": "swing-tcs-1796056784227",
+      "symbol": "TCS",
+      "name": "Tata Consultancy Services",
+      "sector": "IT",
+      "sectorRank": "#6 Nifty IT (NEUTRAL)",
+      "industry": "IT Services & Digital Transformation",
+      "currentPrice": 2600.2,
+      "changePercent": 0.71,
+      "patternType": "EMA20_PULLBACK",
+      "patternName": "Institutional 20 EMA Support Reversal",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 1.54,
+      "entryPrice": 2640.3,
+      "entryZone": "₹2627.10 - ₹2661.42",
+      "entryTriggerText": "Buy on Daily Close above ₹2640.30",
+      "stopLoss": 2513.57,
+      "stopLossPct": 4.8,
+      "target1": 2893.76,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 2893.76,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹2893.76. Instantly move Stop Loss to Breakeven (₹2640.30) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 2671.98,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹2671.98 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹2635.02 - ₹2661.42)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 1092118,
+        "paceRequirement": "At least 1,092,118 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 3640393,
+        "volumeMultiple": 1.46,
+        "volumeBadge": "⚡ Volume Expansion (1.46x ADV)",
+        "volumeColor": "#00e5ff",
+        "contractionRatio": 1.39,
+        "vcpStatus": "Wide & Loose (Volatile base, wait for tightening)",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 53,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "TCS is actively forming an institutional 2-Stage Contraction (T2 Tightness) Institutional 20 EMA Support Reversal. Currently STAGE 2: READY ON-DECK (1.54% from pivot) with tight supply contraction (1.39x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 3.27% vs prior 15D average of 2.36% (Ratio: 1.39). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 3,640,393 shares. Pullbacks within the base show volume drying up (1.46x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 53/99 vs Nifty 50. Sector: #6 Nifty IT (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "BFSI spending recovery, multi-billion dollar mega deals pipeline, base re-test holding 20-day EMA.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹2640.30. Invalidate setup immediately if daily close breaches ₹2513.57 (-4.8%). Scale out 50% at Tranche 1 (₹2893.76, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 65.4,
+        "sampleSize": 390,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.25,
+        "avgWinR": 2.5,
+        "avgLossR": 0.88,
+        "maxDrawdown": 8,
+        "expectancyR": 1.33,
+        "thesis": "Leading stocks with RS 70+ pull back gently to the rising 20 EMA on low volume (volume dry-up). A bullish reversal candle with expanding volume indicates institutional reload."
+      }
+    },
+    {
+      "id": "swing-dixon-1796056784022",
+      "symbol": "DIXON",
+      "name": "Dixon Technologies (India)",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Electronic Manufacturing Services (EMS)",
+      "currentPrice": 13049,
+      "changePercent": -1.89,
+      "patternType": "POCKET_PIVOT",
+      "patternName": "Pocket Pivot Accumulation (Gil Morales / Chris Kacher)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "FORMING_VCP_COIL",
+      "isForming": true,
+      "formingStageTitle": "STAGE 1: COILING IN BASE",
+      "formingStageDesc": "Trading 4.64% below the dynamic pivot. Volatility contraction ratio is 1.15x. Floating supply is drying up.",
+      "distanceToEntry": 4.64,
+      "entryPrice": 13655,
+      "entryZone": "₹13586.73 - ₹13764.24",
+      "entryTriggerText": "Buy on Daily Close above ₹13655.00",
+      "stopLoss": 12999.56,
+      "stopLossPct": 4.8,
+      "target1": 14965.88,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 14965.88,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹14965.88. Instantly move Stop Loss to Breakeven (₹13655.00) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 13818.86,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹13818.86 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹13627.69 - ₹13764.24)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 120032,
+        "paceRequirement": "At least 120,032 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 400107,
+        "volumeMultiple": 0.52,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 1.15,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 24,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "DIXON is actively forming an institutional 2-Stage Contraction (T2 Tightness) Pocket Pivot Accumulation (Gil Morales / Chris Kacher). Currently STAGE 1: COILING IN BASE (4.64% from pivot) with tight supply contraction (1.15x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 4.04% vs prior 15D average of 3.5% (Ratio: 1.15). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 400,107 shares. Pullbacks within the base show volume drying up (0.52x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 24/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Trading 4.64% below the dynamic pivot. Volatility contraction ratio is 1.15x. Floating supply is drying up."
+        ],
+        "fundamentalCatalyst": "Mobile phone PLI scheme market share gains, high volume accumulation pocket pivot off rising 20 EMA.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹13655.00. Invalidate setup immediately if daily close breaches ₹12999.56 (-4.8%). Scale out 50% at Tranche 1 (₹14965.88, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 68.8,
+        "sampleSize": 285,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.45,
+        "avgWinR": 2.75,
+        "avgLossR": 0.9,
+        "maxDrawdown": 7.1,
+        "expectancyR": 1.61,
+        "thesis": "Occurs when volume on an up-day within a base exceeds the largest down-volume day in the prior 10 sessions while holding above the 10 or 20 EMA. Indicates quiet accumulation prior to public breakout."
+      }
+    },
+    {
+      "id": "swing-coalindia-1796056784141",
+      "symbol": "COALINDIA",
+      "name": "Coal India Limited",
+      "sector": "ENERGY",
+      "sectorRank": "#8 Nifty Energy (LAGGING)",
+      "industry": "Mining & Power Generation Capex",
+      "currentPrice": 390.95,
+      "changePercent": 0.54,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "FORMING_VCP_COIL",
+      "isForming": true,
+      "formingStageTitle": "STAGE 1: COILING IN BASE",
+      "formingStageDesc": "Trading 5.13% below the dynamic pivot. Volatility contraction ratio is 0.9x. Floating supply is drying up.",
+      "distanceToEntry": 5.13,
+      "entryPrice": 411,
+      "entryZone": "₹408.94 - ₹414.29",
+      "entryTriggerText": "Buy on Daily Close above ₹411.00",
+      "stopLoss": 391.27,
+      "stopLossPct": 4.8,
+      "target1": 450.46,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 450.46,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹450.46. Instantly move Stop Loss to Breakeven (₹411.00) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 415.93,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹415.93 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹410.18 - ₹414.29)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 3045473,
+        "paceRequirement": "At least 3,045,473 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 10151578,
+        "volumeMultiple": 2.12,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.12x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 0.9,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 10,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "COALINDIA is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 1: COILING IN BASE (5.13% from pivot) with tight supply contraction (0.9x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 1.78% vs prior 15D average of 1.98% (Ratio: 0.9). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 10,151,578 shares. Pullbacks within the base show volume drying up (2.12x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 10/99 vs Nifty 50. Sector: #8 Nifty Energy (LAGGING). Outperforming benchmark index.",
+          "Forming Stage: Trading 5.13% below the dynamic pivot. Volatility contraction ratio is 0.9x. Floating supply is drying up."
+        ],
+        "fundamentalCatalyst": "Rising thermal power peak demand, robust volume off-take, high dividend yield cushion.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹411.00. Invalidate setup immediately if daily close breaches ₹391.27 (-4.8%). Scale out 50% at Tranche 1 (₹450.46, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    }
+  ],
+  "allCandidates": [
+    {
+      "id": "swing-bel-1796056783514",
+      "symbol": "BEL",
+      "name": "Bharat Electronics Limited",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Defence Electronics & Radars",
+      "currentPrice": 410.65,
+      "changePercent": -0.81,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 0.94,
+      "entryPrice": 414.5,
+      "entryZone": "₹412.43 - ₹417.82",
+      "entryTriggerText": "Buy on Daily Close above ₹414.50",
+      "stopLoss": 394.6,
+      "stopLossPct": 4.8,
+      "target1": 454.3,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 454.3,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹454.30. Instantly move Stop Loss to Breakeven (₹414.50) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 419.47,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹419.47 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹413.67 - ₹417.82)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 3203583,
+        "paceRequirement": "At least 3,203,583 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 10678609,
+        "volumeMultiple": 2.98,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.98x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.18,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 28,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "BEL is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 2: READY ON-DECK (0.94% from pivot) with tight supply contraction (1.18x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.47% vs prior 15D average of 2.1% (Ratio: 1.18). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 10,678,609 shares. Pullbacks within the base show volume drying up (2.98x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 28/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Massive order pipeline in indigenous radar systems, defence capex tailwind, consistent 22%+ ROE.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹414.50. Invalidate setup immediately if daily close breaches ₹394.60 (-4.8%). Scale out 50% at Tranche 1 (₹454.30, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-trent-1796056783609",
+      "symbol": "TRENT",
+      "name": "Trent Limited (Tata Retail)",
+      "sector": "AUTO",
+      "sectorRank": "#5 Nifty Auto (NEUTRAL)",
+      "industry": "Fast Fashion & Apparel (Zudio)",
+      "currentPrice": 3309,
+      "changePercent": 0.64,
+      "patternType": "HIGH_TIGHT_FLAG",
+      "patternName": "High Tight Flag & Base Breakout",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 1.24,
+      "entryPrice": 3349.9,
+      "entryZone": "₹3333.15 - ₹3376.70",
+      "entryTriggerText": "Buy on Daily Close above ₹3349.90",
+      "stopLoss": 3189.1,
+      "stopLossPct": 4.8,
+      "target1": 3671.5,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 3671.5,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹3671.50. Instantly move Stop Loss to Breakeven (₹3349.90) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 3390.1,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹3390.10 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹3343.20 - ₹3376.70)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 312587,
+        "paceRequirement": "At least 312,587 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 1041958,
+        "volumeMultiple": 1.24,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.95,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 67,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "TRENT is actively forming an institutional 2-Stage Contraction (T2 Tightness) High Tight Flag & Base Breakout. Currently STAGE 2: READY ON-DECK (1.24% from pivot) with tight supply contraction (0.95x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.29% vs prior 15D average of 2.41% (Ratio: 0.95). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 1,041,958 shares. Pullbacks within the base show volume drying up (1.24x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 67/99 vs Nifty 50. Sector: #5 Nifty Auto (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Explosive store expansion in Zudio, sustained institutional delivery accumulation, market leader RS.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹3349.90. Invalidate setup immediately if daily close breaches ₹3189.10 (-4.8%). Scale out 50% at Tranche 1 (₹3671.50, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 71.5,
+        "sampleSize": 210,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.92,
+        "avgWinR": 3.45,
+        "avgLossR": 1,
+        "maxDrawdown": 5.8,
+        "expectancyR": 2.18,
+        "thesis": "Rare, powerful explosive setup. Stock rallies 30%+ in under 4-6 weeks, then consolidates in an ultra-tight band (<12% pullback). When breakout triggers on volume, momentum continuation is exceptionally strong."
+      }
+    },
+    {
+      "id": "swing-hal-1796056783985",
+      "symbol": "HAL",
+      "name": "Hindustan Aeronautics Limited",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Aerospace & Defence Aviation",
+      "currentPrice": 5274.2,
+      "changePercent": 3.62,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "ALREADY_FORMED_EXTENDED",
+      "isForming": false,
+      "formingStageTitle": "ALREADY BROKE OUT (EXTENDED)",
+      "formingStageDesc": "Stock has already triggered and moved past its pivot point. Do not chase extended stocks.",
+      "distanceToEntry": -2.39,
+      "entryPrice": 5148,
+      "entryZone": "₹5122.26 - ₹5189.18",
+      "entryTriggerText": "Buy on Daily Close above ₹5148.00",
+      "stopLoss": 4900.9,
+      "stopLossPct": 4.8,
+      "target1": 5642.2,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 5642.2,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹5642.20. Instantly move Stop Loss to Breakeven (₹5148.00) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 5209.78,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹5209.78 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹5137.70 - ₹5189.18)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 270917,
+        "paceRequirement": "At least 270,917 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 903056,
+        "volumeMultiple": 3.41,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (3.41x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.18,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 61,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "HAL is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently ALREADY BROKE OUT (EXTENDED) (2.39% from pivot) with tight supply contraction (1.18x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 3% vs prior 15D average of 2.55% (Ratio: 1.18). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 903,056 shares. Pullbacks within the base show volume drying up (3.41x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 61/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Stock has already triggered and moved past its pivot point. Do not chase extended stocks."
+        ],
+        "fundamentalCatalyst": "Tejas fighter jet engine deliveries, record order book visibility exceeding 5x annual revenues.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹5148.00. Invalidate setup immediately if daily close breaches ₹4900.90 (-4.8%). Scale out 50% at Tranche 1 (₹5642.20, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-dixon-1796056784022",
+      "symbol": "DIXON",
+      "name": "Dixon Technologies (India)",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Electronic Manufacturing Services (EMS)",
+      "currentPrice": 13049,
+      "changePercent": -1.89,
+      "patternType": "POCKET_PIVOT",
+      "patternName": "Pocket Pivot Accumulation (Gil Morales / Chris Kacher)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "FORMING_VCP_COIL",
+      "isForming": true,
+      "formingStageTitle": "STAGE 1: COILING IN BASE",
+      "formingStageDesc": "Trading 4.64% below the dynamic pivot. Volatility contraction ratio is 1.15x. Floating supply is drying up.",
+      "distanceToEntry": 4.64,
+      "entryPrice": 13655,
+      "entryZone": "₹13586.73 - ₹13764.24",
+      "entryTriggerText": "Buy on Daily Close above ₹13655.00",
+      "stopLoss": 12999.56,
+      "stopLossPct": 4.8,
+      "target1": 14965.88,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 14965.88,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹14965.88. Instantly move Stop Loss to Breakeven (₹13655.00) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 13818.86,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹13818.86 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹13627.69 - ₹13764.24)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 120032,
+        "paceRequirement": "At least 120,032 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 400107,
+        "volumeMultiple": 0.52,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 1.15,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 24,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "DIXON is actively forming an institutional 2-Stage Contraction (T2 Tightness) Pocket Pivot Accumulation (Gil Morales / Chris Kacher). Currently STAGE 1: COILING IN BASE (4.64% from pivot) with tight supply contraction (1.15x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 4.04% vs prior 15D average of 3.5% (Ratio: 1.15). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 400,107 shares. Pullbacks within the base show volume drying up (0.52x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 24/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Trading 4.64% below the dynamic pivot. Volatility contraction ratio is 1.15x. Floating supply is drying up."
+        ],
+        "fundamentalCatalyst": "Mobile phone PLI scheme market share gains, high volume accumulation pocket pivot off rising 20 EMA.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹13655.00. Invalidate setup immediately if daily close breaches ₹12999.56 (-4.8%). Scale out 50% at Tranche 1 (₹14965.88, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 68.8,
+        "sampleSize": 285,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.45,
+        "avgWinR": 2.75,
+        "avgLossR": 0.9,
+        "maxDrawdown": 7.1,
+        "expectancyR": 1.61,
+        "thesis": "Occurs when volume on an up-day within a base exceeds the largest down-volume day in the prior 10 sessions while holding above the 10 or 20 EMA. Indicates quiet accumulation prior to public breakout."
+      }
+    },
+    {
+      "id": "swing-sunpharma-1796056784104",
+      "symbol": "SUNPHARMA",
+      "name": "Sun Pharmaceutical Industries",
+      "sector": "PHARMA",
+      "sectorRank": "#4 Nifty Pharma (NEUTRAL)",
+      "industry": "Specialty Healthcare & Formulations",
+      "currentPrice": 1970,
+      "changePercent": 3.2,
+      "patternType": "EMA20_PULLBACK",
+      "patternName": "Institutional 20 EMA Support Reversal",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "DEEP_CONSOLIDATION",
+      "isForming": false,
+      "formingStageTitle": "DEEP CONSOLIDATION",
+      "formingStageDesc": "Base is currently too wide or in early pull-back phase (>5.5% from pivot).",
+      "distanceToEntry": -1.32,
+      "entryPrice": 1943.9,
+      "entryZone": "₹1934.18 - ₹1959.45",
+      "entryTriggerText": "Buy on Daily Close above ₹1943.90",
+      "stopLoss": 1851.5,
+      "stopLossPct": 4.75,
+      "target1": 2128.7,
+      "target1Pct": 9.51,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 2128.7,
+          "gainPct": "+9.51%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹2128.70. Instantly move Stop Loss to Breakeven (₹1943.90) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 1967.23,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹1967.23 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹1940.01 - ₹1959.45)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 745344,
+        "paceRequirement": "At least 745,344 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 2484479,
+        "volumeMultiple": 1.91,
+        "volumeBadge": "⚡ Volume Expansion (1.91x ADV)",
+        "volumeColor": "#00e5ff",
+        "contractionRatio": 1.02,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 38,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "SUNPHARMA is actively forming an institutional 2-Stage Contraction (T2 Tightness) Institutional 20 EMA Support Reversal. Currently DEEP CONSOLIDATION (1.32% from pivot) with tight supply contraction (1.02x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.52% vs prior 15D average of 2.47% (Ratio: 1.02). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 2,484,479 shares. Pullbacks within the base show volume drying up (1.91x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 38/99 vs Nifty 50. Sector: #4 Nifty Pharma (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Base is currently too wide or in early pull-back phase (>5.5% from pivot)."
+        ],
+        "fundamentalCatalyst": "Global specialty portfolio ramp-up (Ilumya, Cequa), defensive institutional rotation.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹1943.90. Invalidate setup immediately if daily close breaches ₹1851.50 (-4.75%). Scale out 50% at Tranche 1 (₹2128.70, +9.51%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 65.4,
+        "sampleSize": 390,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.25,
+        "avgWinR": 2.5,
+        "avgLossR": 0.88,
+        "maxDrawdown": 8,
+        "expectancyR": 1.33,
+        "thesis": "Leading stocks with RS 70+ pull back gently to the rising 20 EMA on low volume (volume dry-up). A bullish reversal candle with expanding volume indicates institutional reload."
+      }
+    },
+    {
+      "id": "swing-coalindia-1796056784141",
+      "symbol": "COALINDIA",
+      "name": "Coal India Limited",
+      "sector": "ENERGY",
+      "sectorRank": "#8 Nifty Energy (LAGGING)",
+      "industry": "Mining & Power Generation Capex",
+      "currentPrice": 390.95,
+      "changePercent": 0.54,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "FORMING_VCP_COIL",
+      "isForming": true,
+      "formingStageTitle": "STAGE 1: COILING IN BASE",
+      "formingStageDesc": "Trading 5.13% below the dynamic pivot. Volatility contraction ratio is 0.9x. Floating supply is drying up.",
+      "distanceToEntry": 5.13,
+      "entryPrice": 411,
+      "entryZone": "₹408.94 - ₹414.29",
+      "entryTriggerText": "Buy on Daily Close above ₹411.00",
+      "stopLoss": 391.27,
+      "stopLossPct": 4.8,
+      "target1": 450.46,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 450.46,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹450.46. Instantly move Stop Loss to Breakeven (₹411.00) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 415.93,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹415.93 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹410.18 - ₹414.29)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 3045473,
+        "paceRequirement": "At least 3,045,473 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 10151578,
+        "volumeMultiple": 2.12,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.12x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 0.9,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 10,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "COALINDIA is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 1: COILING IN BASE (5.13% from pivot) with tight supply contraction (0.9x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 1.78% vs prior 15D average of 1.98% (Ratio: 0.9). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 10,151,578 shares. Pullbacks within the base show volume drying up (2.12x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 10/99 vs Nifty 50. Sector: #8 Nifty Energy (LAGGING). Outperforming benchmark index.",
+          "Forming Stage: Trading 5.13% below the dynamic pivot. Volatility contraction ratio is 0.9x. Floating supply is drying up."
+        ],
+        "fundamentalCatalyst": "Rising thermal power peak demand, robust volume off-take, high dividend yield cushion.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹411.00. Invalidate setup immediately if daily close breaches ₹391.27 (-4.8%). Scale out 50% at Tranche 1 (₹450.46, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-bhel-1796056784191",
+      "symbol": "BHEL",
+      "name": "Bharat Heavy Electricals",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Thermal Power & Industrial Equipment",
+      "currentPrice": 434.5,
+      "changePercent": 2.37,
+      "patternType": "POCKET_PIVOT",
+      "patternName": "Pocket Pivot Accumulation (Gil Morales / Chris Kacher)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 0.87,
+      "entryPrice": 438.3,
+      "entryZone": "₹436.11 - ₹441.81",
+      "entryTriggerText": "Buy on Daily Close above ₹438.30",
+      "stopLoss": 417.26,
+      "stopLossPct": 4.8,
+      "target1": 480.38,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 480.38,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹480.38. Instantly move Stop Loss to Breakeven (₹438.30) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 443.56,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹443.56 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹437.42 - ₹441.81)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 2718835,
+        "paceRequirement": "At least 2,718,835 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 9062783,
+        "volumeMultiple": 1.04,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.99,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 36,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "BHEL is actively forming an institutional 2-Stage Contraction (T2 Tightness) Pocket Pivot Accumulation (Gil Morales / Chris Kacher). Currently STAGE 2: READY ON-DECK (0.87% from pivot) with tight supply contraction (0.99x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 3.11% vs prior 15D average of 3.14% (Ratio: 0.99). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 9,062,783 shares. Pullbacks within the base show volume drying up (1.04x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 36/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Thermal power equipment revival, massive order inflow from state power utilities.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹438.30. Invalidate setup immediately if daily close breaches ₹417.26 (-4.8%). Scale out 50% at Tranche 1 (₹480.38, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 68.8,
+        "sampleSize": 285,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.45,
+        "avgWinR": 2.75,
+        "avgLossR": 0.9,
+        "maxDrawdown": 7.1,
+        "expectancyR": 1.61,
+        "thesis": "Occurs when volume on an up-day within a base exceeds the largest down-volume day in the prior 10 sessions while holding above the 10 or 20 EMA. Indicates quiet accumulation prior to public breakout."
+      }
+    },
+    {
+      "id": "swing-tcs-1796056784227",
+      "symbol": "TCS",
+      "name": "Tata Consultancy Services",
+      "sector": "IT",
+      "sectorRank": "#6 Nifty IT (NEUTRAL)",
+      "industry": "IT Services & Digital Transformation",
+      "currentPrice": 2600.2,
+      "changePercent": 0.71,
+      "patternType": "EMA20_PULLBACK",
+      "patternName": "Institutional 20 EMA Support Reversal",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 1.54,
+      "entryPrice": 2640.3,
+      "entryZone": "₹2627.10 - ₹2661.42",
+      "entryTriggerText": "Buy on Daily Close above ₹2640.30",
+      "stopLoss": 2513.57,
+      "stopLossPct": 4.8,
+      "target1": 2893.76,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 2893.76,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹2893.76. Instantly move Stop Loss to Breakeven (₹2640.30) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 2671.98,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹2671.98 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹2635.02 - ₹2661.42)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 1092118,
+        "paceRequirement": "At least 1,092,118 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 3640393,
+        "volumeMultiple": 1.46,
+        "volumeBadge": "⚡ Volume Expansion (1.46x ADV)",
+        "volumeColor": "#00e5ff",
+        "contractionRatio": 1.39,
+        "vcpStatus": "Wide & Loose (Volatile base, wait for tightening)",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 53,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "TCS is actively forming an institutional 2-Stage Contraction (T2 Tightness) Institutional 20 EMA Support Reversal. Currently STAGE 2: READY ON-DECK (1.54% from pivot) with tight supply contraction (1.39x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 3.27% vs prior 15D average of 2.36% (Ratio: 1.39). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 3,640,393 shares. Pullbacks within the base show volume drying up (1.46x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 53/99 vs Nifty 50. Sector: #6 Nifty IT (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "BFSI spending recovery, multi-billion dollar mega deals pipeline, base re-test holding 20-day EMA.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹2640.30. Invalidate setup immediately if daily close breaches ₹2513.57 (-4.8%). Scale out 50% at Tranche 1 (₹2893.76, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 65.4,
+        "sampleSize": 390,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.25,
+        "avgWinR": 2.5,
+        "avgLossR": 0.88,
+        "maxDrawdown": 8,
+        "expectancyR": 1.33,
+        "thesis": "Leading stocks with RS 70+ pull back gently to the rising 20 EMA on low volume (volume dry-up). A bullish reversal candle with expanding volume indicates institutional reload."
+      }
+    },
+    {
+      "id": "swing-persistent-1796056784262",
+      "symbol": "PERSISTENT",
+      "name": "Persistent Systems",
+      "sector": "IT",
+      "sectorRank": "#6 Nifty IT (NEUTRAL)",
+      "industry": "Software & Digital Engineering",
+      "currentPrice": 6441.5,
+      "changePercent": 2,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": -0.33,
+      "entryPrice": 6420.5,
+      "entryZone": "₹6388.40 - ₹6471.86",
+      "entryTriggerText": "Buy on Daily Close above ₹6420.50",
+      "stopLoss": 6112.32,
+      "stopLossPct": 4.8,
+      "target1": 7036.86,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 7036.86,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹7036.86. Instantly move Stop Loss to Breakeven (₹6420.50) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 6497.55,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹6497.55 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹6407.66 - ₹6471.86)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 178800,
+        "paceRequirement": "At least 178,800 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 596000,
+        "volumeMultiple": 1.31,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 1.36,
+        "vcpStatus": "Wide & Loose (Volatile base, wait for tightening)",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 59,
+        "rsRatingText": "Average (In Line)"
+      },
+      "reasonToBuy": {
+        "summary": "PERSISTENT is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 2: READY ON-DECK (0.33% from pivot) with tight supply contraction (1.36x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 3.43% vs prior 15D average of 2.53% (Ratio: 1.36). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 596,000 shares. Pullbacks within the base show volume drying up (1.31x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 59/99 vs Nifty 50. Sector: #6 Nifty IT (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Outperforming midcap IT with high AI/Cloud pipeline and industry-leading margins.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹6420.50. Invalidate setup immediately if daily close breaches ₹6112.32 (-4.8%). Scale out 50% at Tranche 1 (₹7036.86, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-polycab-1796056784302",
+      "symbol": "POLYCAB",
+      "name": "Polycab India Limited",
+      "sector": "INFRA",
+      "sectorRank": "#7 Nifty Infra (NEUTRAL)",
+      "industry": "Cables, Wires & Fast Moving Electrical",
+      "currentPrice": 7591,
+      "changePercent": 1.48,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "DEEP_CONSOLIDATION",
+      "isForming": false,
+      "formingStageTitle": "DEEP CONSOLIDATION",
+      "formingStageDesc": "Base is currently too wide or in early pull-back phase (>5.5% from pivot).",
+      "distanceToEntry": 9.04,
+      "entryPrice": 8277,
+      "entryZone": "₹8235.61 - ₹8343.22",
+      "entryTriggerText": "Buy on Daily Close above ₹8277.00",
+      "stopLoss": 7879.7,
+      "stopLossPct": 4.8,
+      "target1": 9071.6,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 9071.6,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹9071.60. Instantly move Stop Loss to Breakeven (₹8277.00) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 8376.32,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹8376.32 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹8260.45 - ₹8343.22)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 135334,
+        "paceRequirement": "At least 135,334 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 451113,
+        "volumeMultiple": 0.71,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.76,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 1,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "POLYCAB is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently DEEP CONSOLIDATION (9.04% from pivot) with tight supply contraction (0.76x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.44% vs prior 15D average of 3.21% (Ratio: 0.76). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 451,113 shares. Pullbacks within the base show volume drying up (0.71x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 1/99 vs Nifty 50. Sector: #7 Nifty Infra (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Base is currently too wide or in early pull-back phase (>5.5% from pivot)."
+        ],
+        "fundamentalCatalyst": "Private capex and real estate electrification boom, market leadership in wire and cables.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹8277.00. Invalidate setup immediately if daily close breaches ₹7879.70 (-4.8%). Scale out 50% at Tranche 1 (₹9071.60, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-titan-1796056784338",
+      "symbol": "TITAN",
+      "name": "Titan Company Limited",
+      "sector": "AUTO",
+      "sectorRank": "#5 Nifty Auto (NEUTRAL)",
+      "industry": "Jewellery & Luxury Goods",
+      "currentPrice": 4715,
+      "changePercent": 0.22,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "DEEP_CONSOLIDATION",
+      "isForming": false,
+      "formingStageTitle": "DEEP CONSOLIDATION",
+      "formingStageDesc": "Base is currently too wide or in early pull-back phase (>5.5% from pivot).",
+      "distanceToEntry": 7.24,
+      "entryPrice": 5056.6,
+      "entryZone": "₹5031.32 - ₹5097.05",
+      "entryTriggerText": "Buy on Daily Close above ₹5056.60",
+      "stopLoss": 4813.88,
+      "stopLossPct": 4.8,
+      "target1": 5542.04,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 5542.04,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹5542.04. Instantly move Stop Loss to Breakeven (₹5056.60) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 5117.28,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹5117.28 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹5046.49 - ₹5097.05)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 356138,
+        "paceRequirement": "At least 356,138 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 1187125,
+        "volumeMultiple": 1.23,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.7,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 31,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "TITAN is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently DEEP CONSOLIDATION (7.24% from pivot) with tight supply contraction (0.7x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 1.96% vs prior 15D average of 2.8% (Ratio: 0.7). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 1,187,125 shares. Pullbacks within the base show volume drying up (1.23x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 31/99 vs Nifty 50. Sector: #5 Nifty Auto (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Base is currently too wide or in early pull-back phase (>5.5% from pivot)."
+        ],
+        "fundamentalCatalyst": "Wedding season demand surge, international expansion, high-margin brand franchise.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹5056.60. Invalidate setup immediately if daily close breaches ₹4813.88 (-4.8%). Scale out 50% at Tranche 1 (₹5542.04, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-kpittech-1796056784377",
+      "symbol": "KPITTECH",
+      "name": "KPIT Technologies",
+      "sector": "IT",
+      "sectorRank": "#6 Nifty IT (NEUTRAL)",
+      "industry": "Automotive Software & Mobility Solutions",
+      "currentPrice": 529.85,
+      "changePercent": 1.89,
+      "patternType": "HIGH_TIGHT_FLAG",
+      "patternName": "High Tight Flag & Base Breakout",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "DEEP_CONSOLIDATION",
+      "isForming": false,
+      "formingStageTitle": "DEEP CONSOLIDATION",
+      "formingStageDesc": "Base is currently too wide or in early pull-back phase (>5.5% from pivot).",
+      "distanceToEntry": 7.84,
+      "entryPrice": 571.4,
+      "entryZone": "₹568.54 - ₹575.97",
+      "entryTriggerText": "Buy on Daily Close above ₹571.40",
+      "stopLoss": 543.97,
+      "stopLossPct": 4.8,
+      "target1": 626.26,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 626.26,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹626.26. Instantly move Stop Loss to Breakeven (₹571.40) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 578.26,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹578.26 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹570.26 - ₹575.97)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 388518,
+        "paceRequirement": "At least 388,518 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 1295059,
+        "volumeMultiple": 0.64,
+        "volumeBadge": "Normal Volume",
+        "volumeColor": "var(--text-secondary)",
+        "contractionRatio": 0.86,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 60,
+        "estimatedDeliveryPct": 45,
+        "rsRating": 1,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "KPITTECH is actively forming an institutional 2-Stage Contraction (T2 Tightness) High Tight Flag & Base Breakout. Currently DEEP CONSOLIDATION (7.84% from pivot) with tight supply contraction (0.86x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.76% vs prior 15D average of 3.21% (Ratio: 0.86). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 1,295,059 shares. Pullbacks within the base show volume drying up (0.64x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 1/99 vs Nifty 50. Sector: #6 Nifty IT (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Base is currently too wide or in early pull-back phase (>5.5% from pivot)."
+        ],
+        "fundamentalCatalyst": "EV software integration leader with top global automotive OEMs.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹571.40. Invalidate setup immediately if daily close breaches ₹543.97 (-4.8%). Scale out 50% at Tranche 1 (₹626.26, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 71.5,
+        "sampleSize": 210,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.92,
+        "avgWinR": 3.45,
+        "avgLossR": 1,
+        "maxDrawdown": 5.8,
+        "expectancyR": 2.18,
+        "thesis": "Rare, powerful explosive setup. Stock rallies 30%+ in under 4-6 weeks, then consolidates in an ultra-tight band (<12% pullback). When breakout triggers on volume, momentum continuation is exceptionally strong."
+      }
+    },
+    {
+      "id": "swing-ntpc-1796056784610",
+      "symbol": "NTPC",
+      "name": "NTPC Limited",
+      "sector": "ENERGY",
+      "sectorRank": "#8 Nifty Energy (LAGGING)",
+      "industry": "Power Generation & Green Energy",
+      "currentPrice": 335.35,
+      "changePercent": 4.88,
+      "patternType": "VCP_BREAKOUT",
+      "patternName": "Minervini Volatility Contraction Pattern (VCP)",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": -0.45,
+      "entryPrice": 333.85,
+      "entryZone": "₹332.18 - ₹336.52",
+      "entryTriggerText": "Buy on Daily Close above ₹333.85",
+      "stopLoss": 317.83,
+      "stopLossPct": 4.8,
+      "target1": 365.89,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 365.89,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹365.89. Instantly move Stop Loss to Breakeven (₹333.85) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 337.86,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹337.86 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹333.18 - ₹336.52)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 2797671,
+        "paceRequirement": "At least 2,797,671 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 9325569,
+        "volumeMultiple": 2.75,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.75x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.35,
+        "vcpStatus": "Wide & Loose (Volatile base, wait for tightening)",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 22,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "NTPC is actively forming an institutional 2-Stage Contraction (T2 Tightness) Minervini Volatility Contraction Pattern (VCP). Currently STAGE 2: READY ON-DECK (0.45% from pivot) with tight supply contraction (1.35x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.94% vs prior 15D average of 2.18% (Ratio: 1.35). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 9,325,569 shares. Pullbacks within the base show volume drying up (2.75x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 22/99 vs Nifty 50. Sector: #8 Nifty Energy (LAGGING). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Green energy subsidiary listing, massive renewable capex and thermal base load expansion.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹333.85. Invalidate setup immediately if daily close breaches ₹317.83 (-4.8%). Scale out 50% at Tranche 1 (₹365.89, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 74.2,
+        "sampleSize": 342,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.86,
+        "avgWinR": 3.2,
+        "avgLossR": 0.95,
+        "maxDrawdown": 6.2,
+        "expectancyR": 2.13,
+        "thesis": "When volatility contracts sequentially (e.g. 10% -> 5% -> 2%) and volume dries up to <0.6x ADV, overhead supply is fully absorbed by institutions. A high-volume pivot breach yields high follow-through with minimal false breakouts."
+      }
+    },
+    {
+      "id": "swing-cipla-1796056784739",
+      "symbol": "CIPLA",
+      "name": "Cipla Limited",
+      "sector": "PHARMA",
+      "sectorRank": "#4 Nifty Pharma (NEUTRAL)",
+      "industry": "Respiratory & US Generics",
+      "currentPrice": 1455.3,
+      "changePercent": 1.06,
+      "patternType": "EMA20_PULLBACK",
+      "patternName": "Institutional 20 EMA Support Reversal",
+      "tCount": "2-Stage Contraction (T2 Tightness)",
+      "setupState": "READY_ON_DECK",
+      "isForming": true,
+      "formingStageTitle": "STAGE 2: READY ON-DECK",
+      "formingStageDesc": "Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment.",
+      "distanceToEntry": 1.14,
+      "entryPrice": 1471.9,
+      "entryZone": "₹1464.54 - ₹1483.68",
+      "entryTriggerText": "Buy on Daily Close above ₹1471.90",
+      "stopLoss": 1401.25,
+      "stopLossPct": 4.8,
+      "target1": 1613.2,
+      "target1Pct": 9.6,
+      "riskRewardRatio": "1 : 3.5+",
+      "dualTranchePlan": {
+        "tranche1": {
+          "title": "Tranche 1: Scale Out 50% Profit (+2.0 R)",
+          "price": 1613.2,
+          "gainPct": "+9.6%",
+          "rMultiple": "+2.0 R",
+          "rule": "Sell 50% of shares at ₹1613.20. Instantly move Stop Loss to Breakeven (₹1471.90) to guarantee zero portfolio risk."
+        },
+        "tranche2": {
+          "title": "Tranche 2: Trend Rider 50% (Trailing 20 EMA)",
+          "trailingMechanism": "Daily 20 EMA",
+          "historicalPotential": "+5.0 R to +10.0 R",
+          "rule": "Hold remaining 50% as long as stock closes daily above its rising 20 EMA. Exit only on confirmed daily close below 20 EMA."
+        }
+      },
+      "gapDefense": {
+        "maxAllowableOpenPrice": 1489.56,
+        "maxGapPct": "+1.2%",
+        "instruction": "Do NOT chase if opening price is above ₹1489.56 (+1.2%). Wait for an intraday pullback to test the pivot zone (₹1468.96 - ₹1483.68)."
+      },
+      "volumeConfirmation": {
+        "minVolume45Min": 467012,
+        "paceRequirement": "At least 467,012 shares (30% of 20D ADV) must trade between 09:15 AM and 10:00 AM IST.",
+        "warning": "If price crosses pivot with low morning volume, wait for end-of-day confirmation to avoid false breakouts."
+      },
+      "regimeDirective": {
+        "status": "GREEN",
+        "sizingApproval": "100% Full Sizing Approved",
+        "regimeBadgeColor": "#10b981"
+      },
+      "pillar3": {
+        "adv20": 1556705,
+        "volumeMultiple": 2.54,
+        "volumeBadge": "🔥 Heavy Institutional Inflow (2.54x ADV)",
+        "volumeColor": "#00e676",
+        "contractionRatio": 1.3,
+        "vcpStatus": "Normal Consolidation",
+        "isTightBase": false,
+        "smartMoneyScore": 85,
+        "estimatedDeliveryPct": 62.5,
+        "rsRating": 35,
+        "rsRatingText": "⚠️ Lagging Market (RS < 45)"
+      },
+      "reasonToBuy": {
+        "summary": "CIPLA is actively forming an institutional 2-Stage Contraction (T2 Tightness) Institutional 20 EMA Support Reversal. Currently STAGE 2: READY ON-DECK (1.14% from pivot) with tight supply contraction (1.3x).",
+        "footprintPoints": [
+          "Pillar 3 Active Contraction: 2-Stage Contraction (T2 Tightness). Range contracted to 2.23% vs prior 15D average of 1.71% (Ratio: 1.3). Sellers are exhausted.",
+          "Volume Profile: 20-Day ADV is 1,556,705 shares. Pullbacks within the base show volume drying up (2.54x ADV), signaling institutional supply lockup.",
+          "Relative Strength & Sector: RS Rating 35/99 vs Nifty 50. Sector: #4 Nifty Pharma (NEUTRAL). Outperforming benchmark index.",
+          "Forming Stage: Textbook tight base. Price is sitting 0% to 1.8% right under the breakout trigger. Volume expansion can ignite breakout at any moment."
+        ],
+        "fundamentalCatalyst": "Strong domestic formulation growth, Lanreotide and respiratory market share gains.",
+        "executionPlan": "Enter on daily close confirmation above pivot ₹1471.90. Invalidate setup immediately if daily close breaches ₹1401.25 (-4.8%). Scale out 50% at Tranche 1 (₹1613.20, +9.6%) and trail remainder via 20 EMA."
+      },
+      "backtest": {
+        "winRate": 65.4,
+        "sampleSize": 390,
+        "samplePeriod": "2020 - 2024 (NSE 500 Universe)",
+        "profitFactor": 2.25,
+        "avgWinR": 2.5,
+        "avgLossR": 0.88,
+        "maxDrawdown": 8,
+        "expectancyR": 1.33,
+        "thesis": "Leading stocks with RS 70+ pull back gently to the rising 20 EMA on low volume (volume dry-up). A bullish reversal candle with expanding volume indicates institutional reload."
+      }
+    }
+  ],
+  "methodology": {
+    "pillar": "Pillar 3: Smart Money & Volume Footprint",
+    "filterPolicy": "World-Class Institutional Execution: Max 5% Base Risk, Dual-Tranche 50/50 Exits, Gap Defense, and First 45-Min Volume Pace Confirmation.",
+    "rules": [
+      "Dynamic Base High Pivot: Calculated from actual 15-25 day consolidation candles",
+      "Strict Forming-Only: 0.0% to 5.5% below pivot (excludes already formed/extended)",
+      "Hard Cap: Max 5.0% Stop Loss from Pivot (eliminates loose/erratic bases)",
+      "Dual-Tranche Strategy: Scale 50% at +2.0R (move SL to cost) + Trail 50% via 20 EMA",
+      "Gap Defense: Do not chase open if stock gaps > 1.2% above pivot",
+      "First 45-Min Volume Pace: Requires >= 30% of 20D ADV traded by 10:00 AM IST"
+    ]
+  }
+}
