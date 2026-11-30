@@ -1,6 +1,6 @@
 {
-  "scanTime": "2026-11-30T16:45:11.159Z",
-  "lastDailyScanAt": "2026-11-30T16:45:11.160Z",
+  "scanTime": "2026-11-30T17:02:23.450Z",
+  "lastDailyScanAt": "2026-11-30T17:02:23.450Z",
   "totalUniverseScanned": 36,
   "totalSetupsFound": 6,
   "testingEma20Count": 5,
@@ -14,7 +14,7 @@
   },
   "setups": [
     {
-      "id": "golden-adanient-1796057109816",
+      "id": "golden-adanient-1796058142346",
       "symbol": "ADANIENT",
       "name": "Adani Enterprises",
       "index": "NIFTY 50 / NIFTY INFRA",
@@ -90,7 +90,7 @@
       }
     },
     {
-      "id": "golden-drreddy-1796057105831",
+      "id": "golden-drreddy-1796058139027",
       "symbol": "DRREDDY",
       "name": "Dr. Reddy's Laboratories",
       "index": "NIFTY 50 / NIFTY PHARMA",
@@ -166,7 +166,7 @@
       }
     },
     {
-      "id": "golden-titan-1796057107386",
+      "id": "golden-titan-1796058140083",
       "symbol": "TITAN",
       "name": "Titan Company Limited",
       "index": "NIFTY 50 / CONSUMPTION",
@@ -242,7 +242,7 @@
       }
     },
     {
-      "id": "golden-bajaj-auto-1796057108438",
+      "id": "golden-bajaj-auto-1796058141103",
       "symbol": "BAJAJ-AUTO",
       "name": "Bajaj Auto Limited",
       "index": "NIFTY 50 / NIFTY AUTO",
@@ -318,7 +318,7 @@
       }
     },
     {
-      "id": "golden-jswsteel-1796057109184",
+      "id": "golden-jswsteel-1796058141774",
       "symbol": "JSWSTEEL",
       "name": "JSW Steel Limited",
       "index": "NIFTY 50 / NIFTY METAL",
@@ -394,7 +394,7 @@
       }
     },
     {
-      "id": "golden-adaniports-1796057110512",
+      "id": "golden-adaniports-1796058142766",
       "symbol": "ADANIPORTS",
       "name": "Adani Ports & SEZ",
       "index": "NIFTY 50 / NIFTY INFRA",

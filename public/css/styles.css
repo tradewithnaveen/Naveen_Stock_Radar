@@ -1554,6 +1554,8 @@ input:checked + .slider:before {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 
 .nav-tab-pill {
