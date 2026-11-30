@@ -5,6 +5,8 @@ const newsScanner = require('./newsScanner');
 const emailService = require('./emailService');
 const globalMarketService = require('./globalMarketService');
 const telegramService = require('./telegramService');
+const marketRegimeService = require('./marketRegimeService');
+const relativeStrengthService = require('./relativeStrengthService');
 
 class SchedulerService {
   constructor() {
@@ -60,10 +62,12 @@ class SchedulerService {
         return { ...s, cmp, distanceToTriggerPct };
       });
 
-      // 2. Fetch market indices & global overview
-      const [indices, globalOverview] = await Promise.all([
+      // 2. Fetch market indices, regime, sectors & global overview
+      const [indices, globalOverview, regimeData, sectorData] = await Promise.all([
         marketData.getMarketIndices(),
-        globalMarketService.getGlobalOverview()
+        globalMarketService.getGlobalOverview(),
+        marketRegimeService.getMarketRegime(),
+        relativeStrengthService.getSectorRankings()
       ]);
 
       // 3. Fetch overnight news summary
@@ -85,7 +89,9 @@ class SchedulerService {
           enrichedStocks,
           indices,
           newsMap,
-          globalOverview
+          globalOverview,
+          regimeData,
+          sectorData
         );
         if (emailResult.success) console.log('[Scheduler] ✅ Morning Briefing dispatched to Gmail!');
       }

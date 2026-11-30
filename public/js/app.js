@@ -5,6 +5,15 @@ let watchlistsList = [];
 let newsSummaryCache = {};
 let isScanningNews = false;
 
+// Pillar 4 & 5 Global State
+let accountCapital = 500000;
+let maxRiskPct = 1.0;
+let marketRegimeData = null;
+let sectorRankingsData = null;
+let smartAnalysisCache = {};
+let journalTrades = [];
+let currentJournalFilter = 'ALL';
+
 // Web Audio API Chime for Zero-Dependency Audio Alerts
 class SoundAlert {
   constructor() {
@@ -418,8 +427,31 @@ function renderStockCards(stocks) {
 
         ${overnightBadgeHtml}
 
+        <!-- Pillar 4 Position Sizing & Pillar 2/3 Smart Money Badges -->
+        <div class="card-sizing-bar">
+          <div class="sizing-col">
+            <span class="s-label"><i class="fa-solid fa-calculator"></i> Position Sizing</span>
+            <span class="s-val text-accent">${(stock.triggerPrice && stock.stopLoss && Math.abs(stock.triggerPrice - stock.stopLoss) > 0) ? Math.floor(((accountCapital || 500000) * ((maxRiskPct || 1.0) / 100)) / Math.abs(stock.triggerPrice - stock.stopLoss)).toLocaleString('en-IN') + ' Shares' : 'Set Trigger & SL'}</span>
+          </div>
+          <div class="sizing-col">
+            <span class="s-label">Max Risk (1R)</span>
+            <span class="s-val text-bearish">₹${Math.round((accountCapital || 500000) * ((maxRiskPct || 1.0) / 100)).toLocaleString('en-IN')} (${maxRiskPct}%)</span>
+          </div>
+          <div class="sizing-col">
+            <span class="s-label">Capital Exposure</span>
+            <span class="s-val">₹${(stock.triggerPrice && stock.stopLoss && Math.abs(stock.triggerPrice - stock.stopLoss) > 0) ? Math.round(Math.floor(((accountCapital || 500000) * ((maxRiskPct || 1.0) / 100)) / Math.abs(stock.triggerPrice - stock.stopLoss)) * stock.triggerPrice).toLocaleString('en-IN') : '--'}</span>
+          </div>
+        </div>
+
+        <div class="smart-badges-row" id="smart-badges-${stock.symbol}">
+          <span class="smart-pill rs-normal"><i class="fa-solid fa-bolt"></i> Institutional Footprint Loading...</span>
+        </div>
+
         <div class="card-actions-bar">
           <div class="card-actions-left">
+            <button class="btn btn-sm btn-ghost" style="color:var(--bullish); font-weight:800;" onclick="openLogTradeForStock('${stock.symbol}', ${stock.triggerPrice || stock.cmp || 0}, ${stock.stopLoss || 0}, ${stock.targetPrice || 0}, '${(stock.pattern || 'Technical Breakout').replace(/'/g, "\\'")}', '${stock.exchange || 'NSE'}')">
+              <i class="fa-solid fa-book-bookmark"></i> + Trade
+            </button>
             <button class="btn btn-sm btn-ghost" style="color:var(--accent-cyan);" onclick="inspectFundamentals('${stock.symbol}', '${stock.exchange || 'NSE'}')">
               <i class="fa-solid fa-gem"></i> Fundamentals
             </button>
@@ -440,7 +472,10 @@ function renderStockCards(stocks) {
 
   // Render native high-performance candlestick charts for all stocks
   setTimeout(() => {
-    stocks.forEach(stock => renderLightweightCandlestickChart(stock));
+    stocks.forEach(stock => {
+      renderLightweightCandlestickChart(stock);
+      loadSmartMoneyBadges(stock.symbol, stock.exchange || 'NSE');
+    });
   }, 50);
 }
 
@@ -1093,6 +1128,14 @@ async function loadSettings() {
     const soundEl = document.getElementById('settingSoundEnabled');
     if (soundEl) soundEl.checked = s.soundAlertsEnabled !== false;
 
+    // Pillar 4 Risk parameters
+    accountCapital = parseFloat(s.accountCapital) || 500000;
+    maxRiskPct = parseFloat(s.maxRiskPct) || 1.0;
+    const capEl = document.getElementById('settingAccountCapital');
+    const riskEl = document.getElementById('settingMaxRiskPct');
+    if (capEl) capEl.value = accountCapital;
+    if (riskEl) riskEl.value = maxRiskPct;
+
     // Gmail Status Badge in footer
     const gmailBadge = document.getElementById('gmailStatusBadge');
     if (gmailBadge) {
@@ -1131,7 +1174,9 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
     telegramBotToken: (document.getElementById('settingTgToken')?.value || '').trim(),
     telegramChatId: (document.getElementById('settingTgChatId')?.value || '').trim(),
     telegramAlertsEnabled: !!document.getElementById('settingTgEnabled')?.checked,
-    soundAlertsEnabled: !!document.getElementById('settingSoundEnabled')?.checked
+    soundAlertsEnabled: !!document.getElementById('settingSoundEnabled')?.checked,
+    accountCapital: parseFloat(document.getElementById('settingAccountCapital')?.value) || 500000,
+    maxRiskPct: parseFloat(document.getElementById('settingMaxRiskPct')?.value) || 1.0
   };
 
   try {
@@ -1909,17 +1954,581 @@ function initTheme() {
   }
 }
 
-function updateThemeIcon(theme) {
-  const icon = document.getElementById('themeIcon');
-  if (!icon) return;
-  if (theme === 'dark') {
-    icon.className = 'fa-solid fa-sun';
-    icon.style.color = '#f59e0b';
-  } else {
-    icon.className = 'fa-solid fa-moon';
-    icon.style.color = 'var(--text-secondary)';
+// =================== 6-PILLAR INSTITUTIONAL JAVASCRIPT ENGINE ===================
+
+// Pillar 3: Smart Money & Volume Footprint Loader
+async function loadSmartMoneyBadges(symbol, exchange) {
+  const container = document.getElementById(`smart-badges-${symbol}`);
+  if (!container) return;
+
+  if (smartAnalysisCache[symbol]) {
+    renderSmartBadgesHtml(container, smartAnalysisCache[symbol]);
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/stocks/${encodeURIComponent(symbol)}/smart-analysis?exchange=${encodeURIComponent(exchange || 'NSE')}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    smartAnalysisCache[symbol] = data;
+    renderSmartBadgesHtml(container, data);
+  } catch (err) {
+    // silent catch
   }
 }
+
+function renderSmartBadgesHtml(container, data) {
+  const rs = data.relativeStrength || {};
+  const sm = data.smartMoney || {};
+
+  const rsPillClass = rs.rsScore >= 80 ? 'rs-leader' : 'rs-normal';
+  const rsText = `RS ${rs.rsScore || '--'} (${rs.isLeader ? 'Leader 🚀' : 'Contender'})`;
+
+  container.innerHTML = `
+    <span class="smart-pill ${rsPillClass}" title="Mansfield / Minervini Relative Strength vs Nifty 50 over 3M & 6M">
+      <i class="fa-solid fa-gauge-high"></i> ${rsText}
+    </span>
+    <span class="smart-pill" style="background-color:rgba(37,99,235,0.12); color:${sm.volumeColor || 'var(--text-secondary)'}; border:1px solid var(--border-color);" title="Volume multiple vs 20-Day Average Daily Volume">
+      <i class="fa-solid fa-chart-simple"></i> ${sm.volumeBadge || 'Liquidity Normal'}
+    </span>
+    ${sm.isTightBase ? `<span class="smart-pill vcp-tight" title="Volatility Contraction Pattern detected"><i class="fa-solid fa-compress"></i> VCP Tightness</span>` : ''}
+  `;
+}
+
+// Pillar 1: Market Regime Engine
+async function loadMarketRegime() {
+  try {
+    const res = await fetch('/api/market-regime');
+    if (!res.ok) return;
+    const data = await res.json();
+    marketRegimeData = data;
+
+    // Update Quick Bar Banner
+    const dot = document.getElementById('regimeLightDot');
+    if (dot) {
+      dot.className = `regime-light-circle ${data.trafficLight === 'GREEN' ? '' : (data.trafficLight === 'YELLOW' ? 'yellow' : 'red')}`;
+    }
+
+    const titleEl = document.getElementById('regimeTitle');
+    if (titleEl) titleEl.textContent = `${data.title} (${data.score}/100)`;
+
+    const subEl = document.getElementById('regimeSubtitle');
+    if (subEl) subEl.textContent = data.tradingRule;
+
+    const sizingVal = document.getElementById('regimeSizingVal');
+    if (sizingVal) sizingVal.textContent = `${data.recommendedSizingPct}% Size`;
+
+    const niftyVal = document.getElementById('regimeNiftyVal');
+    if (niftyVal && data.nifty) {
+      niftyVal.textContent = `₹${data.nifty.cmp ? data.nifty.cmp.toLocaleString('en-IN') : '--'} (${data.nifty.status})`;
+    }
+
+    const vixVal = document.getElementById('regimeVixVal');
+    if (vixVal) vixVal.textContent = `${data.vix || '--'}`;
+
+    // Render Deep Dive View if active
+    renderRegimeDiagnosticView(data);
+  } catch (err) {
+    console.warn('Failed to load market regime:', err);
+  }
+}
+
+function renderRegimeDiagnosticView(data) {
+  const diagCard = document.getElementById('regimeDiagnosticCard');
+  const metricsGrid = document.getElementById('regimeMetricsGrid');
+  if (!diagCard || !metricsGrid) return;
+
+  const scoreColor = data.score >= 70 ? 'var(--bullish)' : (data.score < 40 ? 'var(--bearish)' : 'var(--warning)');
+
+  diagCard.innerHTML = `
+    <div class="regime-score-gauge">
+      <div>
+        <div style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Composite Market Regime Score</div>
+        <div style="font-size:20px; font-weight:900; color:var(--text-primary); margin-top:4px;">${data.title}</div>
+      </div>
+      <div class="regime-score-circle" style="color:${scoreColor};">${data.score}<span style="font-size:18px; color:var(--text-muted);">/100</span></div>
+    </div>
+
+    <div class="regime-rules-box">
+      <b><i class="fa-solid fa-shield-halved"></i> Institutional Sizing Mandate:</b><br>
+      ${data.tradingRule}
+      <div style="margin-top:8px; font-size:12px; color:var(--text-secondary);">
+        Recommended Sizing: <b style="color:${scoreColor};">${data.recommendedSizingPct}% of standard position size</b>.
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">Macro Signal Diagnostics:</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${(data.signals || []).map(s => `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-subtle); padding:8px 12px; border-radius:var(--radius-sm); font-size:12px;">
+            <span style="font-weight:700; color:var(--text-primary);">${s.label}</span>
+            <span style="color:var(--text-secondary); font-size:11px;">${s.desc}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  metricsGrid.innerHTML = `
+    <div class="r-metric-card">
+      <span class="r-title"><i class="fa-solid fa-chart-line"></i> NIFTY 50 BENCHMARK</span>
+      <span class="r-val">₹${data.nifty?.cmp ? data.nifty.cmp.toLocaleString('en-IN') : '--'}</span>
+      <span class="r-sub">20 EMA: ₹${data.nifty?.ema20?.toLocaleString('en-IN') || '--'} | 50 EMA: ₹${data.nifty?.ema50?.toLocaleString('en-IN') || '--'}</span>
+    </div>
+    <div class="r-metric-card">
+      <span class="r-title"><i class="fa-solid fa-building-columns"></i> BANK NIFTY TREND</span>
+      <span class="r-val">₹${data.bankNifty?.cmp ? data.bankNifty.cmp.toLocaleString('en-IN') : '--'}</span>
+      <span class="r-sub">20 EMA: ₹${data.bankNifty?.ema20?.toLocaleString('en-IN') || '--'} (${data.bankNifty?.status || 'Neutral'})</span>
+    </div>
+    <div class="r-metric-card">
+      <span class="r-title"><i class="fa-solid fa-temperature-half"></i> INDIA VIX (FEAR INDEX)</span>
+      <span class="r-val" style="color:${data.vix > 17 ? 'var(--bearish)' : 'var(--bullish)'};">${data.vix || '13.8'}</span>
+      <span class="r-sub">${data.vix < 15 ? 'Low Volatility / Steady Breakout Trend' : 'Elevated Volatility / Wide Swings'}</span>
+    </div>
+    <div class="r-metric-card">
+      <span class="r-title"><i class="fa-solid fa-money-bill-transfer"></i> INSTITUTIONAL FLOWS (FII / DII)</span>
+      <span class="r-val" style="font-size:16px;">${data.fiiDii?.posture || 'Domestic Support'}</span>
+      <span class="r-sub">FII Net: ₹${data.fiiDii?.fiiNetCashCr || -450} Cr | DII Net: +₹${data.fiiDii?.diiNetCashCr || 1280} Cr</span>
+    </div>
+  `;
+}
+
+// Pillar 2: Sector Rotation Engine
+async function loadSectorRotation() {
+  try {
+    const res = await fetch('/api/sectors');
+    if (!res.ok) return;
+    const data = await res.json();
+    sectorRankingsData = data.sectors || [];
+    renderSectorRotationView(sectorRankingsData);
+  } catch (err) {
+    console.warn('Failed to load sector rankings:', err);
+  }
+}
+
+function renderSectorRotationView(sectors) {
+  const container = document.getElementById('sectorCardsGrid');
+  if (!container) return;
+
+  if (!sectors || sectors.length === 0) {
+    container.innerHTML = '<div style="padding:20px; color:var(--text-muted);">Loading sector momentum data...</div>';
+    return;
+  }
+
+  container.innerHTML = sectors.map(sec => {
+    const isLeading = sec.status === 'LEADING';
+    const isLagging = sec.status === 'LAGGING';
+    const badgeClass = isLeading ? 'leading' : (isLagging ? 'lagging' : 'neutral');
+    const badgeText = isLeading ? `#${sec.rank} LEADING 🔥` : (isLagging ? `#${sec.rank} LAGGING ⚠️` : `#${sec.rank} IN-LINE`);
+
+    const c1d = (sec.change1d || 0) >= 0 ? `+${sec.change1d}%` : `${sec.change1d}%`;
+    const c1w = (sec.change1w || 0) >= 0 ? `+${sec.change1w}%` : `${sec.change1w}%`;
+    const c1m = (sec.change1m || 0) >= 0 ? `+${sec.change1m}%` : `${sec.change1m}%`;
+
+    return `
+      <div class="sector-tile ${isLeading ? 'leading' : (isLagging ? 'lagging' : '')}">
+        <div class="sector-tile-top">
+          <span class="sector-name">${sec.name}</span>
+          <span class="sector-rank-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted);">${sec.category || 'Sector'}</div>
+        <div class="sector-returns-row" style="margin-top:6px;">
+          <span>1D: <b style="color:${sec.change1d >= 0 ? 'var(--bullish)' : 'var(--bearish)'};">${c1d}</b></span>
+          <span>1W: <b style="color:${sec.change1w >= 0 ? 'var(--bullish)' : 'var(--bearish)'};">${c1w}</b></span>
+          <span>1M: <b style="color:${sec.change1m >= 0 ? 'var(--bullish)' : 'var(--bearish)'};">${c1m}</b></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Pillar 5: Trade Journal & Expectancy Engine
+async function loadJournalTrades() {
+  try {
+    const res = await fetch('/api/journal');
+    if (!res.ok) return;
+    const data = await res.json();
+    journalTrades = data.trades || [];
+    renderJournalTable();
+  } catch (err) {
+    console.warn('Failed to load journal trades:', err);
+  }
+}
+
+async function loadJournalAnalytics() {
+  try {
+    const res = await fetch('/api/journal/analytics');
+    if (!res.ok) return;
+    const data = await res.json();
+    const a = data.analytics || {};
+
+    const winRateEl = document.getElementById('jStatWinRate');
+    if (winRateEl) winRateEl.textContent = `${a.winRatePct || 0}%`;
+
+    const countEl = document.getElementById('jStatWinLossCount');
+    if (countEl) {
+      const wins = (journalTrades || []).filter(t => t.pnl > 0).length;
+      const losses = (journalTrades || []).filter(t => t.pnl < 0).length;
+      countEl.textContent = `${wins} Wins / ${losses} Losses`;
+    }
+
+    const pfEl = document.getElementById('jStatProfitFactor');
+    if (pfEl) pfEl.textContent = `${a.profitFactor || 0}`;
+
+    const expEl = document.getElementById('jStatExpectancy');
+    if (expEl) {
+      const isPos = (a.expectancyR || 0) >= 0;
+      expEl.textContent = `${isPos ? '+' : ''}${a.expectancyR || 0} R`;
+      expEl.className = `j-stat-val ${isPos ? 'text-bullish' : 'text-bearish'}`;
+    }
+
+    const totalREl = document.getElementById('jStatTotalR');
+    if (totalREl) {
+      const isPos = (a.totalRealizedR || 0) >= 0;
+      totalREl.textContent = `${isPos ? '+' : ''}${a.totalRealizedR || 0} R`;
+      totalREl.className = `j-stat-val ${isPos ? 'text-bullish' : 'text-bearish'}`;
+    }
+
+    const avgREl = document.getElementById('jStatAvgR');
+    if (avgREl) avgREl.textContent = `Avg Win: +${a.avgWinR || 0}R | Avg Loss: -${a.avgLossR || 0}R`;
+
+    const pnlEl = document.getElementById('jStatTotalPnL');
+    if (pnlEl) {
+      const isPos = (a.totalRealizedPnL || 0) >= 0;
+      pnlEl.textContent = `₹${(a.totalRealizedPnL || 0).toLocaleString('en-IN')}`;
+      pnlEl.className = `j-stat-val ${isPos ? 'text-bullish' : 'text-bearish'}`;
+    }
+
+    const closedCountEl = document.getElementById('jStatClosedCount');
+    if (closedCountEl) closedCountEl.textContent = `${a.closedTradesCount || 0} Closed Positions`;
+
+    // Render Pattern Breakdown
+    renderPatternBreakdown(a.patternBreakdown || []);
+  } catch (err) {
+    console.warn('Failed to load journal analytics:', err);
+  }
+}
+
+function renderPatternBreakdown(patterns) {
+  const container = document.getElementById('patternBreakdownRow');
+  if (!container) return;
+
+  if (!patterns || patterns.length === 0) {
+    container.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">No closed trades yet to analyze pattern win rates.</div>';
+    return;
+  }
+
+  container.innerHTML = patterns.map(p => {
+    const isProfitable = (p.totalR || 0) >= 0;
+    return `
+      <div class="pattern-chip">
+        <b>${p.pattern}</b>
+        <span>(${p.trades} trades)</span>
+        <span style="color:${p.winRatePct >= 50 ? 'var(--bullish)' : 'var(--bearish)'}; font-weight:800;">${p.winRatePct}% Win</span>
+        <span style="color:${isProfitable ? 'var(--bullish)' : 'var(--bearish)'}; font-weight:800;">${p.totalR >= 0 ? '+' : ''}${p.totalR}R</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterJournalTrades(status) {
+  currentJournalFilter = status;
+  const pills = document.querySelectorAll('.filter-pill');
+  pills.forEach(p => {
+    if (p.getAttribute('data-filter') === status) p.classList.add('active');
+    else p.classList.remove('active');
+  });
+  renderJournalTable();
+}
+
+function renderJournalTable() {
+  const tbody = document.getElementById('journalTableBody');
+  const countTag = document.getElementById('journalCountTag');
+  if (!tbody) return;
+
+  let list = journalTrades;
+  if (currentJournalFilter !== 'ALL') {
+    list = journalTrades.filter(t => t.status === currentJournalFilter);
+  }
+
+  if (countTag) countTag.textContent = `Showing ${list.length} of ${journalTrades.length} trades`;
+
+  if (!list || list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">No trades match the selected filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(t => {
+    let statusClass = 'open';
+    let statusLabel = 'OPEN';
+    if (t.status === 'CLOSED_WIN') { statusClass = 'win'; statusLabel = 'WIN ↗'; }
+    else if (t.status === 'CLOSED_LOSS') { statusClass = 'loss'; statusLabel = 'LOSS ↘'; }
+    else if (t.status === 'CLOSED_BREAKEVEN') { statusClass = 'breakeven'; statusLabel = 'BREAKEVEN'; }
+
+    const dateStr = t.createdAt ? new Date(t.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '--';
+    const rMultipleStr = t.status !== 'OPEN' ? `${t.realizedR >= 0 ? '+' : ''}${t.realizedR} R` : `Planned 1:${t.plannedRR}`;
+    const pnlStr = t.status !== 'OPEN' ? `₹${(t.pnl || 0).toLocaleString('en-IN')}` : '--';
+    const pnlColor = (t.pnl || 0) > 0 ? 'var(--bullish)' : ((t.pnl || 0) < 0 ? 'var(--bearish)' : 'var(--text-muted)');
+
+    return `
+      <tr>
+        <td>
+          <b style="color:var(--text-primary); font-size:14px;">${t.symbol}</b>
+          <div style="font-size:11px; color:var(--text-muted);">${t.setupPattern || 'Breakout'} (${t.exchange || 'NSE'})</div>
+        </td>
+        <td>
+          <b>₹${t.entryPrice ? t.entryPrice.toFixed(2) : '--'}</b>
+          <div style="font-size:11px; color:var(--text-muted);">${dateStr}</div>
+        </td>
+        <td style="color:var(--bearish); font-weight:700;">₹${t.stopLoss ? t.stopLoss.toFixed(2) : '--'}</td>
+        <td style="color:var(--bullish); font-weight:700;">₹${t.targetPrice ? t.targetPrice.toFixed(2) : '--'}</td>
+        <td>
+          <b>${(t.quantity || 1).toLocaleString('en-IN')} shares</b>
+          <div style="font-size:11px; color:var(--text-muted);">₹${Math.round(t.capitalDeployed || 0).toLocaleString('en-IN')}</div>
+        </td>
+        <td>
+          <b style="color:var(--bearish);">₹${Math.round(t.riskAmount || 0).toLocaleString('en-IN')}</b>
+          <div style="font-size:11px; color:var(--text-muted);">${t.plannedRR ? '1:' + t.plannedRR : '--'}</div>
+        </td>
+        <td>
+          <span class="trade-status-badge ${statusClass}">${statusLabel}</span>
+        </td>
+        <td>
+          <b style="color:${pnlColor}; font-size:14px;">${rMultipleStr}</b>
+          <div style="font-size:11px; color:${pnlColor}; font-weight:700;">${pnlStr}</div>
+        </td>
+        <td>
+          <div style="display:flex; gap:6px;">
+            ${t.status === 'OPEN' ? `
+              <button class="btn btn-sm btn-scan" onclick="closeTradePrompt('${t.id}', '${t.symbol}', ${t.entryPrice})" title="Close Position">
+                <i class="fa-solid fa-flag-checkered"></i> Close
+              </button>
+            ` : ''}
+            <button class="btn btn-sm btn-ghost delete" onclick="deleteJournalTrade('${t.id}', '${t.symbol}')" title="Delete Trade">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Open Log Trade Modal pre-filled from Stock Card
+function openLogTradeForStock(symbol, entryPrice, stopLoss, targetPrice, pattern, exchange) {
+  document.getElementById('editTradeId').value = '';
+  document.getElementById('logTradeModalTitle').innerHTML = `<i class="fa-solid fa-book-bookmark"></i> Log Trade for ${symbol}`;
+  document.getElementById('jInputSymbol').value = symbol;
+  document.getElementById('jInputExchange').value = exchange || 'NSE';
+  document.getElementById('jInputPattern').value = pattern || 'Breakout';
+  document.getElementById('jInputStatus').value = 'OPEN';
+  document.getElementById('jInputEntry').value = entryPrice || '';
+  document.getElementById('jInputSL').value = stopLoss || '';
+  document.getElementById('jInputTarget').value = targetPrice || '';
+
+  // Auto compute shares quantity based on risk
+  const riskAmount = (accountCapital || 500000) * ((maxRiskPct || 1.0) / 100);
+  const riskPerShare = Math.abs(entryPrice - stopLoss);
+  const qty = (riskPerShare > 0) ? Math.floor(riskAmount / riskPerShare) : 100;
+  document.getElementById('jInputQty').value = qty;
+  document.getElementById('jExitPriceGroup').style.display = 'none';
+
+  updateJournalSizingSummary();
+  document.getElementById('logTradeModal').classList.add('active');
+}
+
+function updateJournalSizingSummary() {
+  const entry = parseFloat(document.getElementById('jInputEntry')?.value) || 0;
+  const sl = parseFloat(document.getElementById('jInputSL')?.value) || 0;
+  const target = parseFloat(document.getElementById('jInputTarget')?.value) || 0;
+  const qty = parseInt(document.getElementById('jInputQty')?.value, 10) || 0;
+
+  const riskPerShare = Math.abs(entry - sl);
+  const riskTotal = riskPerShare * qty;
+  const capital = entry * qty;
+  const rr = riskPerShare > 0 ? (Math.abs(target - entry) / riskPerShare).toFixed(1) : 0;
+
+  const riskEl = document.getElementById('jSummaryRisk');
+  const capEl = document.getElementById('jSummaryCapital');
+  const rrEl = document.getElementById('jSummaryRR');
+
+  if (riskEl) riskEl.textContent = `₹${Math.round(riskTotal).toLocaleString('en-IN')}`;
+  if (capEl) capEl.textContent = `₹${Math.round(capital).toLocaleString('en-IN')}`;
+  if (rrEl) rrEl.textContent = `1 : ${rr}`;
+}
+
+['jInputEntry', 'jInputSL', 'jInputTarget', 'jInputQty'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateJournalSizingSummary);
+});
+
+document.getElementById('jInputStatus')?.addEventListener('change', (e) => {
+  const exitGroup = document.getElementById('jExitPriceGroup');
+  if (exitGroup) {
+    if (e.target.value !== 'OPEN') exitGroup.style.display = 'block';
+    else exitGroup.style.display = 'none';
+  }
+});
+
+// Save Trade from Modal
+document.getElementById('logTradeForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const tradeId = document.getElementById('editTradeId').value;
+  const payload = {
+    symbol: document.getElementById('jInputSymbol').value.toUpperCase().trim(),
+    exchange: document.getElementById('jInputExchange').value,
+    setupPattern: document.getElementById('jInputPattern').value.trim(),
+    status: document.getElementById('jInputStatus').value,
+    entryPrice: parseFloat(document.getElementById('jInputEntry').value),
+    stopLoss: parseFloat(document.getElementById('jInputSL').value),
+    targetPrice: parseFloat(document.getElementById('jInputTarget').value),
+    quantity: parseInt(document.getElementById('jInputQty').value, 10),
+    exitPrice: document.getElementById('jInputExit')?.value ? parseFloat(document.getElementById('jInputExit').value) : null,
+    notes: document.getElementById('jInputNotes').value.trim()
+  };
+
+  try {
+    let res;
+    if (tradeId) {
+      res = await fetch(`/api/journal/${tradeId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch('/api/journal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    if (!res.ok) throw new Error('Failed to save trade');
+    document.getElementById('logTradeModal').classList.remove('active');
+    showToast(`Trade for ${payload.symbol} saved to journal!`, 'success');
+    await loadJournalTrades();
+    await loadJournalAnalytics();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+});
+
+async function closeTradePrompt(tradeId, symbol, currentEntry) {
+  const exitPriceStr = prompt(`Enter Exit Price for ${symbol} (Entry: ₹${currentEntry}):`);
+  if (!exitPriceStr) return;
+  const exitPrice = parseFloat(exitPriceStr);
+  if (isNaN(exitPrice) || exitPrice <= 0) {
+    showToast('Invalid exit price', 'error');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/journal/${tradeId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: exitPrice >= currentEntry ? 'CLOSED_WIN' : 'CLOSED_LOSS',
+        exitPrice: exitPrice,
+        exitDate: new Date().toISOString()
+      })
+    });
+    if (!res.ok) throw new Error('Failed to close trade');
+    const data = await res.json();
+    const trade = data.trade || {};
+    const sign = (trade.pnl || 0) >= 0 ? '+' : '';
+    showToast(`Position closed: ${sign}₹${trade.pnl} (${trade.realizedR} R)`, 'success');
+    await loadJournalTrades();
+    await loadJournalAnalytics();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function deleteJournalTrade(tradeId, symbol) {
+  if (!confirm(`Are you sure you want to delete this trade for ${symbol}?`)) return;
+  try {
+    const res = await fetch(`/api/journal/${tradeId}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Failed to delete trade');
+    showToast(`Trade deleted`, 'info');
+    await loadJournalTrades();
+    await loadJournalAnalytics();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// Modal opening / closing helpers
+document.getElementById('btnOpenNewTradeModal')?.addEventListener('click', () => {
+  document.getElementById('editTradeId').value = '';
+  document.getElementById('logTradeForm').reset();
+  document.getElementById('logTradeModalTitle').innerHTML = `<i class="fa-solid fa-book-bookmark"></i> Log Trade in Journal`;
+  document.getElementById('jExitPriceGroup').style.display = 'none';
+  document.getElementById('logTradeModal').classList.add('active');
+});
+
+document.getElementById('btnCloseLogTradeModal')?.addEventListener('click', () => {
+  document.getElementById('logTradeModal').classList.remove('active');
+});
+
+document.getElementById('btnCancelLogTrade')?.addEventListener('click', () => {
+  document.getElementById('logTradeModal').classList.remove('active');
+});
+
+document.getElementById('btnRefreshRegime')?.addEventListener('click', () => {
+  showToast('Refreshing Market Regime & Sectors...', 'info');
+  loadMarketRegime();
+  loadSectorRotation();
+});
+
+document.getElementById('btnRefreshJournal')?.addEventListener('click', () => {
+  showToast('Refreshing Trade Journal...', 'info');
+  loadJournalTrades();
+  loadJournalAnalytics();
+});
+
+// App Tab Navigation Engine (5 Workspaces)
+function switchTerminalTab(targetTab) {
+  const views = ['stockRadarView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
+  const tabBtns = ['tabBtnStockRadar', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
+
+  views.forEach(v => {
+    const el = document.getElementById(v);
+    if (el) el.style.display = (v === targetTab) ? 'block' : 'none';
+  });
+
+  tabBtns.forEach(b => {
+    const btn = document.getElementById(b);
+    if (btn) btn.classList.remove('active');
+  });
+
+  if (targetTab === 'stockRadarView') document.getElementById('tabBtnStockRadar')?.classList.add('active');
+  else if (targetTab === 'regimeSectorsView') {
+    document.getElementById('tabBtnRegimeSectors')?.classList.add('active');
+    loadMarketRegime();
+    loadSectorRotation();
+  } else if (targetTab === 'journalView') {
+    document.getElementById('tabBtnJournal')?.classList.add('active');
+    loadJournalTrades();
+    loadJournalAnalytics();
+  } else if (targetTab === 'indexRadarView') {
+    document.getElementById('tabBtnIndexRadar')?.classList.add('active');
+    loadIndexRadarData();
+  } else if (targetTab === 'globalRadarView') {
+    document.getElementById('tabBtnGlobalRadar')?.classList.add('active');
+    loadGlobalRadarData();
+  }
+}
+
+document.getElementById('tabBtnStockRadar')?.addEventListener('click', () => switchTerminalTab('stockRadarView'));
+document.getElementById('tabBtnRegimeSectors')?.addEventListener('click', () => switchTerminalTab('regimeSectorsView'));
+document.getElementById('tabBtnJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
+document.getElementById('btnQuickJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
+document.getElementById('btnOpenRegimeModal')?.addEventListener('click', () => switchTerminalTab('regimeSectorsView'));
+
+// Update existing tab handlers for indexRadar & globalRadar
+document.getElementById('tabBtnIndexRadar')?.addEventListener('click', () => switchTerminalTab('indexRadarView'));
+document.getElementById('tabBtnGlobalRadar')?.addEventListener('click', () => switchTerminalTab('globalRadarView'));
 
 // Init App
 (async function init() {
@@ -1936,6 +2545,13 @@ function updateThemeIcon(theme) {
   await loadWatchlists();
   await loadActiveWatchlistData();
   await loadSettings();
+
+  // 6-Pillars Institutional Initializations
+  loadMarketRegime();
+  loadSectorRotation();
+  loadJournalTrades();
+  loadJournalAnalytics();
+  setInterval(loadMarketRegime, 60000); // refresh market regime every 60s
 
   // Background refresh of quotes every 20s
   setInterval(() => {

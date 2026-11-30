@@ -56,24 +56,52 @@ class AlertEngine {
         if (!trigger || trigger <= 0) continue;
 
         let shouldTrigger = false;
+        let isStage1OnDeck = false;
+
+        const diffPct = Math.abs(currentPrice - trigger) / trigger * 100;
+
         if (stock.alertCondition === 'crosses_above' && currentPrice >= trigger) {
           shouldTrigger = true;
         } else if (stock.alertCondition === 'crosses_below' && currentPrice <= trigger) {
           shouldTrigger = true;
-        } else if (stock.alertCondition === 'near_1_percent') {
-          const diffPct = Math.abs(currentPrice - trigger) / trigger * 100;
-          if (diffPct <= 1.0) {
-            shouldTrigger = true;
-          }
+        } else if (stock.alertCondition === 'near_1_percent' && diffPct <= 1.0) {
+          shouldTrigger = true;
+        } else if (diffPct <= 1.0) {
+          // Stage 1: On-Deck Warning (Approaching trigger within 1%)
+          isStage1OnDeck = true;
         }
 
-        // Trigger if condition met and not already triggered recently (cooldown 15 mins)
         const now = Date.now();
         const lastTriggered = stock.lastAlertAt ? new Date(stock.lastAlertAt).getTime() : 0;
         const cooldownPassed = (now - lastTriggered) > (15 * 60 * 1000);
 
+        // Stage 1: On Deck Alert
+        if (isStage1OnDeck && !shouldTrigger && cooldownPassed && !stock.alertTriggered) {
+          const onDeckRecord = {
+            symbol: stock.symbol,
+            stockName: stock.name,
+            currentPrice,
+            triggerPrice: trigger,
+            stage: 'ON_DECK',
+            condition: 'approaching_1_percent',
+            pattern: stock.pattern,
+            message: `⚡ ON DECK: ${stock.symbol} is within ${diffPct.toFixed(1)}% of trigger level ₹${trigger} (Current: ₹${currentPrice}) - Get ready at terminal!`
+          };
+          this.recentAlerts.push({ ...onDeckRecord, timestamp: new Date().toISOString() });
+          storage.recordAlert(onDeckRecord);
+        }
+
+        // Stage 2: Confirmed Trigger Breach
         if (shouldTrigger && (!stock.alertTriggered || cooldownPassed)) {
           console.log(`[AlertEngine] 🚨 TRIGGER FIRED for ${stock.symbol} at ₹${currentPrice} (Trigger: ₹${trigger})`);
+
+          // Calculate R:R
+          let rrText = '';
+          if (stock.targetPrice && stock.stopLoss && stock.targetPrice > trigger && trigger > stock.stopLoss) {
+            const risk = trigger - stock.stopLoss;
+            const reward = stock.targetPrice - trigger;
+            rrText = ` | Target: ₹${stock.targetPrice} | SL: ₹${stock.stopLoss} (R:R 1:${(reward / risk).toFixed(1)})`;
+          }
 
           // Update stock state
           storage.updateStock(activeWl.id, stock.id, {
@@ -86,9 +114,10 @@ class AlertEngine {
             stockName: stock.name,
             currentPrice,
             triggerPrice: trigger,
+            stage: 'BREACH',
             condition: stock.alertCondition,
             pattern: stock.pattern,
-            message: `${stock.symbol} hit trigger price ₹${trigger} (Current: ₹${currentPrice})`
+            message: `🚨 BREACH: ${stock.symbol} crossed trigger ₹${trigger} at ₹${currentPrice}${rrText}`
           };
 
           storage.recordAlert(alertRecord);

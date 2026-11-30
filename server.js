@@ -11,6 +11,10 @@ const alertEngine = require('./services/alertEngine');
 const telegramService = require('./services/telegramService');
 const schedulerService = require('./services/schedulerService');
 const fundamentalService = require('./services/fundamentalService');
+const marketRegimeService = require('./services/marketRegimeService');
+const relativeStrengthService = require('./services/relativeStrengthService');
+const smartMoneyService = require('./services/smartMoneyService');
+const journalService = require('./services/journalService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -258,6 +262,93 @@ app.get('/api/news/radar', async (req, res) => {
 });
 
 // =================== MARKET OVERVIEW APIS ===================
+
+// =================== 6-PILLAR INSTITUTIONAL APIS ===================
+
+// Pillar 1: Market Regime & Traffic Light Engine
+app.get('/api/market-regime', async (req, res) => {
+  try {
+    const regime = await marketRegimeService.getMarketRegime();
+    res.json(regime);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Pillar 2: Sector Rotation & Outperformance Rankings
+app.get('/api/sectors', async (req, res) => {
+  try {
+    const sectors = await relativeStrengthService.getSectorRankings();
+    res.json({ sectors });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Pillar 2 & 3: Combined Smart Analysis (RS Score + Volume vs ADV + VCP Contraction)
+app.get('/api/stocks/:symbol/smart-analysis', async (req, res) => {
+  try {
+    const { symbol } = req.params;
+    const { exchange } = req.query;
+    const [rsData, smartMoney] = await Promise.all([
+      relativeStrengthService.calculateStockRS(symbol, exchange || 'NSE'),
+      smartMoneyService.analyzeVolumeAndVCP(symbol, exchange || 'NSE')
+    ]);
+    res.json({
+      symbol: symbol.toUpperCase(),
+      relativeStrength: rsData,
+      smartMoney: smartMoney
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Pillar 5: Trade Journal Endpoints
+app.get('/api/journal', (req, res) => {
+  try {
+    const trades = journalService.getTrades();
+    res.json({ trades });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/journal', (req, res) => {
+  try {
+    const trade = journalService.addTrade(req.body);
+    res.json({ success: true, trade });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/journal/:id', (req, res) => {
+  try {
+    const trade = journalService.updateTrade(req.params.id, req.body);
+    res.json({ success: true, trade });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/journal/:id', (req, res) => {
+  try {
+    journalService.deleteTrade(req.params.id);
+    res.json({ success: true, id: req.params.id });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/journal/analytics', (req, res) => {
+  try {
+    const analytics = journalService.getAnalytics();
+    res.json({ analytics });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 app.get('/api/indices', async (req, res) => {
   try {

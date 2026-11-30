@@ -49,6 +49,9 @@
         <button class="btn btn-scan" id="btnSendBriefing" title="Send 8:45 AM Pre-Market Briefing to Email & Telegram">
           <i class="fa-solid fa-paper-plane"></i> 8:45 AM Briefing
         </button>
+        <button class="btn btn-secondary" id="btnQuickJournal" title="Trade Journal & Performance">
+          <i class="fa-solid fa-book-bookmark"></i> Journal
+        </button>
         <button class="btn btn-secondary" id="btnThemeToggle" title="Toggle Light / Dark Mode">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
@@ -71,6 +74,12 @@
         <button class="nav-tab-pill active" id="tabBtnStockRadar">
           <i class="fa-solid fa-crosshairs"></i> Stock Radar
         </button>
+        <button class="nav-tab-pill" id="tabBtnRegimeSectors">
+          <i class="fa-solid fa-traffic-light"></i> Market Regime & Sectors
+        </button>
+        <button class="nav-tab-pill" id="tabBtnJournal">
+          <i class="fa-solid fa-book-bookmark"></i> Trade Journal & Expectancy
+        </button>
         <button class="nav-tab-pill" id="tabBtnIndexRadar">
           <i class="fa-solid fa-chart-pie"></i> Index Macro Radar (NIFTY / BANK NIFTY / SENSEX)
           <span class="live-dot" style="margin-left:6px; width:6px; height:6px;"></span>
@@ -81,6 +90,34 @@
       </div>
       <div class="nav-tabs-right">
         <span class="market-badge-session" id="currentSessionTag"><i class="fa-solid fa-clock"></i> Market Session Monitor</span>
+      </div>
+    </div>
+
+    <!-- Pillar 1: Market Regime Traffic Light Quick Bar -->
+    <div class="regime-banner" id="marketRegimeBanner">
+      <div class="regime-banner-left">
+        <span class="regime-light-circle" id="regimeLightDot"></span>
+        <div class="regime-info-col">
+          <span class="regime-title" id="regimeTitle">🟢 Risk-On (Bullish Momentum)</span>
+          <span class="regime-subtitle" id="regimeSubtitle">Market tide is in your favor. Full position sizing permitted.</span>
+        </div>
+      </div>
+      <div class="regime-banner-right">
+        <div class="regime-metric-pill" id="regimeSizingPill">
+          <span class="pill-label">Sizing:</span>
+          <span class="pill-val" id="regimeSizingVal">100%</span>
+        </div>
+        <div class="regime-metric-pill" id="regimeNiftyPill">
+          <span class="pill-label">Nifty:</span>
+          <span class="pill-val" id="regimeNiftyVal">Above 20 EMA</span>
+        </div>
+        <div class="regime-metric-pill" id="regimeVixPill">
+          <span class="pill-label">VIX:</span>
+          <span class="pill-val" id="regimeVixVal">13.8</span>
+        </div>
+        <button class="btn btn-sm btn-secondary" id="btnOpenRegimeModal" title="Deep Dive Market Regime">
+          <i class="fa-solid fa-circle-info"></i> Breakdown
+        </button>
       </div>
     </div>
 
@@ -239,6 +276,140 @@
 
         <div class="news-list-container" id="globalNewsList">
           <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- SECTION 4: MARKET REGIME & SECTOR ROTATION -->
+      <div id="regimeSectorsView" style="display:none;">
+        <div class="regime-page-header">
+          <div>
+            <h2 class="section-title"><i class="fa-solid fa-traffic-light" style="color:var(--bullish);"></i> Market Regime & Institutional Sector Rotation</h2>
+            <p class="section-desc">Top-down macro filter: Never fight the broad market tide. Size by market regime and trade the leading sectors.</p>
+          </div>
+          <button class="btn btn-secondary" id="btnRefreshRegime">
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh Regime
+          </button>
+        </div>
+
+        <div class="regime-deep-grid">
+          <!-- Left: Regime Diagnostic Card -->
+          <div class="regime-diagnostic-card" id="regimeDiagnosticCard">
+            <!-- Dynamic Diagnostic Content -->
+            <div class="placeholder-shimmer" style="height:280px; border-radius:var(--radius-md);"></div>
+          </div>
+
+          <!-- Right: Key Indicators (Nifty, Bank Nifty, VIX, FII/DII) -->
+          <div class="regime-metrics-grid" id="regimeMetricsGrid">
+            <!-- Dynamic Metric Boxes -->
+          </div>
+        </div>
+
+        <!-- Sector Rotation Heatmap -->
+        <div class="sector-rotation-container">
+          <div class="sector-header-bar">
+            <div>
+              <h3 style="margin:0; font-size:16px; font-weight:800; color:var(--text-primary);"><i class="fa-solid fa-arrows-spin" style="color:var(--accent-cyan);"></i> Indian Sector Rotation Momentum Matrix</h3>
+              <p style="margin:4px 0 0 0; font-size:12px; color:var(--text-secondary);">Real-time ranking of NSE Sector Indices by 1-Week and 1-Month institutional inflows.</p>
+            </div>
+            <span class="badge-status-on"><i class="fa-solid fa-satellite-dish"></i> Live Rotation</span>
+          </div>
+
+          <div class="sector-cards-grid" id="sectorCardsGrid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: TRADE JOURNAL & EXPECTANCY ANALYTICS -->
+      <div id="journalView" style="display:none;">
+        <div class="journal-page-header">
+          <div>
+            <h2 class="section-title"><i class="fa-solid fa-book-bookmark" style="color:var(--accent-cyan);"></i> Institutional Trade Journal & Expectancy Engine</h2>
+            <p class="section-desc">Track your mathematical edge, calculate expectancy per trade, and identify your highest-performing setups.</p>
+          </div>
+          <div class="journal-header-actions">
+            <button class="btn btn-secondary" id="btnRefreshJournal">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh
+            </button>
+            <button class="btn btn-primary" id="btnOpenNewTradeModal">
+              <i class="fa-solid fa-plus"></i> Log Trade
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Analytics Summary Cards -->
+        <div class="journal-stats-grid" id="journalStatsGrid">
+          <div class="j-stat-card">
+            <span class="j-stat-label">WIN RATE</span>
+            <span class="j-stat-val text-bullish" id="jStatWinRate">--%</span>
+            <span class="j-stat-hint" id="jStatWinLossCount">-- Wins / -- Losses</span>
+          </div>
+          <div class="j-stat-card">
+            <span class="j-stat-label">PROFIT FACTOR</span>
+            <span class="j-stat-val" id="jStatProfitFactor">--</span>
+            <span class="j-stat-hint">Gross Profit / Gross Loss</span>
+          </div>
+          <div class="j-stat-card">
+            <span class="j-stat-label">EXPECTANCY PER TRADE</span>
+            <span class="j-stat-val text-bullish" id="jStatExpectancy">-- R</span>
+            <span class="j-stat-hint">(Win% × Avg Win R) - (Loss% × Avg Loss R)</span>
+          </div>
+          <div class="j-stat-card">
+            <span class="j-stat-label">TOTAL REALIZED R</span>
+            <span class="j-stat-val" id="jStatTotalR">-- R</span>
+            <span class="j-stat-hint" id="jStatAvgR">Avg Win: -- | Avg Loss: --</span>
+          </div>
+          <div class="j-stat-card">
+            <span class="j-stat-label">TOTAL REALIZED P&L</span>
+            <span class="j-stat-val" id="jStatTotalPnL">₹0.00</span>
+            <span class="j-stat-hint" id="jStatClosedCount">0 Closed Trades</span>
+          </div>
+        </div>
+
+        <!-- Pattern Breakdown Section -->
+        <div class="pattern-performance-box">
+          <div style="font-size:14px; font-weight:800; color:var(--text-primary); margin-bottom:12px;">
+            <i class="fa-solid fa-chart-column" style="color:var(--accent-cyan);"></i> Setup Pattern Performance Matrix
+          </div>
+          <div class="pattern-chips-row" id="patternBreakdownRow">
+            <!-- Pattern performance chips -->
+          </div>
+        </div>
+
+        <!-- Filter Bar & Trades Table -->
+        <div class="trades-table-container">
+          <div class="trades-filter-bar">
+            <div class="filter-pills-row">
+              <button class="filter-pill active" data-filter="ALL" onclick="filterJournalTrades('ALL')">All Trades</button>
+              <button class="filter-pill" data-filter="OPEN" onclick="filterJournalTrades('OPEN')">Open Positions</button>
+              <button class="filter-pill" data-filter="CLOSED_WIN" onclick="filterJournalTrades('CLOSED_WIN')">Wins ↗</button>
+              <button class="filter-pill" data-filter="CLOSED_LOSS" onclick="filterJournalTrades('CLOSED_LOSS')">Losses ↘</button>
+            </div>
+            <div style="font-size:12px; color:var(--text-secondary);">
+              <span id="journalCountTag">Showing 0 trades</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>SYMBOL & SETUP</th>
+                  <th>ENTRY & DATE</th>
+                  <th>STOP LOSS</th>
+                  <th>TARGET</th>
+                  <th>QTY & CAPITAL</th>
+                  <th>RISK (R)</th>
+                  <th>STATUS</th>
+                  <th>REALIZED R & P&L</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="journalTableBody">
+                <tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">No trades logged yet. Click "Log Trade" or "+ Trade" from any stock card!</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>
@@ -422,6 +593,24 @@
           <span class="toggle-label">Enable In-Browser Audio Notification Bell</span>
         </div>
 
+        <!-- Pillar 4: Risk & Position Sizing Engine Settings -->
+        <div style="margin: 14px 0; padding: 12px; background-color: var(--bg-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <div style="font-size: 13px; font-weight: 800; color: var(--accent-cyan); margin-bottom: 8px;">
+            <i class="fa-solid fa-calculator"></i> Pillar 4: Risk & Position Sizing Parameters
+          </div>
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Total Account Capital (₹)</label>
+              <input type="number" id="settingAccountCapital" placeholder="500000" min="10000" step="10000" value="500000">
+            </div>
+            <div class="form-group flex-1">
+              <label>Max Risk Per Trade (%)</label>
+              <input type="number" id="settingMaxRiskPct" placeholder="1.0" min="0.1" max="10" step="0.1" value="1.0">
+            </div>
+          </div>
+          <small class="form-hint">Used across all radar setups to calculate exact share quantities, max loss, and capital exposure.</small>
+        </div>
+
         <!-- Optional Collapsible Telegram Integration -->
         <details style="margin: 14px 0; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px;">
           <summary style="font-size: 12px; font-weight: 700; color: var(--text-secondary); cursor: pointer;">
@@ -587,6 +776,93 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Log / Edit Trade Journal Modal -->
+  <div class="modal-overlay" id="logTradeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="logTradeModalTitle"><i class="fa-solid fa-book-bookmark"></i> Log Trade in Journal</h3>
+        <button class="btn-close" id="btnCloseLogTradeModal">&times;</button>
+      </div>
+      <form id="logTradeForm">
+        <input type="hidden" id="editTradeId" value="">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label>Stock Symbol *</label>
+            <input type="text" id="jInputSymbol" placeholder="e.g. RELIANCE" required uppercase>
+          </div>
+          <div class="form-group flex-1">
+            <label>Exchange</label>
+            <select id="jInputExchange">
+              <option value="NSE" selected>NSE</option>
+              <option value="BSE">BSE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label>Setup Pattern / Catalyst</label>
+            <input type="text" id="jInputPattern" placeholder="e.g. VCP Breakout, Flag & Pole, 200 EMA Bounce">
+          </div>
+          <div class="form-group flex-1">
+            <label>Status</label>
+            <select id="jInputStatus">
+              <option value="OPEN" selected>OPEN (Active)</option>
+              <option value="CLOSED_WIN">CLOSED (Win ↗)</option>
+              <option value="CLOSED_LOSS">CLOSED (Loss ↘)</option>
+              <option value="CLOSED_BREAKEVEN">CLOSED (Breakeven)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Entry Price (₹) *</label>
+            <input type="number" step="0.05" id="jInputEntry" placeholder="e.g. 1310.00" required>
+          </div>
+          <div class="form-group flex-1">
+            <label>Stop Loss (₹) *</label>
+            <input type="number" step="0.05" id="jInputSL" placeholder="e.g. 1260.00" required>
+          </div>
+          <div class="form-group flex-1">
+            <label>Target Price (₹) *</label>
+            <input type="number" step="0.05" id="jInputTarget" placeholder="e.g. 1420.00" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Quantity (Shares) *</label>
+            <input type="number" id="jInputQty" placeholder="e.g. 100" min="1" required>
+          </div>
+          <div class="form-group flex-1" id="jExitPriceGroup" style="display:none;">
+            <label>Exit Price (₹)</label>
+            <input type="number" step="0.05" id="jInputExit" placeholder="e.g. 1410.00">
+          </div>
+        </div>
+
+        <!-- Position Sizing Live Summary Box -->
+        <div class="j-sizing-summary-box" id="jSizingSummaryBox">
+          <div class="j-summary-pill">Risk: <b id="jSummaryRisk">₹0.00</b></div>
+          <div class="j-summary-pill">Capital: <b id="jSummaryCapital">₹0.00</b></div>
+          <div class="j-summary-pill">Planned R:R: <b id="jSummaryRR">1 : 0</b></div>
+        </div>
+
+        <div class="form-group">
+          <label>Execution Notes & Discipline Check</label>
+          <textarea id="jInputNotes" rows="2" placeholder="e.g. Waited for volume expansion. Took position strictly as planned. Trailed stoploss to cost after +2R."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelLogTrade">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveTrade">
+            <i class="fa-solid fa-check"></i> Save to Journal
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

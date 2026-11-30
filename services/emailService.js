@@ -159,7 +159,7 @@ class EmailService {
     }
   }
 
-  async sendDailyPreMarketBriefing(gmailUser, gmailAppPassword, toEmail, watchlist, stocksWithQuotes, indices, newsMap = {}, globalOverview = null) {
+  async sendDailyPreMarketBriefing(gmailUser, gmailAppPassword, toEmail, watchlist, stocksWithQuotes, indices, newsMap = {}, globalOverview = null, regimeData = null, sectorData = []) {
     if (!gmailUser || !gmailAppPassword) return { success: false, error: 'Gmail credentials not configured' };
     const recipient = (toEmail || gmailUser).trim();
     const transporter = this.createTransporter(gmailUser, gmailAppPassword);
@@ -171,6 +171,30 @@ class EmailService {
       month: 'short',
       year: 'numeric'
     });
+
+    let regimeHtml = '';
+    if (regimeData) {
+      const regimeBg = regimeData.regime === 'RISK_ON' ? '#064e3b' : (regimeData.regime === 'RISK_OFF' ? '#7f1d1d' : '#78350f');
+      const regimeBorder = regimeData.regime === 'RISK_ON' ? '#059669' : (regimeData.regime === 'RISK_OFF' ? '#dc2626' : '#d97706');
+      regimeHtml = `
+        <div style="background-color: ${regimeBg}; border: 1px solid ${regimeBorder}; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px;">
+          <div style="font-size: 15px; font-weight: bold; color: #ffffff;">${regimeData.title || 'Market Regime'}</div>
+          <div style="font-size: 13px; color: #f3f4f6; margin-top: 4px;"><b>Sizing Protocol:</b> ${regimeData.recommendedSizingPct || 50}% Position Size | <b>Rule:</b> ${regimeData.tradingRule || ''}</div>
+          <div style="font-size: 12px; color: #d1d5db; margin-top: 6px;">Nifty 20 EMA: ₹${regimeData.nifty?.ema20?.toLocaleString('en-IN') || '--'} | India VIX: ${regimeData.vix || '--'} | Posture: ${regimeData.fiiDii?.posture || 'Balanced'}</div>
+        </div>
+      `;
+    }
+
+    let sectorHtml = '';
+    if (sectorData && sectorData.length > 0) {
+      const leading = sectorData.filter(s => s.status === 'LEADING').map(s => `<b>${s.name}</b> (${s.change1w > 0 ? '+' : ''}${s.change1w}%)`).join(', ');
+      sectorHtml = `
+        <div style="background-color: #121824; border: 1px solid #233148; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px;">
+          <span style="color: #00e5ff; font-size: 12px; font-weight: bold;">🔥 Top Institutional Inflow Sectors:</span>
+          <span style="color: #f0f4fc; font-size: 13px; margin-left: 8px;">${leading || 'Broad market flow'}</span>
+        </div>
+      `;
+    }
 
     let indicesHtml = '';
     if (indices && indices.length > 0) {
@@ -224,6 +248,9 @@ class EmailService {
             <h2 style="color: #00e5ff; margin: 0; font-size: 20px;">🌅 NAVEEN STOCK RADAR - PRE-MARKET BRIEFING</h2>
             <p style="margin: 4px 0 0 0; color: #9aa8c0; font-size: 12px;">${today} | 08:45 AM IST Intelligence Report</p>
           </div>
+
+          ${regimeHtml}
+          ${sectorHtml}
 
           <h3 style="color: #ffffff; font-size: 14px; text-transform: uppercase; margin-bottom: 8px;">📊 Benchmark Indices & Market Direction:</h3>
           ${indicesHtml}

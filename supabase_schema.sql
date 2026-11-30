@@ -93,3 +93,31 @@ INSERT INTO settings (id, telegram_alerts_enabled, sound_alerts_enabled)
 VALUES ('default_settings', false, true)
 ON CONFLICT (id) DO NOTHING;
 
+
+-- ========================================================
+-- PILLAR 5: INSTITUTIONAL TRADE JOURNAL TABLE
+-- ========================================================
+CREATE TABLE IF NOT EXISTS trades (
+  id TEXT PRIMARY KEY,
+  symbol TEXT NOT NULL,
+  exchange TEXT DEFAULT 'NSE',
+  setup_pattern TEXT,
+  entry_price NUMERIC(10, 2) NOT NULL,
+  stop_loss NUMERIC(10, 2) NOT NULL,
+  target_price NUMERIC(10, 2) NOT NULL,
+  quantity INTEGER DEFAULT 1,
+  capital_deployed NUMERIC(12, 2) DEFAULT 0,
+  risk_amount NUMERIC(10, 2) DEFAULT 0,
+  planned_rr NUMERIC(5, 2) DEFAULT 1.0,
+  status TEXT DEFAULT 'OPEN', -- OPEN, CLOSED_WIN, CLOSED_LOSS, CLOSED_BREAKEVEN
+  exit_price NUMERIC(10, 2),
+  exit_date TIMESTAMPTZ,
+  pnl NUMERIC(12, 2) DEFAULT 0,
+  realized_r NUMERIC(5, 2) DEFAULT 0,
+  notes TEXT,
+  mistake_tag TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE trades ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public all on trades" ON trades FOR ALL USING (true) WITH CHECK (true);

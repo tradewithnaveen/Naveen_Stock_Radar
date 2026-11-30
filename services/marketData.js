@@ -12,6 +12,9 @@ class MarketDataService {
 
   formatSymbol(symbol, exchange = 'NSE') {
     const clean = symbol.toUpperCase().replace(/\.NS|\.BO/g, '').trim();
+    if (clean.startsWith('^')) {
+      return clean;
+    }
     if (exchange === 'BSE') {
       return `${clean}.BO`;
     }

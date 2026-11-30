@@ -2684,3 +2684,574 @@ input:checked + .slider:before {
     font-size: 16px;
   }
 }
+
+/* ========================================================
+   6-PILLARS INSTITUTIONAL TRADING TERMINAL STYLES
+   ======================================================== */
+
+/* Pillar 1: Market Regime Quick Bar */
+.regime-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  margin: 12px 0 16px 0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  flex-wrap: wrap;
+}
+
+.regime-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.regime-light-circle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--bullish);
+  box-shadow: 0 0 12px var(--bullish-glow);
+  display: inline-block;
+  animation: pulseLight 2s infinite ease-in-out;
+  flex-shrink: 0;
+}
+
+@keyframes pulseLight {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.8; }
+}
+
+.regime-light-circle.yellow {
+  background-color: var(--warning);
+  box-shadow: 0 0 12px var(--warning-border);
+}
+
+.regime-light-circle.red {
+  background-color: var(--bearish);
+  box-shadow: 0 0 12px var(--bearish-glow);
+}
+
+.regime-info-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.regime-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.regime-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.regime-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.regime-metric-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.regime-metric-pill .pill-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.regime-metric-pill .pill-val {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+/* Pillar 1 & 2: Regime Deep Dive & Sector Rotation View */
+.regime-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.regime-deep-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.regime-diagnostic-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.regime-score-gauge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+
+.regime-score-circle {
+  font-size: 36px;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+}
+
+.regime-rules-box {
+  background-color: var(--bg-subtle);
+  border-left: 4px solid var(--accent-cyan);
+  padding: 12px 14px;
+  border-radius: 4px;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.regime-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.r-metric-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.r-metric-card .r-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.r-metric-card .r-val {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  margin: 6px 0;
+}
+
+.r-metric-card .r-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Sector Rotation Grid */
+.sector-rotation-container {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.sector-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 14px;
+}
+
+.sector-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.sector-tile {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.sector-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-cyan);
+}
+
+.sector-tile.leading {
+  border-left: 4px solid var(--bullish);
+}
+
+.sector-tile.lagging {
+  border-left: 4px solid var(--bearish);
+  opacity: 0.85;
+}
+
+.sector-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sector-name {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.sector-rank-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+
+.sector-rank-badge.leading {
+  background-color: var(--bullish-bg);
+  color: var(--bullish);
+  border: 1px solid var(--bullish-border);
+}
+
+.sector-rank-badge.lagging {
+  background-color: var(--bearish-bg);
+  color: var(--bearish);
+  border: 1px solid var(--bearish-border);
+}
+
+.sector-returns-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+/* Pillar 5: Trade Journal & Analytics Styles */
+.journal-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.journal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.journal-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.j-stat-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.j-stat-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.j-stat-val {
+  font-size: 26px;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  margin: 6px 0;
+  color: var(--text-primary);
+}
+
+.j-stat-hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.pattern-performance-box {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.pattern-chips-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pattern-chip {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pattern-chip b {
+  color: var(--text-primary);
+}
+
+.trades-table-container {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.trades-filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.filter-pills-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-pill.active, .filter-pill:hover {
+  background-color: var(--accent-cyan);
+  color: #ffffff;
+  border-color: var(--accent-cyan);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.trades-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.trades-table th {
+  padding: 12px 14px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--border-color);
+  background-color: var(--bg-card-header);
+}
+
+.trades-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.trades-table tbody tr:hover {
+  background-color: var(--bg-card-hover);
+}
+
+.trade-status-badge {
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-block;
+  text-transform: uppercase;
+}
+
+.trade-status-badge.open {
+  background-color: rgba(37, 99, 235, 0.12);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+}
+
+.trade-status-badge.win {
+  background-color: var(--bullish-bg);
+  color: var(--bullish);
+  border: 1px solid var(--bullish-border);
+}
+
+.trade-status-badge.loss {
+  background-color: var(--bearish-bg);
+  color: var(--bearish);
+  border: 1px solid var(--bearish-border);
+}
+
+.trade-status-badge.breakeven {
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+/* Pillar 4: Position Sizing & Risk Card Bar */
+.card-sizing-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin: 10px 0;
+  font-size: 12px;
+  border: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sizing-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.sizing-col .s-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.sizing-col .s-val {
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.smart-badges-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.smart-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.smart-pill.rs-leader {
+  background-color: rgba(5, 150, 105, 0.12);
+  color: var(--bullish);
+  border: 1px solid rgba(5, 150, 105, 0.35);
+}
+
+.smart-pill.rs-normal {
+  background-color: rgba(37, 99, 235, 0.12);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+}
+
+.smart-pill.vcp-tight {
+  background-color: rgba(217, 119, 6, 0.12);
+  color: var(--warning);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.j-sizing-summary-box {
+  display: flex;
+  gap: 10px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+.j-summary-pill {
+  color: var(--text-secondary);
+}
+
+.j-summary-pill b {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  .regime-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .regime-deep-grid {
+    grid-template-columns: 1fr;
+  }
+  .regime-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .journal-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

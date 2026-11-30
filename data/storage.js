@@ -343,7 +343,9 @@ class Storage {
       soundAlertsEnabled: s.soundAlertsEnabled !== false,
       browserNotificationsEnabled: s.browserNotificationsEnabled !== false,
       autoScanOvernightNews: s.autoScanOvernightNews !== false,
-      refreshIntervalSeconds: s.refreshIntervalSeconds || 30
+      refreshIntervalSeconds: s.refreshIntervalSeconds || 30,
+      accountCapital: s.accountCapital || 500000,
+      maxRiskPct: s.maxRiskPct || 1.0
     };
   }
 
@@ -402,13 +404,64 @@ class Storage {
     return data.alertHistory || [];
   }
 
-  clearAlertHistory() {
+  getTrades() {
     const data = this.load();
-    data.alertHistory = [];
+    return data.trades || [];
+  }
+
+  getTradeById(id) {
+    const data = this.load();
+    return (data.trades || []).find(t => t.id === id);
+  }
+
+  saveTrade(trade) {
+    const data = this.load();
+    if (!data.trades) data.trades = [];
+
+    const existingIdx = data.trades.findIndex(t => t.id === trade.id);
+    if (existingIdx >= 0) {
+      data.trades[existingIdx] = trade;
+    } else {
+      data.trades.unshift(trade);
+    }
+
     this.save(data);
 
     if (supabase) {
-      supabase.from('alert_history').delete().neq('id', '').then();
+      supabase.from('trades').upsert({
+        id: trade.id,
+        symbol: trade.symbol,
+        exchange: trade.exchange,
+        setup_pattern: trade.setupPattern,
+        entry_price: trade.entryPrice,
+        stop_loss: trade.stopLoss,
+        target_price: trade.targetPrice,
+        quantity: trade.quantity,
+        capital_deployed: trade.capitalDeployed,
+        risk_amount: trade.riskAmount,
+        planned_rr: trade.plannedRR,
+        status: trade.status,
+        exit_price: trade.exitPrice,
+        exit_date: trade.exitDate,
+        pnl: trade.pnl,
+        realized_r: trade.realizedR,
+        notes: trade.notes,
+        mistake_tag: trade.mistakeTag,
+        created_at: trade.createdAt
+      }).then();
+    }
+
+    return trade;
+  }
+
+  deleteTrade(id) {
+    const data = this.load();
+    if (!data.trades) return true;
+    data.trades = data.trades.filter(t => t.id !== id);
+    this.save(data);
+
+    if (supabase) {
+      supabase.from('trades').delete().eq('id', id).then();
     }
 
     return true;
