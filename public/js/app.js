@@ -2754,6 +2754,18 @@ function renderSwingCards() {
               <span class="swing-state-badge ${stateBadgeClass}">${stateBadgeText}</span>
             </div>
             <div class="swing-co-name">${escapeHtml(pick.name)} • ${escapeHtml(pick.industry)}</div>
+            <!-- Institutional Interlock Strip -->
+            <div class="swing-interlock-strip">
+              <span class="interlock-chip regime-chip" style="color:${pick.regimeDirective?.regimeBadgeColor || '#10b981'};">
+                <i class="fa-solid fa-traffic-light"></i> ${escapeHtml(pick.regimeDirective?.sizingApproval || '100% Size Approved')}
+              </span>
+              <span class="interlock-chip sector-chip">
+                <i class="fa-solid fa-arrows-spin"></i> Sector: ${escapeHtml(pick.sectorRank || 'Leading Momentum')}
+              </span>
+              <span class="interlock-chip tcount-chip">
+                <i class="fa-solid fa-layer-group"></i> ${escapeHtml(pick.tCount || 'VCP Contraction')}
+              </span>
+            </div>
           </div>
           <div class="swing-price-col">
             <span class="swing-cur-price">₹${Number(pick.currentPrice || 0).toFixed(2)}</span>
@@ -2792,19 +2804,54 @@ function renderSwingCards() {
               <span class="level-hint">Dynamic Base Pivot</span>
             </div>
             <div class="level-cell sl-cell">
-              <span class="level-tag" style="color:var(--bearish);">STOP LOSS (SL)</span>
+              <span class="level-tag" style="color:var(--bearish);">MAX STOP LOSS</span>
               <span class="level-val" style="color:var(--bearish);">₹${Number(pick.stopLoss).toFixed(2)}</span>
-              <span class="level-hint">-${pick.stopLossPct}% Base Support</span>
+              <span class="level-hint">-${pick.stopLossPct}% Risk <span class="badge-risk-cap">Max 5% Cap</span></span>
             </div>
             <div class="level-cell target-cell">
-              <span class="level-tag" style="color:var(--bullish);">TARGET 1 (2R)</span>
+              <span class="level-tag" style="color:var(--bullish);">TRANCHE 1 (2R)</span>
               <span class="level-val" style="color:var(--bullish);">₹${Number(pick.target1).toFixed(2)}</span>
-              <span class="level-hint">+${pick.target1Pct}% (+2.0R)</span>
+              <span class="level-hint">+${pick.target1Pct}% (De-Risk 50%)</span>
             </div>
           </div>
           <div class="level-execution-note">
             <span><b>Execution:</b> ${escapeHtml(pick.entryTriggerText)} | Zone: ${escapeHtml(pick.entryZone)}</span>
-            <span style="font-family:var(--font-mono); font-weight:800; color:var(--accent-cyan);">${pick.riskRewardRatio} R:R</span>
+            <span style="font-family:var(--font-mono); font-weight:800; color:var(--accent-cyan);">${pick.riskRewardRatio}</span>
+          </div>
+        </div>
+
+        <!-- Dual-Tranche Execution Blueprint -->
+        <div class="swing-dual-tranche-box">
+          <div class="tranche-header">
+            <i class="fa-solid fa-arrows-split-up-and-left" style="color:var(--accent-cyan);"></i> Dual-Tranche Institutional Exit Strategy
+          </div>
+          <div class="tranche-steps-grid">
+            <div class="tranche-step-card">
+              <div class="t-title" style="color:var(--bullish);">
+                <span>1. De-Risk 50% Position</span>
+                <b>${pick.dualTranchePlan?.tranche1?.gainPct || '+10%'}</b>
+              </div>
+              <div class="t-rule">${escapeHtml(pick.dualTranchePlan?.tranche1?.rule || 'Sell 50% at 2R target and move SL to cost.')}</div>
+            </div>
+            <div class="tranche-step-card">
+              <div class="t-title" style="color:var(--accent-blue);">
+                <span>2. Trend Rider 50%</span>
+                <b>Trail 20 EMA</b>
+              </div>
+              <div class="t-rule">${escapeHtml(pick.dualTranchePlan?.tranche2?.rule || 'Hold 50% as long as stock closes daily above 20 EMA.')}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Institutional Guardrails (Gap Defense & Morning Volume Pace) -->
+        <div class="swing-guardrail-box">
+          <div class="guardrail-row">
+            <i class="fa-solid fa-shield-halved" style="color:#f59e0b;"></i>
+            <span><b>Gap-Up Defense:</b> ${escapeHtml(pick.gapDefense?.instruction || '')}</span>
+          </div>
+          <div class="guardrail-row">
+            <i class="fa-solid fa-stopwatch-20" style="color:var(--accent-cyan);"></i>
+            <span><b>First 45-Min Volume Pace:</b> ${escapeHtml(pick.volumeConfirmation?.paceRequirement || '')}</span>
           </div>
         </div>
 
@@ -2813,6 +2860,13 @@ function renderSwingCards() {
           <div class="reason-header">
             <i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i> Reason to Buy (Active Formation & Footprint)
           </div>
+          <ul class="reason-bullets">
+            ${(pick.reasonToBuy.footprintPoints || []).map(pt => `
+              <li><i class="fa-solid fa-circle-check"></i> <span>${escapeHtml(pt)}</span></li>
+            `).join('')}
+            <li><i class="fa-solid fa-industry" style="color:var(--accent-cyan);"></i> <span><b>Catalyst:</b> ${escapeHtml(pick.reasonToBuy.fundamentalCatalyst || '')}</span></li>
+          </ul>
+        </div>
           <ul class="reason-bullets">
             ${(pick.reasonToBuy.footprintPoints || []).map(pt => `
               <li><i class="fa-solid fa-circle-check"></i> <span>${escapeHtml(pt)}</span></li>
