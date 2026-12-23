@@ -4412,6 +4412,7 @@ window.optTfMinutes = 3;
 window.optChartInstance = null;
 window.optAutoTimer = null;
 window.optLastActiveKey = null;
+window.optRecommendedIds = new Set();
 
 function setOptPts(tgt, sl) {
   const tEl = document.getElementById('optTargetPts');
@@ -4422,6 +4423,8 @@ function setOptPts(tgt, sl) {
     btn.classList.toggle('active', btn.textContent.trim() === `${tgt} / ${sl}`);
   });
   if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+  loadOptionAdvisor();
+  loadOptionProxyBacktest();
 }
 
 function selectOptTimeframe(mins) {
@@ -4430,6 +4433,7 @@ function selectOptTimeframe(mins) {
     btn.classList.toggle('active', Number(btn.dataset.tf) === mins);
   });
   if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+  loadOptionAdvisor();
 }
 
 function toggleOptAutoRefresh() {
@@ -4483,6 +4487,12 @@ async function loadOptionsChain(autoSelectAtm = true) {
     }
 
     renderOptionsAnalyticsAndTable(data);
+
+    // Run Smart Strike Advisor & 30-Day Spot-Proxy Backtest when loading/changing index/expiry
+    if (autoSelectAtm) {
+      loadOptionAdvisor();
+      loadOptionProxyBacktest();
+    }
 
     // Auto-select ATM CE on first load (or after switching index/expiry)
     if (autoSelectAtm && (!window.optSelectedIdentifier || !data.strikes.some(s => s.CE?.identifier === window.optSelectedIdentifier || s.PE?.identifier === window.optSelectedIdentifier))) {
@@ -4554,11 +4564,11 @@ function renderOptionsAnalyticsAndTable(data) {
         <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">${ce ? ce.iv.toFixed(1) : '--'}</td>
         <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">${ce ? fmtOI(ce.volume) : '--'}</td>
         <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">
-          ${ce ? `<button class="opt-ltp-btn ce ${ceSel ? 'selected' : ''}" onclick="selectOptionStrike('${ce.identifier}', '${data.symbol} ${row.strikePrice} CE', 'CE', ${data.lotSize})">₹${ce.ltp.toFixed(2)} <i class="fa-solid fa-chart-line" style="font-size:10px;"></i></button>` : '--'}
+          ${ce ? `<button class="opt-ltp-btn ce ${ceSel ? 'selected' : ''}" onclick="selectOptionStrike('${ce.identifier}', '${data.symbol} ${row.strikePrice} CE', 'CE', ${data.lotSize})">₹${ce.ltp.toFixed(2)} <i class="fa-solid fa-chart-line" style="font-size:10px;"></i></button>${window.optRecommendedIds.has(ce.identifier) ? '<span class="opt-pick-badge">★ PICK</span>' : ''}` : '--'}
         </td>
         <td class="opt-strike-cell">${row.strikePrice}${row.isATM ? ' ★' : ''}</td>
         <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">
-          ${pe ? `<button class="opt-ltp-btn pe ${peSel ? 'selected' : ''}" onclick="selectOptionStrike('${pe.identifier}', '${data.symbol} ${row.strikePrice} PE', 'PE', ${data.lotSize})">₹${pe.ltp.toFixed(2)} <i class="fa-solid fa-chart-line" style="font-size:10px;"></i></button>` : '--'}
+          ${pe ? `<button class="opt-ltp-btn pe ${peSel ? 'selected' : ''}" onclick="selectOptionStrike('${pe.identifier}', '${data.symbol} ${row.strikePrice} PE', 'PE', ${data.lotSize})">₹${pe.ltp.toFixed(2)} <i class="fa-solid fa-chart-line" style="font-size:10px;"></i></button>${window.optRecommendedIds.has(pe.identifier) ? '<span class="opt-pick-badge">★ PICK</span>' : ''}` : '--'}
         </td>
         <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">${pe ? fmtOI(pe.volume) : '--'}</td>
         <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">${pe ? pe.iv.toFixed(1) : '--'}</td>
@@ -4674,12 +4684,34 @@ function renderOptionChartBannerAndStats(data) {
   const wrEl = document.getElementById('optScalpWR');
   wrEl.textContent = st.totalTrades > 0 ? `${st.winRate}%` : '--%';
   wrEl.className = `sb-value ${st.winRate >= 55 ? 'text-bullish' : 'text-accent'}`;
-  document.getElementById('optScalpWL').textContent = `${st.wins} Target / ${st.losses} SL`;
+  document.getElementById('optScalpWL').textContent = `${st.wins} Target / ${st.losses} SL${st.profitFactor ? ` • PF ${st.profitFactor}` : ''}`;
 
   const ptsEl = document.getElementById('optScalpPts');
   ptsEl.textContent = `${st.netPoints >= 0 ? '+' : ''}${st.netPoints} pts`;
   ptsEl.className = `sb-value ${st.netPoints >= 0 ? 'text-bullish' : 'text-bearish'}`;
-  document.getElementById('optScalpRupees').textContent = `${st.netPnlPerLot >= 0 ? '+' : ''}₹${st.netPnlPerLot.toLocaleString('en-IN')} / lot`;
+  document.getElementById('optScalpRupees').textContent = `${st.netPnlPerLot >= 0 ? '+' : ''}₹${st.netPnlPerLot.toLocaleString('en-IN')} / lot${st.avgHoldMins ? ` • Avg ${st.avgHoldMins}m` : ''}`;
+
+  // Render Reason to Buy Checklist Card
+  const rCard = document.getElementById('optReasonCard');
+  if (rCard && data.reasonToBuy) {
+    const rb = data.reasonToBuy;
+    rCard.style.display = 'block';
+    rCard.style.borderLeft = `4px solid ${rb.color}`;
+    const vEl = document.getElementById('optReasonVerdict');
+    vEl.textContent = rb.verdict;
+    vEl.style.color = rb.color;
+    vEl.style.background = `${rb.color}1f`;
+    vEl.style.border = `1px solid ${rb.color}55`;
+    document.getElementById('optReasonScore').textContent = `ENTRY SCORE: ${rb.score}/100 (${rb.passedCount}/${rb.totalCount} PASS)`;
+    document.getElementById('optReasonScore').style.color = rb.color;
+    document.getElementById('optReasonSummary').textContent = rb.summary;
+    document.getElementById('optReasonChecks').innerHTML = (rb.checklist || []).map(c => `
+      <div class="vcp-check-item ${c.pass ? 'pass' : 'fail'}">
+        <span>${c.pass ? '✅' : '❌'} ${escapeHtml(c.label)}</span>
+        <span class="vcp-check-val">${escapeHtml(c.actual)}</span>
+      </div>
+    `).join('');
+  }
 
   document.getElementById('optScalpTgtInfo').textContent = `+${data.targetPts} pts`;
   document.getElementById('optScalpTgtRs').textContent = `+₹${data.targetRupeesPerLot.toLocaleString('en-IN')} / lot`;
@@ -4799,6 +4831,109 @@ function renderOptionTradesTable(data) {
   }).join('');
 }
 
+async function loadOptionAdvisor() {
+  const symbol = document.getElementById('optSymbolSelect')?.value || 'NIFTY';
+  const expirySel = document.getElementById('optExpirySelect');
+  const expiry = (expirySel && expirySel.dataset.forSymbol === symbol) ? expirySel.value : '';
+  const targetPts = Number(document.getElementById('optTargetPts')?.value) || 18;
+  const riskPts = Number(document.getElementById('optRiskPts')?.value) || 18;
+  const tf = window.optTfMinutes || 3;
+
+  const dirEl = document.getElementById('optAdvisorDirective');
+  const grid = document.getElementById('optAdvisorGrid');
+  if (dirEl) dirEl.textContent = `Scanning 6 liquid ATM ${symbol} strikes (CE & PE) for best 15–20pt entry...`;
+
+  try {
+    const qs = new URLSearchParams({ symbol, tf: String(tf), targetPts: String(targetPts), riskPts: String(riskPts) });
+    if (expiry) qs.set('expiry', expiry);
+    const res = await fetch(`/api/options/recommend?${qs.toString()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Advisor failed');
+
+    if (dirEl) {
+      dirEl.textContent = data.actionDirective;
+      dirEl.style.color = data.directiveTone === 'CE' ? '#10b981' : data.directiveTone === 'PE' ? '#f43f5e' : data.directiveTone === 'WATCH' ? '#f59e0b' : '#94a3b8';
+    }
+
+    // Track top recommended strike ID(s) to highlight inside Option Chain table
+    window.optRecommendedIds = new Set();
+    if (data.topPick && data.topPick.score >= 55) window.optRecommendedIds.add(data.topPick.identifier);
+    if (window.optChainData) renderOptionsAnalyticsAndTable(window.optChainData);
+
+    const buildPickCard = (pick, sideLabel, isBest) => {
+      if (!pick) return `<div class="opt-pick-card">No liquid ${sideLabel} strike data available.</div>`;
+      const accent = pick.optionType === 'CE' ? '#10b981' : '#f43f5e';
+      return `
+        <div class="opt-pick-card ${isBest ? 'best' : ''}" style="border-color:${isBest ? accent : 'var(--border-color)'};">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <div>
+              <b style="font-size:14px; color:var(--text-primary);">${escapeHtml(pick.label)}</b>
+              ${isBest ? `<span class="opt-pick-badge">🏆 #1 PICK</span>` : ''}
+              <div style="font-size:11px; color:var(--text-muted);">LTP ₹${pick.ltp.toFixed(2)} • IV ${pick.iv}% • Spread ₹${pick.spread}</div>
+            </div>
+            <span class="vcp-score-pill" style="color:${pick.color}; border-color:${pick.color}66; background:${pick.color}18;">SCORE ${pick.score}/100</span>
+          </div>
+          <div style="font-size:11px; font-weight:800; color:${pick.color};">${escapeHtml(pick.verdict)}</div>
+          <ul class="opt-pick-reasons">
+            ${(pick.reasons || []).map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+          </ul>
+          <button class="btn-swing-radar" style="background:${accent}; color:#000; font-size:11.5px; padding:7px 10px;" onclick="selectOptionStrike('${pick.identifier}', '${escapeHtml(pick.label)}', '${pick.optionType}', ${pick.lotSize})">
+            <i class="fa-solid fa-chart-line"></i> Open ${escapeHtml(pick.label)} Chart (${pick.hasActiveTrade ? 'ACTIVE BUY' : 'Inspect'})
+          </button>
+        </div>
+      `;
+    };
+
+    const topId = data.topPick?.identifier;
+    if (grid) {
+      grid.innerHTML = [
+        buildPickCard(data.bestCE, 'CE', data.bestCE && data.bestCE.identifier === topId),
+        buildPickCard(data.bestPE, 'PE', data.bestPE && data.bestPE.identifier === topId)
+      ].join('');
+    }
+  } catch (err) {
+    if (dirEl) dirEl.textContent = `Advisor unavailable: ${err.message}`;
+  }
+}
+
+async function loadOptionProxyBacktest() {
+  const symbol = document.getElementById('optSymbolSelect')?.value || 'NIFTY';
+  const targetPts = Number(document.getElementById('optTargetPts')?.value) || 18;
+  const riskPts = Number(document.getElementById('optRiskPts')?.value) || 18;
+
+  try {
+    const qs = new URLSearchParams({ symbol, targetPts: String(targetPts), riskPts: String(riskPts) });
+    const res = await fetch(`/api/options/backtest?${qs.toString()}`);
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Backtest failed');
+
+    document.getElementById('optProxySubtitle').textContent = `${d.periodLabel} • ${d.symbol} (Lot ${d.lotSize})`;
+    document.getElementById('optProxyEqTag').textContent = `Opt +${d.targetOptPts}/-${d.riskOptPts}pt ≈ Spot +${d.equivSpotTargetPts}/-${d.equivSpotSlPts}pt`;
+
+    const wrEl = document.getElementById('optBtWR');
+    wrEl.textContent = `${d.winRate}%`;
+    wrEl.className = `sb-value ${d.winRate >= 55 ? 'text-bullish' : d.winRate >= 50 ? 'text-accent' : 'text-bearish'}`;
+    document.getElementById('optBtWL').textContent = `${d.wins} TGT / ${d.losses} SL (${d.totalTrades} trades)`;
+
+    document.getElementById('optBtPF').textContent = d.profitFactor.toFixed(2);
+    document.getElementById('optBtDays').textContent = `${d.tradingDays} trading days`;
+
+    const netEl = document.getElementById('optBtNetPts');
+    netEl.textContent = `${d.netOptPoints >= 0 ? '+' : ''}${d.netOptPoints} pts`;
+    netEl.className = `sb-value ${d.netOptPoints >= 0 ? 'text-bullish' : 'text-bearish'}`;
+    document.getElementById('optBtNetRs').textContent = `${d.netRupeesPerLot >= 0 ? '+' : ''}₹${d.netRupeesPerLot.toLocaleString('en-IN')} / lot`;
+
+    document.getElementById('optBtCePe').textContent = `CE ${d.ceBreakdown.winRate}% / PE ${d.peBreakdown.winRate}%`;
+    document.getElementById('optBtAvgHold').textContent = `Avg hold: ${d.avgHoldMins} mins`;
+    document.getElementById('optBtMaxDD').textContent = `-${d.maxDrawdownPts} pts`;
+    document.getElementById('optBtBars').textContent = `${d.barsAnalyzed} real 5m bars`;
+    document.getElementById('optProxyDisclaimer').textContent = d.disclaimer;
+  } catch (err) {
+    const sub = document.getElementById('optProxySubtitle');
+    if (sub) sub.textContent = `Could not load 30D backtest: ${err.message}`;
+  }
+}
+
 // App Tab Navigation Engine (10 Workspaces)
 function switchTerminalTab(targetTab) {
   const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'vcpView', 'signalChartView', 'optionsView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
@@ -4868,9 +5003,13 @@ document.getElementById('optExpirySelect')?.addEventListener('change', () => {
 });
 document.getElementById('optTargetPts')?.addEventListener('change', () => {
   if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+  loadOptionAdvisor();
+  loadOptionProxyBacktest();
 });
 document.getElementById('optRiskPts')?.addEventListener('change', () => {
   if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+  loadOptionAdvisor();
+  loadOptionProxyBacktest();
 });
 document.getElementById('btnSigLoadChart')?.addEventListener('click', () => loadSignalChart(true));
 document.getElementById('btnSigAnalyze')?.addEventListener('click', () => loadSignalChart(true));

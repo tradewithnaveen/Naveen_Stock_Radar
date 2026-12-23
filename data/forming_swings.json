@@ -1,6 +1,6 @@
 {
-  "scanTime": "2026-12-23T14:57:17.513Z",
-  "lastDailyScanAt": "2026-12-23T14:57:17.513Z",
+  "scanTime": "2026-12-23T15:15:58.930Z",
+  "lastDailyScanAt": "2026-12-23T15:15:58.930Z",
   "totalUniverseScanned": 14,
   "totalPicks": 9,
   "readyCount": 4,
@@ -15,7 +15,7 @@
   },
   "picks": [
     {
-      "id": "swing-sunpharma-1798037834043",
+      "id": "swing-sunpharma-1798038956001",
       "symbol": "SUNPHARMA",
       "name": "Sun Pharmaceutical Industries",
       "sector": "PHARMA",
@@ -106,7 +106,7 @@
       }
     },
     {
-      "id": "swing-bel-1798037832726",
+      "id": "swing-bel-1798038954406",
       "symbol": "BEL",
       "name": "Bharat Electronics Limited",
       "sector": "INFRA",
@@ -197,7 +197,7 @@
       }
     },
     {
-      "id": "swing-bhel-1798037834957",
+      "id": "swing-bhel-1798038956791",
       "symbol": "BHEL",
       "name": "Bharat Heavy Electricals",
       "sector": "INFRA",
@@ -288,7 +288,7 @@
       }
     },
     {
-      "id": "swing-titan-1798037835702",
+      "id": "swing-titan-1798038957860",
       "symbol": "TITAN",
       "name": "Titan Company Limited",
       "sector": "AUTO",
@@ -379,7 +379,7 @@
       }
     },
     {
-      "id": "swing-cipla-1798037837513",
+      "id": "swing-cipla-1798038958929",
       "symbol": "CIPLA",
       "name": "Cipla Limited",
       "sector": "PHARMA",
@@ -470,7 +470,7 @@
       }
     },
     {
-      "id": "swing-coalindia-1798037834394",
+      "id": "swing-coalindia-1798038956379",
       "symbol": "COALINDIA",
       "name": "Coal India Limited",
       "sector": "ENERGY",
@@ -561,7 +561,7 @@
       }
     },
     {
-      "id": "swing-hal-1798037833430",
+      "id": "swing-hal-1798038955022",
       "symbol": "HAL",
       "name": "Hindustan Aeronautics Limited",
       "sector": "INFRA",
@@ -652,7 +652,7 @@
       }
     },
     {
-      "id": "swing-persistent-1798037835199",
+      "id": "swing-persistent-1798038957246",
       "symbol": "PERSISTENT",
       "name": "Persistent Systems",
       "sector": "IT",
@@ -743,7 +743,7 @@
       }
     },
     {
-      "id": "swing-ntpc-1798037837138",
+      "id": "swing-ntpc-1798038958615",
       "symbol": "NTPC",
       "name": "NTPC Limited",
       "sector": "ENERGY",
@@ -836,7 +836,7 @@
   ],
   "allCandidates": [
     {
-      "id": "swing-bel-1798037832726",
+      "id": "swing-bel-1798038954406",
       "symbol": "BEL",
       "name": "Bharat Electronics Limited",
       "sector": "INFRA",
@@ -927,7 +927,7 @@
       }
     },
     {
-      "id": "swing-trent-1798037833102",
+      "id": "swing-trent-1798038954727",
       "symbol": "TRENT",
       "name": "Trent Limited (Tata Retail)",
       "sector": "AUTO",
@@ -1018,7 +1018,7 @@
       }
     },
     {
-      "id": "swing-hal-1798037833430",
+      "id": "swing-hal-1798038955022",
       "symbol": "HAL",
       "name": "Hindustan Aeronautics Limited",
       "sector": "INFRA",
@@ -1109,7 +1109,7 @@
       }
     },
     {
-      "id": "swing-dixon-1798037833658",
+      "id": "swing-dixon-1798038955635",
       "symbol": "DIXON",
       "name": "Dixon Technologies (India)",
       "sector": "INFRA",
@@ -1200,7 +1200,7 @@
       }
     },
     {
-      "id": "swing-sunpharma-1798037834043",
+      "id": "swing-sunpharma-1798038956001",
       "symbol": "SUNPHARMA",
       "name": "Sun Pharmaceutical Industries",
       "sector": "PHARMA",
@@ -1291,7 +1291,7 @@
       }
     },
     {
-      "id": "swing-coalindia-1798037834394",
+      "id": "swing-coalindia-1798038956379",
       "symbol": "COALINDIA",
       "name": "Coal India Limited",
       "sector": "ENERGY",
@@ -1382,7 +1382,7 @@
       }
     },
     {
-      "id": "swing-bhel-1798037834957",
+      "id": "swing-bhel-1798038956791",
       "symbol": "BHEL",
       "name": "Bharat Heavy Electricals",
       "sector": "INFRA",
@@ -1473,7 +1473,7 @@
       }
     },
     {
-      "id": "swing-tcs-1798037834975",
+      "id": "swing-tcs-1798038956835",
       "symbol": "TCS",
       "name": "Tata Consultancy Services",
       "sector": "IT",
@@ -1564,7 +1564,7 @@
       }
     },
     {
-      "id": "swing-persistent-1798037835199",
+      "id": "swing-persistent-1798038957246",
       "symbol": "PERSISTENT",
       "name": "Persistent Systems",
       "sector": "IT",
@@ -1655,7 +1655,7 @@
       }
     },
     {
-      "id": "swing-polycab-1798037835435",
+      "id": "swing-polycab-1798038957512",
       "symbol": "POLYCAB",
       "name": "Polycab India Limited",
       "sector": "INFRA",
@@ -1746,7 +1746,7 @@
       }
     },
     {
-      "id": "swing-titan-1798037835702",
+      "id": "swing-titan-1798038957860",
       "symbol": "TITAN",
       "name": "Titan Company Limited",
       "sector": "AUTO",
@@ -1837,7 +1837,7 @@
       }
     },
     {
-      "id": "swing-kpittech-1798037836041",
+      "id": "swing-kpittech-1798038958113",
       "symbol": "KPITTECH",
       "name": "KPIT Technologies",
       "sector": "IT",
@@ -1928,7 +1928,7 @@
       }
     },
     {
-      "id": "swing-ntpc-1798037837138",
+      "id": "swing-ntpc-1798038958615",
       "symbol": "NTPC",
       "name": "NTPC Limited",
       "sector": "ENERGY",
@@ -2019,7 +2019,7 @@
       }
     },
     {
-      "id": "swing-cipla-1798037837513",
+      "id": "swing-cipla-1798038958929",
       "symbol": "CIPLA",
       "name": "Cipla Limited",
       "sector": "PHARMA",

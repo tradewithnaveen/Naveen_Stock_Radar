@@ -576,6 +576,38 @@ app.get('/api/options/chart', async (req, res) => {
   }
 });
 
+// Smart Strike Advisor: tells trader WHICH CE or PE strike chart to enter right now!
+app.get('/api/options/recommend', async (req, res) => {
+  try {
+    const { symbol, expiry, tf, targetPts, riskPts } = req.query;
+    const data = await optionsService.recommendBestStrikes({
+      symbol: symbol || 'NIFTY',
+      expiry: expiry || null,
+      tfMinutes: Number(tf) || 3,
+      targetPts: Number(targetPts) || 18,
+      riskPts: Number(riskPts) || 18
+    });
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: `Options advisor unavailable: ${err.message}` });
+  }
+});
+
+// 30-Day Real Spot-Proxy Backtest (ATM Delta ≈ 0.50 scaling)
+app.get('/api/options/backtest', async (req, res) => {
+  try {
+    const { symbol, targetPts, riskPts } = req.query;
+    const data = await optionsService.getProxyMultiDayBacktest({
+      symbol: symbol || 'NIFTY',
+      targetPts: Number(targetPts) || 18,
+      riskPts: Number(riskPts) || 18
+    });
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: `Options backtest unavailable: ${err.message}` });
+  }
+});
+
 // Pillar 5: Trade Journal Endpoints
 app.get('/api/journal', (req, res) => {
   try {

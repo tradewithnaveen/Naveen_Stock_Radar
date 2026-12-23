@@ -22,11 +22,13 @@ class OptionsService {
     this.USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
     this.SUPPORTED_INDICES = [
-      { symbol: 'NIFTY', name: 'NIFTY 50', lotSize: 75, strikeStep: 50 },
-      { symbol: 'BANKNIFTY', name: 'BANK NIFTY', lotSize: 30, strikeStep: 100 },
-      { symbol: 'FINNIFTY', name: 'FIN NIFTY', lotSize: 65, strikeStep: 50 },
-      { symbol: 'MIDCPNIFTY', name: 'MIDCAP NIFTY', lotSize: 120, strikeStep: 25 }
+      { symbol: 'NIFTY', name: 'NIFTY 50', yahoo: '^NSEI', lotSize: 75, strikeStep: 50, delta: 0.5 },
+      { symbol: 'BANKNIFTY', name: 'BANK NIFTY', yahoo: '^NSEBANK', lotSize: 30, strikeStep: 100, delta: 0.5 },
+      { symbol: 'FINNIFTY', name: 'FIN NIFTY', yahoo: 'NIFTY_FIN_SERVICE.NS', lotSize: 65, strikeStep: 50, delta: 0.5 },
+      { symbol: 'MIDCPNIFTY', name: 'MIDCAP NIFTY', yahoo: '^NSEMDCP50', lotSize: 120, strikeStep: 25, delta: 0.5 }
     ];
+    this.proxyBacktestCache = new Map();
+    this.PROXY_CACHE_MS = 10 * 60 * 1000; // 10 min cache for 30-day spot-proxy backtest
   }
 
   getSupportedIndices() {
@@ -534,6 +536,18 @@ class OptionsService {
     const winRate = total > 0 ? Number(((wins / total) * 100).toFixed(1)) : 0;
     const netPoints = Number(trades.reduce((s, t) => s + t.points, 0).toFixed(2));
     const netPnlPerLot = Math.round(netPoints * lot);
+    const grossWinPts = trades.filter(t => t.points > 0).reduce((s, t) => s + t.points, 0);
+    const grossLossPts = Math.abs(trades.filter(t => t.points < 0).reduce((s, t) => s + t.points, 0));
+    const profitFactor = grossLossPts > 0 ? Number((grossWinPts / grossLossPts).toFixed(2)) : grossWinPts > 0 ? 9.99 : 0;
+    const avgPointsPerTrade = total > 0 ? Number((netPoints / total).toFixed(2)) : 0;
+    const avgHoldMins = total > 0 ? Math.round((trades.reduce((s, t) => s + t.barsHeld, 0) / total) * tf) : 0;
+
+    // Max consecutive wins / losses
+    let maxWinStreak = 0, maxLossStreak = 0, cw = 0, cl = 0;
+    for (const t of trades) {
+      if (t.result === 'WIN') { cw++; cl = 0; if (cw > maxWinStreak) maxWinStreak = cw; }
+      else { cl++; cw = 0; if (cl > maxLossStreak) maxLossStreak = cl; }
+    }
 
     const lastIdx = candles.length - 1;
     const last = candles[lastIdx];
@@ -555,6 +569,71 @@ class OptionsService {
       };
     }
 
+    // Build detailed live "Reason to Buy" checklist for this option strike
+    const lastE9 = ema9[lastIdx];
+    const lastE21 = ema21[lastIdx];
+    const lastRsi = rsi14[lastIdx];
+    const lastStDir = st.dir[lastIdx];
+    const lastTwap = twap[lastIdx];
+    const isCE = String(identifier).includes('CE');
+
+    const checklist = [
+      {
+        label: 'EMA 9 > EMA 21 Momentum',
+        actual: lastE9 !== null && lastE21 !== null ? `₹${lastE9.toFixed(1)} vs ₹${lastE21.toFixed(1)}` : 'N/A',
+        pass: lastE9 !== null && lastE21 !== null && lastE9 > lastE21
+      },
+      {
+        label: 'Supertrend (7,2) Bullish',
+        actual: lastStDir === 1 ? 'BULLISH (+1)' : lastStDir === -1 ? 'BEARISH (-1)' : 'NEUTRAL',
+        pass: lastStDir === 1
+      },
+      {
+        label: 'Premium Above TWAP (Value Zone)',
+        actual: `₹${last.close.toFixed(1)} vs ₹${lastTwap.toFixed(1)}`,
+        pass: last.close >= lastTwap * 0.995
+      },
+      {
+        label: 'RSI (14) Healthy Buyer Zone (48–75)',
+        actual: lastRsi !== null ? `${lastRsi.toFixed(1)}` : 'N/A',
+        pass: lastRsi !== null && lastRsi >= 48 && lastRsi <= 75
+      },
+      {
+        label: 'Positive Intraday Trend (Close > Day Open)',
+        actual: `₹${last.close.toFixed(1)} vs ₹${candles[0].open.toFixed(1)}`,
+        pass: last.close >= candles[0].open
+      },
+      {
+        label: 'Today Backtest Edge (WR ≥ 50% or Net ≥ 0)',
+        actual: total > 0 ? `${winRate}% (${netPoints >= 0 ? '+' : ''}${netPoints}pt)` : 'No prior signal',
+        pass: total === 0 || winRate >= 50 || netPoints >= 0
+      }
+    ];
+
+    const passedCount = checklist.filter(c => c.pass).length;
+    const score = Math.min(100, Math.round(
+      (passedCount / checklist.length) * 65 +
+      (activeTrade ? 20 : 0) +
+      (total > 0 ? Math.min(15, Math.max(-10, (winRate - 45) * 0.4)) : 5)
+    ));
+
+    let entryVerdict = '🔴 AVOID / WEAK PREMIUM';
+    let entryColor = '#f43f5e';
+    let reasonSummary = `Premium is losing momentum (only ${passedCount}/${checklist.length} checks bullish). High theta-decay risk — avoid entering this ${isCE ? 'CE' : 'PE'} until trend turns up.`;
+    if (activeTrade && passedCount >= 4) {
+      entryVerdict = `🟢 ACTIVE BUY (${isCE ? 'CE' : 'PE'})`;
+      entryColor = '#10b981';
+      reasonSummary = `Live BUY triggered at ₹${activeTrade.entryPrice.toFixed(2)} (${activeTrade.entryReason}) with ${passedCount}/${checklist.length} bullish confirmations. Target +${tgt} pts (₹${activeTrade.targetPrice.toFixed(2)}) | SL -${sl} pts (₹${activeTrade.slPrice.toFixed(2)}).`;
+    } else if (passedCount >= 5) {
+      entryVerdict = `⚡ READY TO ENTER (${isCE ? 'CE' : 'PE'})`;
+      entryColor = '#06b6d4';
+      reasonSummary = `Strong premium structure (${passedCount}/${checklist.length} checks bullish, Supertrend UP, above TWAP). Watch next green ${tf}m candle closing above ₹${last.high.toFixed(1)} to enter for +${tgt} pts.`;
+    } else if (passedCount >= 3) {
+      entryVerdict = `🟡 WATCH PULLBACK`;
+      entryColor = '#f59e0b';
+      reasonSummary = `Mixed structure (${passedCount}/${checklist.length} checks bullish). Wait for EMA 9 > EMA 21 and Supertrend flip UP before risking ${sl} pts.`;
+    }
+
     const pickLine = (arr) => candles
       .map((c, idx) => (arr[idx] !== null && isFinite(arr[idx]) ? { time: c.time, value: Number(arr[idx].toFixed(2)) } : null))
       .filter(Boolean);
@@ -562,6 +641,7 @@ class OptionsService {
     return {
       identifier,
       name: data?.name || identifier,
+      optionType: isCE ? 'CE' : 'PE',
       prevClose: Number(data?.closePrice || candles[0].open),
       timeframeMinutes: tf,
       targetPts: tgt,
@@ -587,11 +667,25 @@ class OptionsService {
         twap: Number(twap[lastIdx].toFixed(2))
       },
       activeTrade,
+      reasonToBuy: {
+        score,
+        passedCount,
+        totalCount: checklist.length,
+        verdict: entryVerdict,
+        color: entryColor,
+        summary: reasonSummary,
+        checklist
+      },
       stats: {
         totalTrades: total,
         wins,
         losses,
         winRate,
+        profitFactor,
+        avgPointsPerTrade,
+        avgHoldMins,
+        maxWinStreak,
+        maxLossStreak,
         netPoints,
         netPnlPerLot
       },
@@ -607,6 +701,270 @@ class OptionsService {
       markers,
       trades: trades.slice().reverse()
     };
+  }
+
+  /**
+   * Smart Strike Advisor:
+   * Scans the 6 most liquid strikes around ATM (ATM-1, ATM, ATM+1 for CE & PE)
+   * using real NSE option ticks + live Option Chain OI/PCR/Spread analytics,
+   * and tells the trader clearly WHICH exact option chart to enter (or WAIT)!
+   */
+  async recommendBestStrikes({ symbol = 'NIFTY', expiry = null, tfMinutes = 3, targetPts = 18, riskPts = 18 }) {
+    const chain = await this.getOptionChain(symbol, expiry, 8);
+    const atmIdx = chain.strikes.findIndex(s => s.isATM);
+    const center = atmIdx >= 0 ? atmIdx : Math.floor(chain.strikes.length / 2);
+    const slice = chain.strikes.slice(Math.max(0, center - 1), Math.min(chain.strikes.length, center + 2));
+
+    const candidates = [];
+    for (const row of slice) {
+      if (row.CE?.identifier) candidates.push({ leg: row.CE, isATM: row.isATM });
+      if (row.PE?.identifier) candidates.push({ leg: row.PE, isATM: row.isATM });
+    }
+
+    const evaluated = await Promise.all(
+      candidates.map(async ({ leg, isATM }) => {
+        try {
+          const chart = await this.getOptionScalpChart({
+            identifier: leg.identifier,
+            tfMinutes,
+            targetPts,
+            riskPts,
+            lotSize: chain.lotSize
+          });
+
+          const spread = leg.ask > 0 && leg.bid > 0 ? Number((leg.ask - leg.bid).toFixed(2)) : 0;
+          const pcr = chain.analytics.pcr;
+          const alignedWithPcr = (leg.optionType === 'CE' && pcr >= 1.05) || (leg.optionType === 'PE' && pcr <= 0.95);
+          const bonusPcr = alignedWithPcr ? 8 : 0;
+          const bonusAtm = isATM ? 5 : 0;
+          const bonusSpread = spread > 0 && spread <= 1.0 ? 4 : spread > 2.5 ? -5 : 0;
+          const totalScore = Math.min(100, Math.max(0, chart.reasonToBuy.score + bonusPcr + bonusAtm + bonusSpread));
+
+          const bullets = [];
+          if (chart.activeTrade) bullets.push(`Live BUY active @ ₹${chart.activeTrade.entryPrice.toFixed(1)} (${chart.activeTrade.entryReason})`);
+          if (chart.latestBar.supertrendDir === 'BULLISH') bullets.push(`Supertrend (7,2) BULLISH on ${chart.timeframeMinutes}m`);
+          if (chart.latestBar.ema9 > chart.latestBar.ema21) bullets.push(`EMA 9 > EMA 21 upward momentum`);
+          if (chart.latestBar.close >= chart.latestBar.twap) bullets.push(`Trading above TWAP (₹${chart.latestBar.twap.toFixed(1)})`);
+          if (alignedWithPcr) bullets.push(`PCR ${pcr} confirms ${leg.optionType === 'CE' ? 'bullish' : 'bearish'} chain bias`);
+          if (chart.stats.totalTrades > 0) bullets.push(`Today: ${chart.stats.wins}W/${chart.stats.losses}L (${chart.stats.netPoints >= 0 ? '+' : ''}${chart.stats.netPoints} pts)`);
+          if (bullets.length === 0) bullets.push(`Weak momentum — wait for EMA/Supertrend flip UP`);
+
+          return {
+            identifier: leg.identifier,
+            label: `${chain.symbol} ${leg.strikePrice} ${leg.optionType}`,
+            optionType: leg.optionType,
+            strikePrice: leg.strikePrice,
+            isATM,
+            ltp: chart.latestBar.close,
+            iv: leg.iv,
+            oi: leg.oi,
+            volume: leg.volume,
+            spread,
+            lotSize: chain.lotSize,
+            score: totalScore,
+            verdict: chart.reasonToBuy.verdict,
+            color: chart.reasonToBuy.color,
+            passedCount: chart.reasonToBuy.passedCount,
+            totalCount: chart.reasonToBuy.totalCount,
+            alignedWithPcr,
+            hasActiveTrade: Boolean(chart.activeTrade),
+            activeTrade: chart.activeTrade,
+            todayStats: chart.stats,
+            reasons: bullets.slice(0, 4)
+          };
+        } catch (_) {
+          return null;
+        }
+      })
+    );
+
+    const clean = evaluated.filter(Boolean).sort((a, b) => b.score - a.score);
+    const bestCE = clean.find(c => c.optionType === 'CE') || null;
+    const bestPE = clean.find(c => c.optionType === 'PE') || null;
+    const topPick = clean[0] || null;
+
+    let actionDirective = 'WAIT — No clean 15–20pt option momentum setup right now.';
+    let directiveTone = 'WAIT';
+    if (topPick && topPick.score >= 70) {
+      actionDirective = topPick.hasActiveTrade
+        ? `ENTER ${topPick.label} (Active BUY @ ₹${topPick.activeTrade.entryPrice.toFixed(2)} • TGT ₹${topPick.activeTrade.targetPrice.toFixed(2)} / SL ₹${topPick.activeTrade.slPrice.toFixed(2)})`
+        : `FOCUS ON ${topPick.label} (Score ${topPick.score}/100 • Strongest Momentum)`;
+      directiveTone = topPick.optionType;
+    } else if (topPick && topPick.score >= 52) {
+      actionDirective = `WATCH ${topPick.label} (Score ${topPick.score}/100 — wait for Supertrend/EMA confirmation)`;
+      directiveTone = 'WATCH';
+    }
+
+    return {
+      symbol: chain.symbol,
+      spot: chain.spot,
+      atmStrike: chain.atmStrike,
+      activeExpiry: chain.activeExpiry,
+      pcr: chain.analytics.pcr,
+      marketBias: chain.analytics.marketBias,
+      targetPts: Number(targetPts) || 18,
+      riskPts: Number(riskPts) || 18,
+      timeframeMinutes: Number(tfMinutes) || 3,
+      actionDirective,
+      directiveTone,
+      topPick,
+      bestCE,
+      bestPE,
+      allEvaluated: clean,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  /**
+   * 30-Day REAL Spot-Proxy Backtest (via Yahoo Finance 5m bars):
+   * Because NSE free API provides only today's option ticks, this runs our EXACT
+   * momentum scalp engine on 30 days of REAL index 5m spot candles, scaling the
+   * user's option target/risk points by ATM Delta (~0.50).
+   * Example: 18pt option target/SL ≈ 36pt spot move on an ATM option!
+   */
+  async getProxyMultiDayBacktest({ symbol = 'NIFTY', targetPts = 18, riskPts = 18 }) {
+    const meta = this.SUPPORTED_INDICES.find(i => i.symbol === String(symbol).toUpperCase()) || this.SUPPORTED_INDICES[0];
+    const tgtOpt = Math.max(5, Math.min(100, Number(targetPts) || 18));
+    const slOpt = Math.max(5, Math.min(100, Number(riskPts) || 18));
+    const delta = meta.delta || 0.5;
+    const key = `${meta.symbol}_${tgtOpt}_${slOpt}`;
+    const now = Date.now();
+
+    if (this.proxyBacktestCache.has(key)) {
+      const c = this.proxyBacktestCache.get(key);
+      if ((now - c.ts) < this.PROXY_CACHE_MS) return c.data;
+    }
+
+    const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(meta.yahoo)}?range=30d&interval=5m`;
+    const res = await axios.get(url, { timeout: 12000, headers: { 'User-Agent': this.USER_AGENT } });
+    const chart = res.data?.chart?.result?.[0];
+    if (!chart || !chart.timestamp || chart.timestamp.length < 100) {
+      throw new Error(`Insufficient 30-day spot history for ${meta.symbol}`);
+    }
+
+    const ts = chart.timestamp;
+    const q = chart.indicators?.quote?.[0] || {};
+    const candles = [];
+    for (let i = 0; i < ts.length; i++) {
+      if (q.open?.[i] == null || q.high?.[i] == null || q.low?.[i] == null || q.close?.[i] == null) continue;
+      candles.push({
+        time: ts[i],
+        open: Number(q.open[i]),
+        high: Number(q.high[i]),
+        low: Number(q.low[i]),
+        close: Number(q.close[i])
+      });
+    }
+
+    const closes = candles.map(c => c.close);
+    const ema9 = this.ema(closes, 9);
+    const ema21 = this.ema(closes, 21);
+    const rsi14 = this.rsi(closes, 14);
+    const st = this.supertrend(candles, 7, 2);
+
+    const tgtSpot = tgtOpt / delta;
+    const slSpot = slOpt / delta;
+    const trades = [];
+    let open = null;
+
+    for (let i = 25; i < candles.length; i++) {
+      const c = candles[i];
+      const prev = candles[i - 1];
+      const e9 = ema9[i], e9p = ema9[i - 1], e21 = ema21[i], e21p = ema21[i - 1];
+      const r = rsi14[i], stD = st.dir[i], stDp = st.dir[i - 1];
+
+      if (open && i > open.entryIdx) {
+        let exitOptPts = null;
+        let hit = null;
+        if (open.type === 'CE') {
+          if (c.low <= open.slSpot) { exitOptPts = -slOpt; hit = 'SL'; }
+          else if (c.high >= open.tgtSpot) { exitOptPts = tgtOpt; hit = 'TGT'; }
+        } else {
+          if (c.high >= open.slSpot) { exitOptPts = -slOpt; hit = 'SL'; }
+          else if (c.low <= open.tgtSpot) { exitOptPts = tgtOpt; hit = 'TGT'; }
+        }
+        if (exitOptPts !== null) {
+          trades.push({
+            type: open.type,
+            hit,
+            optPts: exitOptPts,
+            barsHeld: i - open.entryIdx,
+            date: new Date(c.time * 1000).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })
+          });
+          open = null;
+        }
+      }
+
+      if (!open && e9 !== null && e21 !== null && r !== null) {
+        const bullCross = e9 > e21 && e9p <= e21p;
+        const bullFlip = stD === 1 && stDp === -1 && c.close >= e9;
+        const bullPull = e9 > e21 && stD === 1 && prev.low <= e21p * 1.001 && c.close > e9 && c.close > c.open;
+
+        const bearCross = e9 < e21 && e9p >= e21p;
+        const bearFlip = stD === -1 && stDp === 1 && c.close <= e9;
+        const bearPull = e9 < e21 && stD === -1 && prev.high >= e21p * 0.999 && c.close < e9 && c.close < c.open;
+
+        if ((bullCross || bullFlip || bullPull) && r >= 48 && r <= 74) {
+          open = { type: 'CE', entryIdx: i, tgtSpot: c.close + tgtSpot, slSpot: c.close - slSpot };
+        } else if ((bearCross || bearFlip || bearPull) && r >= 26 && r <= 52) {
+          open = { type: 'PE', entryIdx: i, tgtSpot: c.close - tgtSpot, slSpot: c.close + slSpot };
+        }
+      }
+    }
+
+    const total = trades.length;
+    const wins = trades.filter(t => t.hit === 'TGT').length;
+    const losses = total - wins;
+    const winRate = total > 0 ? Number(((wins / total) * 100).toFixed(1)) : 0;
+
+    const ceTrades = trades.filter(t => t.type === 'CE');
+    const peTrades = trades.filter(t => t.type === 'PE');
+    const ceWR = ceTrades.length > 0 ? Number(((ceTrades.filter(t => t.hit === 'TGT').length / ceTrades.length) * 100).toFixed(1)) : 0;
+    const peWR = peTrades.length > 0 ? Number(((peTrades.filter(t => t.hit === 'TGT').length / peTrades.length) * 100).toFixed(1)) : 0;
+
+    const netOptPts = Number(trades.reduce((s, t) => s + t.optPts, 0).toFixed(1));
+    const grossWin = trades.filter(t => t.optPts > 0).reduce((s, t) => s + t.optPts, 0);
+    const grossLoss = Math.abs(trades.filter(t => t.optPts < 0).reduce((s, t) => s + t.optPts, 0));
+    const profitFactor = grossLoss > 0 ? Number((grossWin / grossLoss).toFixed(2)) : grossWin > 0 ? 9.99 : 0;
+
+    // Max drawdown in option points
+    let eq = 0, peak = 0, maxDD = 0;
+    for (const t of trades) {
+      eq += t.optPts;
+      if (eq > peak) peak = eq;
+      if (peak - eq > maxDD) maxDD = peak - eq;
+    }
+
+    const avgHoldMins = total > 0 ? Math.round((trades.reduce((s, t) => s + t.barsHeld, 0) / total) * 5) : 0;
+    const uniqueDays = new Set(trades.map(t => t.date)).size;
+
+    const payload = {
+      symbol: meta.symbol,
+      lotSize: meta.lotSize,
+      periodLabel: 'Last 30 Days (Real 5m Index Candles)',
+      assumedDelta: delta,
+      targetOptPts: tgtOpt,
+      riskOptPts: slOpt,
+      equivSpotTargetPts: Number(tgtSpot.toFixed(1)),
+      equivSpotSlPts: Number(slSpot.toFixed(1)),
+      barsAnalyzed: candles.length,
+      tradingDays: uniqueDays,
+      totalTrades: total,
+      wins,
+      losses,
+      winRate,
+      profitFactor,
+      netOptPoints: netOptPts,
+      netRupeesPerLot: Math.round(netOptPts * meta.lotSize),
+      maxDrawdownPts: Number(maxDD.toFixed(1)),
+      avgHoldMins,
+      ceBreakdown: { trades: ceTrades.length, winRate: ceWR },
+      peBreakdown: { trades: peTrades.length, winRate: peWR },
+      disclaimer: `Computed live on ${candles.length} real ${meta.symbol} 5m spot candles (ATM Δ≈${delta}: +${tgtOpt}pt option ≈ +${tgtSpot.toFixed(0)}pt spot). Real option results vary with theta decay & IV crush.`
+    };
+
+    this.proxyBacktestCache.set(key, { ts: now, data: payload });
+    return payload;
   }
 }
 

@@ -1,6 +1,6 @@
 {
-  "scanTime": "2026-12-23T14:57:21.366Z",
-  "lastDailyScanAt": "2026-12-23T14:57:21.366Z",
+  "scanTime": "2026-12-23T15:16:03.007Z",
+  "lastDailyScanAt": "2026-12-23T15:16:03.007Z",
   "totalUniverseScanned": 36,
   "totalSetupsFound": 16,
   "testingEma20Count": 11,
@@ -14,7 +14,7 @@
   },
   "setups": [
     {
-      "id": "golden-bajaj-auto-1798037838089",
+      "id": "golden-bajaj-auto-1798038960059",
       "symbol": "BAJAJ-AUTO",
       "name": "Bajaj Auto Limited",
       "index": "NIFTY 50 / NIFTY AUTO",
@@ -90,7 +90,7 @@
       }
     },
     {
-      "id": "golden-maruti-1798037838558",
+      "id": "golden-maruti-1798038960432",
       "symbol": "MARUTI",
       "name": "Maruti Suzuki India",
       "index": "NIFTY 50 / NIFTY AUTO",
@@ -166,7 +166,7 @@
       }
     },
     {
-      "id": "golden-icicibank-1798037833930",
+      "id": "golden-icicibank-1798038956173",
       "symbol": "ICICIBANK",
       "name": "ICICI Bank Limited",
       "index": "NIFTY 50 / BANK NIFTY",
@@ -242,7 +242,7 @@
       }
     },
     {
-      "id": "golden-tcs-1798037832936",
+      "id": "golden-tcs-1798038954642",
       "symbol": "TCS",
       "name": "Tata Consultancy Services",
       "index": "NIFTY 50 / NIFTY IT",
@@ -318,7 +318,7 @@
       }
     },
     {
-      "id": "golden-kotakbank-1798037841366",
+      "id": "golden-kotakbank-1798038963007",
       "symbol": "KOTAKBANK",
       "name": "Kotak Mahindra Bank",
       "index": "NIFTY 50 / BANK NIFTY",
@@ -394,7 +394,7 @@
       }
     },
     {
-      "id": "golden-axisbank-1798037840915",
+      "id": "golden-axisbank-1798038962528",
       "symbol": "AXISBANK",
       "name": "Axis Bank Limited",
       "index": "NIFTY 50 / BANK NIFTY",
@@ -470,7 +470,7 @@
       }
     },
     {
-      "id": "golden-persistent-1798037837646",
+      "id": "golden-persistent-1798038959487",
       "symbol": "PERSISTENT",
       "name": "Persistent Systems",
       "index": "NIFTY IT / MIDCAP TECH",
@@ -546,7 +546,7 @@
       }
     },
     {
-      "id": "golden-jswsteel-1798037839112",
+      "id": "golden-jswsteel-1798038960951",
       "symbol": "JSWSTEEL",
       "name": "JSW Steel Limited",
       "index": "NIFTY 50 / NIFTY METAL",
@@ -622,7 +622,7 @@
       }
     },
     {
-      "id": "golden-trent-1798037837147",
+      "id": "golden-trent-1798038959132",
       "symbol": "TRENT",
       "name": "Trent Limited (Tata Retail)",
       "index": "NIFTY 50 / RETAIL",
@@ -698,7 +698,7 @@
       }
     },
     {
-      "id": "golden-hdfcbank-1798037833538",
+      "id": "golden-hdfcbank-1798038955654",
       "symbol": "HDFCBANK",
       "name": "HDFC Bank Limited",
       "index": "NIFTY 50 / BANK NIFTY",
@@ -774,7 +774,7 @@
       }
     },
     {
-      "id": "golden-sbin-1798037834308",
+      "id": "golden-sbin-1798038956632",
       "symbol": "SBIN",
       "name": "State Bank of India",
       "index": "NIFTY 50 / BANK NIFTY",
@@ -850,7 +850,7 @@
       }
     },
     {
-      "id": "golden-dixon-1798037837376",
+      "id": "golden-dixon-1798038959242",
       "symbol": "DIXON",
       "name": "Dixon Technologies",
       "index": "NIFTY NEXT 50 / EMS",
@@ -926,7 +926,7 @@
       }
     },
     {
-      "id": "golden-itc-1798037839947",
+      "id": "golden-itc-1798038961618",
       "symbol": "ITC",
       "name": "ITC Limited",
       "index": "NIFTY 50 / NIFTY FMCG",
@@ -1002,7 +1002,7 @@
       }
     },
     {
-      "id": "golden-hindunilvr-1798037840442",
+      "id": "golden-hindunilvr-1798038962024",
       "symbol": "HINDUNILVR",
       "name": "Hindustan Unilever",
       "index": "NIFTY 50 / NIFTY FMCG",
@@ -1078,7 +1078,7 @@
       }
     },
     {
-      "id": "golden-bel-1798037835601",
+      "id": "golden-bel-1798038958099",
       "symbol": "BEL",
       "name": "Bharat Electronics",
       "index": "NIFTY 50 / NIFTY INFRA",
@@ -1154,7 +1154,7 @@
       }
     },
     {
-      "id": "golden-bhartiartl-1798037834646",
+      "id": "golden-bhartiartl-1798038957095",
       "symbol": "BHARTIARTL",
       "name": "Bharti Airtel Limited",
       "index": "NIFTY 50 / TELECOM",
