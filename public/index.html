@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=3.9">
+  <link rel="stylesheet" href="/css/styles.css?v=4.0">
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 
@@ -94,6 +94,11 @@
           <i class="fa-solid fa-compress" style="color: #a78bfa;"></i> VCP
           <span class="badge-new-glow"
             style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #8b5cf6, #6d28d9); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">MINERVINI</span>
+        </button>
+        <button class="nav-tab-pill" id="tabBtnSignalChart">
+          <i class="fa-solid fa-chart-candlestick" style="color: #06b6d4;"></i> Live Signal Chart
+          <span class="badge-new-glow"
+            style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #06b6d4, #2563eb); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">LIVE B/S</span>
         </button>
         <button class="nav-tab-pill" id="tabBtnRegimeSectors">
           <i class="fa-solid fa-traffic-light"></i> Market Regime & Sectors
@@ -782,6 +787,182 @@
           </div>
         </div>
       </div>
+
+      <!-- SECTION 9: LIVE SIGNAL CHART TERMINAL (ANY STOCK / INDEX / TIMEFRAME) -->
+      <div id="signalChartView" style="display:none;">
+        <div class="swing-page-header">
+          <div class="swing-header-info">
+            <div class="swing-title-row">
+              <h2 class="section-title">
+                <i class="fa-solid fa-chart-line" style="color:#06b6d4;"></i> Live Signal Chart Terminal
+              </h2>
+              <span class="swing-badge-count" id="sigChartSymbolBadge" style="background:rgba(6,182,212,0.15); color:#06b6d4; border-color:rgba(6,182,212,0.35);">NIFTY 50 • 15m</span>
+              <span class="swing-badge-auto" id="sigChartUpdatedBadge">
+                <i class="fa-solid fa-circle-nodes"></i> Zero-Repaint Engine
+              </span>
+            </div>
+            <p class="section-desc">
+              Open <b>ANY NSE/BSE Stock or Index</b> on <b>ANY Timeframe (1m → 1wk)</b> to see exact candle-by-candle <b>BUY / SELL Entry, T1 Partial, Stop Loss &amp; Exit markers</b> directly on the live chart — backed by a <b>real, live, zero-repainting backtest</b> computed on the exact fetched bars.
+            </p>
+          </div>
+          <div class="swing-header-actions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="btnSigAutoRefresh" title="Auto-refresh live candle & signal every 15 seconds">
+              <i class="fa-solid fa-bolt"></i> Live 15s: OFF
+            </button>
+            <button class="btn btn-primary" id="btnSigLoadChart" style="background:linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Chart
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls Panel: Symbol Search, Quick Chips, Timeframes, Strategy -->
+        <div class="sig-controls-card">
+          <div class="sig-search-row">
+            <div class="sig-symbol-input-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="sigSymbolInput" value="NIFTY 50" placeholder="Enter ANY index or stock (e.g. NIFTY 50, BANK NIFTY, SENSEX, RELIANCE, BEL, TRENT)" uppercase>
+            </div>
+            <select id="sigExchangeSelect" class="vcp-universe-select">
+              <option value="NSE" selected>NSE</option>
+              <option value="BSE">BSE</option>
+            </select>
+            <select id="sigStrategySelect" class="vcp-universe-select" title="Select trading signal strategy">
+              <option value="AUTO" selected>✨ Auto-Best (Highest Real Edge)</option>
+              <option value="CONFLUENCE_PRO">Confluence Pro (EMA + ST + RSI + ADX)</option>
+              <option value="SUPERTREND_EMA200">Supertrend (10,3) + EMA 200</option>
+              <option value="VWAP_PULLBACK">VWAP + EMA 9/21 Pullback</option>
+              <option value="MEAN_REVERSION">Bollinger (20,2) + RSI Bounce</option>
+            </select>
+            <select id="sigModeSelect" class="vcp-universe-select" title="Allow Short signals or Long Only">
+              <option value="true" selected>Long &amp; Short</option>
+              <option value="false">Long Only (Equity)</option>
+            </select>
+            <button class="btn btn-primary" id="btnSigAnalyze" style="background:linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);">
+              <i class="fa-solid fa-play"></i> Load Signal Chart
+            </button>
+          </div>
+
+          <!-- Quick Index & Stock Chips -->
+          <div class="sig-quick-chips" id="sigQuickChips">
+            <span class="sig-chip-label">Quick Open:</span>
+            <button class="sig-chip active" onclick="openSignalSymbol('NIFTY 50')">NIFTY 50</button>
+            <button class="sig-chip" onclick="openSignalSymbol('BANK NIFTY')">BANK NIFTY</button>
+            <button class="sig-chip" onclick="openSignalSymbol('FINNIFTY')">FINNIFTY</button>
+            <button class="sig-chip" onclick="openSignalSymbol('SENSEX')">SENSEX</button>
+            <button class="sig-chip" onclick="openSignalSymbol('NIFTY IT')">NIFTY IT</button>
+            <button class="sig-chip" onclick="openSignalSymbol('NIFTY AUTO')">NIFTY AUTO</button>
+            <button class="sig-chip" onclick="openSignalSymbol('RELIANCE')">RELIANCE</button>
+            <button class="sig-chip" onclick="openSignalSymbol('HDFCBANK')">HDFCBANK</button>
+            <button class="sig-chip" onclick="openSignalSymbol('BEL')">BEL</button>
+            <button class="sig-chip" onclick="openSignalSymbol('TRENT')">TRENT</button>
+            <button class="sig-chip" onclick="openSignalSymbol('TITAN')">TITAN</button>
+            <button class="sig-chip" onclick="openSignalSymbol('INFY')">INFY</button>
+          </div>
+
+          <!-- Timeframes + Overlay Toggles -->
+          <div class="sig-tf-row">
+            <div class="filter-pills-row" id="sigTimeframeRow">
+              <button class="filter-pill" data-tf="1m" onclick="selectSignalTimeframe('1m')">1m</button>
+              <button class="filter-pill" data-tf="5m" onclick="selectSignalTimeframe('5m')">5m</button>
+              <button class="filter-pill active" data-tf="15m" onclick="selectSignalTimeframe('15m')">15m</button>
+              <button class="filter-pill" data-tf="30m" onclick="selectSignalTimeframe('30m')">30m</button>
+              <button class="filter-pill" data-tf="1h" onclick="selectSignalTimeframe('1h')">1h</button>
+              <button class="filter-pill" data-tf="1d" onclick="selectSignalTimeframe('1d')">1D</button>
+              <button class="filter-pill" data-tf="1wk" onclick="selectSignalTimeframe('1wk')">1W</button>
+            </div>
+            <div class="sig-overlay-toggles">
+              <label><input type="checkbox" id="ovlEma921" checked onchange="toggleSignalOverlays()"> EMA 9/21</label>
+              <label><input type="checkbox" id="ovlEma200" checked onchange="toggleSignalOverlays()"> EMA 200</label>
+              <label><input type="checkbox" id="ovlSupertrend" checked onchange="toggleSignalOverlays()"> Supertrend</label>
+              <label><input type="checkbox" id="ovlVwap" checked onchange="toggleSignalOverlays()"> VWAP</label>
+              <label><input type="checkbox" id="ovlBb" onchange="toggleSignalOverlays()"> Bollinger</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Active Signal Hero Banner -->
+        <div id="sigActiveBanner" class="sig-active-banner">
+          <div class="sig-active-placeholder"><i class="fa-solid fa-spinner fa-spin"></i> Loading live chart &amp; signals...</div>
+        </div>
+
+        <!-- Honest Backtest KPI Strip -->
+        <div class="swing-backtest-banner" style="border-left-color:#06b6d4;">
+          <div class="sb-stat-box">
+            <span class="sb-label">REAL BACKTEST WIN RATE</span>
+            <span class="sb-value text-bullish" id="sigStatWinRate">--%</span>
+            <span class="sb-sub" id="sigStatWinLoss">-- W / -- L</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">PROFIT FACTOR</span>
+            <span class="sb-value text-accent" id="sigStatPF">--</span>
+            <span class="sb-sub" id="sigStatEdge">--</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">EXPECTANCY / TRADE</span>
+            <span class="sb-value" id="sigStatExp">-- R</span>
+            <span class="sb-sub">50% at T1 + BE Stop</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">TOTAL RETURN</span>
+            <span class="sb-value" id="sigStatReturn">--%</span>
+            <span class="sb-sub" id="sigStatAvgWL">Avg W/L: --</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">MAX DRAWDOWN</span>
+            <span class="sb-value text-bearish" id="sigStatDD">--%</span>
+            <span class="sb-sub" id="sigStatBars">0 Bars Backtested</span>
+          </div>
+        </div>
+
+        <div class="sig-honest-note">
+          <i class="fa-solid fa-shield-halved" style="color:#06b6d4;"></i>
+          <span><b>Honest Quant Note:</b> No indicator guarantees 70–80% win rate on every symbol/timeframe in all regimes. Every metric above is calculated <b>live with zero repainting</b> on the actual candles (partial 50% exit at T1 + stop moved to Breakeven). Only trade charts displaying a real <b>STRONG / PROFITABLE EDGE</b> — avoid choppy symbols flagged <b>WEAK</b>.</span>
+        </div>
+
+        <!-- Live Interactive Candlestick Chart Container -->
+        <div class="sig-chart-card">
+          <div class="sig-chart-legend" id="sigChartLegend">
+            Hover any candle to inspect exact OHLC, EMA, Supertrend, VWAP, RSI &amp; ADX values...
+          </div>
+          <div id="sigMainChartContainer" class="sig-chart-canvas"></div>
+        </div>
+
+        <!-- 4-Strategy Live Comparison Leaderboard -->
+        <div class="sig-section-box">
+          <div class="sig-section-title"><i class="fa-solid fa-ranking-star" style="color:#f59e0b;"></i> Live Strategy Comparison on This Exact Chart <span style="font-weight:500; font-size:11px; color:var(--text-muted);">(Click any card to switch)</span></div>
+          <div class="sig-comp-grid" id="sigComparisonGrid"></div>
+        </div>
+
+        <!-- Trade / Signal History Table -->
+        <div class="trades-table-container">
+          <div class="trades-filter-bar">
+            <div style="font-size:13px; font-weight:800; color:var(--text-primary);">
+              <i class="fa-solid fa-clock-rotate-left" style="color:#06b6d4;"></i> Exact Candle Signal &amp; Trade History
+            </div>
+            <span id="sigTradesCountTag" style="font-size:12px; color:var(--text-secondary);">0 trades</span>
+          </div>
+          <div class="table-responsive">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>SIDE</th>
+                  <th>ENTRY CANDLE</th>
+                  <th>ENTRY (₹)</th>
+                  <th>STOP LOSS</th>
+                  <th>T1 / T2</th>
+                  <th>EXIT CANDLE</th>
+                  <th>EXIT (₹)</th>
+                  <th>REASON</th>
+                  <th>RESULT &amp; P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody id="sigTradesTableBody">
+                <tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-muted);">Load a chart to inspect exact entry and exit candles.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Footer Status -->
@@ -1277,7 +1458,7 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/js/app.js?v=3.9"></script>
+  <script src="/js/app.js?v=4.0"></script>
 </body>
 
 </html>

@@ -18,6 +18,7 @@ const journalService = require('./services/journalService');
 const swingScannerService = require('./services/swingScannerService');
 const goldenSwingService = require('./services/goldenSwingService');
 const vcpScreenerService = require('./services/vcpScreenerService');
+const signalChartService = require('./services/signalChartService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -512,6 +513,32 @@ app.post('/api/vcp/add-to-radar', async (req, res) => {
     res.json({ success: true, stock: added, message: `${stock.symbol} added to Radar with Pivot ₹${pivot} breakout alert!` });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// =================== LIVE SIGNAL CHART TERMINAL (ANY STOCK / INDEX / TF) ===================
+
+app.get('/api/signal-chart/meta', (req, res) => {
+  res.json({
+    quickSymbols: signalChartService.getQuickSymbols(),
+    strategies: signalChartService.getStrategies(),
+    timeframes: Object.entries(signalChartService.TIMEFRAME_MAP).map(([id, tf]) => ({ id, label: tf.label, isIntraday: tf.isIntraday }))
+  });
+});
+
+app.get('/api/signal-chart/analyze', async (req, res) => {
+  try {
+    const { symbol, exchange, timeframe, strategy, allowShort } = req.query;
+    const data = await signalChartService.analyzeChart({
+      symbol: symbol || 'NIFTY 50',
+      exchange: exchange || 'NSE',
+      timeframe: timeframe || '15m',
+      strategy: strategy || 'AUTO',
+      allowShort: allowShort !== 'false'
+    });
+    res.json(data);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 

@@ -3979,10 +3979,433 @@ function logVcpPickToJournal(symbol) {
   modal.classList.add('active');
 }
 
-// App Tab Navigation Engine (8 Workspaces)
+// =================== LIVE SIGNAL CHART TERMINAL (ANY STOCK / INDEX / TF) ===================
+window.sigChartInstance = null;
+window.sigChartData = null;
+window.sigCurrentTimeframe = '15m';
+window.sigAutoRefreshTimer = null;
+window.sigLastActiveKey = null;
+window.sigSeriesRefs = {};
+
+function openSignalSymbol(sym) {
+  const input = document.getElementById('sigSymbolInput');
+  if (input) input.value = sym;
+  document.querySelectorAll('#sigQuickChips .sig-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.trim().toUpperCase() === sym.toUpperCase());
+  });
+  loadSignalChart(true);
+}
+
+function selectSignalTimeframe(tf) {
+  window.sigCurrentTimeframe = tf;
+  document.querySelectorAll('#sigTimeframeRow .filter-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tf === tf);
+  });
+  loadSignalChart(true);
+}
+
+function selectSignalStrategy(strategyId) {
+  const sel = document.getElementById('sigStrategySelect');
+  if (sel) sel.value = strategyId;
+  loadSignalChart(true);
+}
+
+function toggleSignalAutoRefresh() {
+  const btn = document.getElementById('btnSigAutoRefresh');
+  if (window.sigAutoRefreshTimer) {
+    clearInterval(window.sigAutoRefreshTimer);
+    window.sigAutoRefreshTimer = null;
+    if (btn) {
+      btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Live 15s: OFF`;
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-secondary');
+    }
+    showToast('Live 15s signal chart auto-refresh paused.', 'info');
+  } else {
+    window.sigAutoRefreshTimer = setInterval(() => {
+      const view = document.getElementById('signalChartView');
+      if (view && view.style.display !== 'none') {
+        loadSignalChart(false);
+      }
+    }, 15000);
+    if (btn) {
+      btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Live 15s: ON`;
+      btn.classList.remove('btn-secondary');
+      btn.classList.add('btn-primary');
+    }
+    showToast('⚡ Live 15s auto-refresh enabled! Alerts will notify on new signals.', 'success');
+  }
+}
+
+async function loadSignalChart(showLoader = true) {
+  const sym = (document.getElementById('sigSymbolInput')?.value || 'NIFTY 50').trim().toUpperCase();
+  const exchange = document.getElementById('sigExchangeSelect')?.value || 'NSE';
+  const strategy = document.getElementById('sigStrategySelect')?.value || 'AUTO';
+  const allowShort = document.getElementById('sigModeSelect')?.value || 'true';
+  const tf = window.sigCurrentTimeframe || '15m';
+  const banner = document.getElementById('sigActiveBanner');
+
+  if (showLoader && banner) {
+    banner.className = 'sig-active-banner flat';
+    banner.innerHTML = `<div class="sig-active-placeholder"><i class="fa-solid fa-spinner fa-spin" style="color:#06b6d4;"></i> Fetching live ${escapeHtml(sym)} (${tf}) candles &amp; running zero-repaint backtest...</div>`;
+  }
+
+  try {
+    const qs = new URLSearchParams({ symbol: sym, exchange, timeframe: tf, strategy, allowShort });
+    const res = await fetch(`/api/signal-chart/analyze?${qs.toString()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load signal chart');
+
+    window.sigChartData = data;
+
+    // Alert user if a brand-new live entry signal just fired during auto-refresh
+    const newKey = data.activeTrade ? `${data.symbol}-${data.timeframe}-${data.activeTrade.side}-${data.activeTrade.entryTime}` : `${data.symbol}-${data.timeframe}-FLAT`;
+    if (!showLoader && window.sigLastActiveKey && window.sigLastActiveKey !== newKey && data.activeTrade) {
+      showToast(`🚨 NEW ${data.activeTrade.side} SIGNAL on ${data.symbol} (${data.timeframeLabel}) @ ₹${data.activeTrade.entryPrice}!`, 'alert');
+    }
+    window.sigLastActiveKey = newKey;
+
+    renderSignalHeaderAndStats(data);
+    renderSignalChartCanvas(data);
+    renderSignalComparison(data);
+    renderSignalTradesTable(data);
+  } catch (err) {
+    if (banner) {
+      banner.className = 'sig-active-banner short';
+      banner.innerHTML = `<div style="color:#f43f5e; font-size:13px; font-weight:700;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(err.message)}</div>`;
+    }
+    showToast(err.message, 'error');
+  }
+}
+
+function renderSignalHeaderAndStats(data) {
+  const lb = data.latestBar;
+  const bt = data.backtest;
+  const at = data.activeTrade;
+
+  const symBadge = document.getElementById('sigChartSymbolBadge');
+  if (symBadge) symBadge.textContent = `${data.symbol} • ${data.timeframeLabel} • ${data.strategy.shortName}`;
+
+  const updBadge = document.getElementById('sigChartUpdatedBadge');
+  if (updBadge) {
+    const t = new Date(data.updatedAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    updBadge.innerHTML = `<i class="fa-solid fa-circle-dot" style="color:#10b981;"></i> Last Bar: ${escapeHtml(lb.label)} • Sync ${t} IST`;
+  }
+
+  // Active Trade Hero Banner
+  const banner = document.getElementById('sigActiveBanner');
+  if (banner) {
+    if (at) {
+      const isLong = at.side === 'LONG';
+      const pnlPos = at.unrealizedPct >= 0;
+      banner.className = `sig-active-banner ${isLong ? 'long' : 'short'}`;
+      banner.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:16px; font-weight:900; color:${isLong ? '#10b981' : '#f43f5e'};">
+              ${isLong ? '🟢 ACTIVE BUY (LONG)' : '🔴 ACTIVE SELL (SHORT)'} — ${escapeHtml(data.symbol)}
+            </span>
+            <span class="vcp-mini-tag" style="background:${pnlPos ? 'rgba(16,185,129,0.18)' : 'rgba(244,63,94,0.18)'}; color:${pnlPos ? '#10b981' : '#f43f5e'};">
+              Live P&amp;L: ${pnlPos ? '+' : ''}${at.unrealizedPct}% (${at.unrealizedR >= 0 ? '+' : ''}${at.unrealizedR}R)
+            </span>
+            ${at.t1Hit ? `<span class="vcp-mini-tag vcp-tag-risk-ok">✅ T1 HIT • SL AT BREAKEVEN</span>` : ''}
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">
+            Entry Candle: <b>${escapeHtml(at.entryLabel)}</b> • Trigger: <b>${escapeHtml(at.entryReason)}</b> • Open for ${at.barsOpen} bar(s) • CMP: <b>₹${lb.close.toFixed(2)}</b>
+          </div>
+        </div>
+        <div class="sig-active-levels">
+          <div class="sig-lvl-pill"><span>ENTRY</span><b style="color:#06b6d4;">₹${at.entryPrice.toFixed(2)}</b></div>
+          <div class="sig-lvl-pill"><span>${at.t1Hit ? 'SL (BE)' : 'STOP LOSS'}</span><b style="color:#f43f5e;">₹${at.currentSL.toFixed(2)}</b></div>
+          <div class="sig-lvl-pill"><span>TARGET 1</span><b style="color:#22c55e;">₹${at.target1.toFixed(2)}</b></div>
+          <div class="sig-lvl-pill"><span>TARGET 2</span><b style="color:#10b981;">₹${at.target2.toFixed(2)}</b></div>
+          <div class="sig-lvl-pill"><span>RISK %</span><b>${at.riskPct.toFixed(2)}%</b></div>
+        </div>
+      `;
+    } else {
+      banner.className = 'sig-active-banner flat';
+      banner.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="font-size:15px; font-weight:800; color:var(--text-primary);">
+            ⚪ FLAT — No Open ${escapeHtml(data.strategy.shortName)} Signal on ${escapeHtml(data.symbol)} (${data.timeframeLabel})
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">
+            Waiting for fresh high-confluence candle close. Current CMP: <b>₹${lb.close.toFixed(2)}</b> (${lb.changePct >= 0 ? '+' : ''}${lb.changePct}%)
+          </div>
+        </div>
+        <div class="sig-active-levels">
+          <div class="sig-lvl-pill"><span>SUPERTREND</span><b style="color:${lb.supertrendDir === 'BULLISH' ? '#10b981' : '#f43f5e'};">${lb.supertrendDir}</b></div>
+          <div class="sig-lvl-pill"><span>RSI (14)</span><b>${lb.rsi14 ?? '--'}</b></div>
+          <div class="sig-lvl-pill"><span>ADX (14)</span><b>${lb.adx14 ?? '--'}</b></div>
+          <div class="sig-lvl-pill"><span>VWAP</span><b>${lb.vwap !== null ? '₹' + lb.vwap.toFixed(1) : '--'}</b></div>
+        </div>
+      `;
+    }
+  }
+
+  // Honest Backtest KPI Strip
+  const wrEl = document.getElementById('sigStatWinRate');
+  wrEl.textContent = bt.totalTrades > 0 ? `${bt.winRate}%` : '--%';
+  wrEl.className = `sb-value ${bt.winRate >= 60 ? 'text-bullish' : bt.winRate >= 50 ? 'text-accent' : 'text-bearish'}`;
+  document.getElementById('sigStatWinLoss').textContent = `${bt.wins} Wins / ${bt.losses} Losses (${bt.totalTrades} total)`;
+
+  document.getElementById('sigStatPF').textContent = bt.totalTrades > 0 ? bt.profitFactor.toFixed(2) : '--';
+  const edgeEl = document.getElementById('sigStatEdge');
+  edgeEl.textContent = bt.edgeVerdict;
+  edgeEl.style.color = bt.edgeColor;
+  edgeEl.style.fontWeight = '800';
+
+  const expEl = document.getElementById('sigStatExp');
+  expEl.textContent = bt.totalTrades > 0 ? `${bt.expectancyR >= 0 ? '+' : ''}${bt.expectancyR} R` : '-- R';
+  expEl.className = `sb-value ${bt.expectancyR >= 0 ? 'text-bullish' : 'text-bearish'}`;
+
+  const retEl = document.getElementById('sigStatReturn');
+  retEl.textContent = bt.totalTrades > 0 ? `${bt.totalReturnPct >= 0 ? '+' : ''}${bt.totalReturnPct}%` : '--%';
+  retEl.className = `sb-value ${bt.totalReturnPct >= 0 ? 'text-bullish' : 'text-bearish'}`;
+  document.getElementById('sigStatAvgWL').textContent = `Avg W: +${bt.avgWinPct}% / L: ${bt.avgLossPct}%`;
+
+  document.getElementById('sigStatDD').textContent = bt.totalTrades > 0 ? `-${bt.maxDrawdownPct}%` : '--%';
+  document.getElementById('sigStatBars').textContent = `${data.candlesCount} Bars (${data.timeframeLabel})`;
+}
+
+function renderSignalChartCanvas(data) {
+  const container = document.getElementById('sigMainChartContainer');
+  if (!container || !window.LightweightCharts) return;
+
+  if (window.sigChartInstance) {
+    try { window.sigChartInstance.remove(); } catch (_) {}
+    window.sigChartInstance = null;
+  }
+  container.innerHTML = '';
+
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  const bg = isDark ? '#0b1019' : '#ffffff';
+  const textCol = isDark ? '#94a3b8' : '#475569';
+  const gridCol = isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.06)';
+  const borderCol = isDark ? '#1f2c42' : '#e2e8f0';
+
+  const chart = LightweightCharts.createChart(container, {
+    width: container.clientWidth || 900,
+    height: window.innerWidth <= 768 ? 360 : 500,
+    layout: { background: { color: bg }, textColor: textCol },
+    grid: { vertLines: { color: gridCol }, horzLines: { color: gridCol } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    rightPriceScale: { borderColor: borderCol, scaleMargins: { top: 0.08, bottom: 0.22 } },
+    timeScale: {
+      borderColor: borderCol,
+      timeVisible: data.isIntraday,
+      secondsVisible: false
+    },
+    localization: {
+      timeFormatter: (time) => {
+        if (typeof time === 'number') {
+          return new Date(time * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+        }
+        return String(time);
+      }
+    }
+  });
+
+  // Main Candlesticks
+  const candleSeries = chart.addCandlestickSeries({
+    upColor: '#10b981',
+    downColor: '#f43f5e',
+    borderVisible: false,
+    wickUpColor: '#10b981',
+    wickDownColor: '#f43f5e'
+  });
+  candleSeries.setData(data.candles);
+
+  // Volume Histogram pinned at bottom
+  const volSeries = chart.addHistogramSeries({
+    priceFormat: { type: 'volume' },
+    priceScaleId: 'vol'
+  });
+  chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+  volSeries.setData(data.volumes);
+
+  // Overlays
+  const ema9Series = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, title: 'EMA 9', priceLineVisible: false, lastValueVisible: false });
+  const ema21Series = chart.addLineSeries({ color: '#f59e0b', lineWidth: 1.5, title: 'EMA 21', priceLineVisible: false, lastValueVisible: false });
+  const ema200Series = chart.addLineSeries({ color: '#a78bfa', lineWidth: 2, title: 'EMA 200', priceLineVisible: false, lastValueVisible: true });
+  const stSeries = chart.addLineSeries({ lineWidth: 2, title: 'ST(10,3)', priceLineVisible: false, lastValueVisible: false });
+  const vwapSeries = chart.addLineSeries({ color: '#eab308', lineWidth: 1.5, lineStyle: LightweightCharts.LineStyle.Dashed, title: 'VWAP', priceLineVisible: false, lastValueVisible: false });
+  const bbUpSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.6)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted, priceLineVisible: false, lastValueVisible: false });
+  const bbMidSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.45)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+  const bbLowSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.6)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted, priceLineVisible: false, lastValueVisible: false });
+
+  ema9Series.setData(data.overlays.ema9 || []);
+  ema21Series.setData(data.overlays.ema21 || []);
+  ema200Series.setData(data.overlays.ema200 || []);
+  stSeries.setData(data.overlays.supertrend || []);
+  vwapSeries.setData(data.overlays.vwap || []);
+  bbUpSeries.setData(data.overlays.bbUpper || []);
+  bbMidSeries.setData(data.overlays.bbMid || []);
+  bbLowSeries.setData(data.overlays.bbLower || []);
+
+  window.sigSeriesRefs = { candleSeries, ema9Series, ema21Series, ema200Series, stSeries, vwapSeries, bbUpSeries, bbMidSeries, bbLowSeries };
+
+  // Auto-enable Bollinger when Mean Reversion is selected
+  const bbChk = document.getElementById('ovlBb');
+  if (bbChk && data.strategy.id === 'MEAN_REVERSION') bbChk.checked = true;
+  toggleSignalOverlays();
+
+  // Exact Candle Entry / T1 / Exit Markers (strictly sorted by time)
+  const markers = (data.markers || []).slice().sort((a, b) => {
+    if (typeof a.time === 'number' && typeof b.time === 'number') return a.time - b.time;
+    return String(a.time).localeCompare(String(b.time));
+  });
+  candleSeries.setMarkers(markers);
+
+  // Horizontal Price Lines for Active Open Trade
+  if (data.activeTrade) {
+    const at = data.activeTrade;
+    candleSeries.createPriceLine({ price: at.entryPrice, color: '#06b6d4', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: `${at.side} ENTRY` });
+    candleSeries.createPriceLine({ price: at.currentSL, color: '#f43f5e', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid, axisLabelVisible: true, title: at.t1Hit ? 'SL (BE)' : 'STOP LOSS' });
+    candleSeries.createPriceLine({ price: at.target1, color: '#22c55e', lineWidth: 1.5, lineStyle: LightweightCharts.LineStyle.Dotted, axisLabelVisible: true, title: 'T1 (50%)' });
+    candleSeries.createPriceLine({ price: at.target2, color: '#10b981', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: 'T2 (FULL)' });
+  }
+
+  // Interactive Crosshair OHLC + Indicator Legend
+  const legend = document.getElementById('sigChartLegend');
+  const setLegendText = (candle, e9, e21, e200, st, vw) => {
+    if (!legend || !candle) return;
+    const up = candle.close >= candle.open;
+    const col = up ? '#10b981' : '#f43f5e';
+    legend.innerHTML = `
+      <span><b style="color:var(--text-primary);">${escapeHtml(data.symbol)} (${data.timeframeLabel})</b></span>
+      <span>O <b style="color:${col};">${candle.open}</b></span>
+      <span>H <b style="color:${col};">${candle.high}</b></span>
+      <span>L <b style="color:${col};">${candle.low}</b></span>
+      <span>C <b style="color:${col};">${candle.close}</b></span>
+      ${e9 !== undefined ? `<span style="color:#38bdf8;">EMA9: <b>${e9}</b></span>` : ''}
+      ${e21 !== undefined ? `<span style="color:#f59e0b;">EMA21: <b>${e21}</b></span>` : ''}
+      ${e200 !== undefined ? `<span style="color:#a78bfa;">EMA200: <b>${e200}</b></span>` : ''}
+      ${st !== undefined ? `<span style="color:#10b981;">ST: <b>${st}</b></span>` : ''}
+      ${vw !== undefined ? `<span style="color:#eab308;">VWAP: <b>${vw}</b></span>` : ''}
+    `;
+  };
+
+  const last = data.candles[data.candles.length - 1];
+  setLegendText(last, data.latestBar.ema9 ?? undefined, data.latestBar.ema21 ?? undefined, data.latestBar.ema200 ?? undefined, data.latestBar.supertrend ?? undefined, data.latestBar.vwap ?? undefined);
+
+  chart.subscribeCrosshairMove(param => {
+    if (!param || !param.time) return;
+    const c = param.seriesData.get(candleSeries);
+    if (!c) return;
+    const e9 = param.seriesData.get(ema9Series)?.value;
+    const e21 = param.seriesData.get(ema21Series)?.value;
+    const e200 = param.seriesData.get(ema200Series)?.value;
+    const st = param.seriesData.get(stSeries)?.value;
+    const vw = param.seriesData.get(vwapSeries)?.value;
+    setLegendText(c, e9, e21, e200, st, vw);
+  });
+
+  // Focus smoothly on the most recent 140 bars so BUY/SELL markers read clearly
+  const total = data.candles.length;
+  if (total > 140) {
+    chart.timeScale().setVisibleLogicalRange({ from: total - 140, to: total + 5 });
+  } else {
+    chart.timeScale().fitContent();
+  }
+
+  window.sigChartInstance = chart;
+  if (!window.sigResizeBound) {
+    window.addEventListener('resize', () => {
+      const el = document.getElementById('sigMainChartContainer');
+      if (window.sigChartInstance && el && el.clientWidth > 0) {
+        window.sigChartInstance.applyOptions({ width: el.clientWidth });
+      }
+    });
+    window.sigResizeBound = true;
+  }
+}
+
+function toggleSignalOverlays() {
+  const r = window.sigSeriesRefs;
+  if (!r || !r.ema9Series) return;
+  const showEma921 = document.getElementById('ovlEma921')?.checked ?? true;
+  const showEma200 = document.getElementById('ovlEma200')?.checked ?? true;
+  const showSt = document.getElementById('ovlSupertrend')?.checked ?? true;
+  const showVwap = document.getElementById('ovlVwap')?.checked ?? true;
+  const showBb = document.getElementById('ovlBb')?.checked ?? false;
+
+  r.ema9Series.applyOptions({ visible: showEma921 });
+  r.ema21Series.applyOptions({ visible: showEma921 });
+  r.ema200Series.applyOptions({ visible: showEma200 });
+  r.stSeries.applyOptions({ visible: showSt });
+  r.vwapSeries.applyOptions({ visible: showVwap });
+  r.bbUpSeries.applyOptions({ visible: showBb });
+  r.bbMidSeries.applyOptions({ visible: showBb });
+  r.bbLowSeries.applyOptions({ visible: showBb });
+}
+
+function renderSignalComparison(data) {
+  const grid = document.getElementById('sigComparisonGrid');
+  if (!grid || !data.comparison) return;
+
+  grid.innerHTML = data.comparison.map(item => {
+    const active = item.strategyId === data.strategy.id;
+    return `
+      <div class="sig-comp-card ${active ? 'selected' : ''}" onclick="selectSignalStrategy('${item.strategyId}')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <b style="font-size:12px; color:var(--text-primary);">${escapeHtml(item.shortName)}</b>
+          ${active ? `<span style="font-size:9px; font-weight:800; color:#06b6d4;">ACTIVE</span>` : ''}
+        </div>
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; margin-bottom:4px;">
+          <span>WR: <b class="${item.winRate >= 60 ? 'text-bullish' : item.winRate >= 50 ? 'text-accent' : 'text-bearish'}">${item.winRate}%</b></span>
+          <span>PF: <b>${item.profitFactor}</b></span>
+          <span>Ret: <b class="${item.totalReturnPct >= 0 ? 'text-bullish' : 'text-bearish'}">${item.totalReturnPct >= 0 ? '+' : ''}${item.totalReturnPct}%</b></span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted);">
+          <span>${item.totalTrades} trades • ${item.expectancyR >= 0 ? '+' : ''}${item.expectancyR}R</span>
+          <span style="color:${item.edgeColor}; font-weight:800;">${item.edgeVerdict}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSignalTradesTable(data) {
+  const tbody = document.getElementById('sigTradesTableBody');
+  const tag = document.getElementById('sigTradesCountTag');
+  const trades = data.trades || [];
+  if (tag) tag.textContent = `${data.backtest.totalTrades} closed trades (showing latest ${trades.length})`;
+  if (!tbody) return;
+
+  if (trades.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-muted);">No closed signals yet on ${escapeHtml(data.symbol)} (${data.timeframeLabel}) with this strategy. Try another timeframe or strategy.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = trades.map(t => {
+    const isLong = t.side === 'LONG';
+    const isWin = t.result === 'WIN';
+    const pnlPos = t.pnlPct >= 0;
+    return `
+      <tr>
+        <td><span class="vcp-mini-tag" style="background:${isLong ? 'rgba(16,185,129,0.16)' : 'rgba(244,63,94,0.16)'}; color:${isLong ? '#10b981' : '#f43f5e'};">${isLong ? '↗ LONG' : '↘ SHORT'}</span></td>
+        <td style="font-size:11px; white-space:nowrap;">${escapeHtml(t.entryLabel)}</td>
+        <td style="font-family:var(--font-mono); font-weight:700;">₹${t.entryPrice.toFixed(2)}</td>
+        <td style="font-family:var(--font-mono); color:#f43f5e;">₹${t.stopLoss.toFixed(2)}</td>
+        <td style="font-family:var(--font-mono); font-size:11px; color:#10b981;">₹${t.target1.toFixed(1)} / ₹${t.target2.toFixed(1)}</td>
+        <td style="font-size:11px; white-space:nowrap;">${escapeHtml(t.exitLabel)}</td>
+        <td style="font-family:var(--font-mono); font-weight:700;">₹${t.exitPrice.toFixed(2)}</td>
+        <td style="font-size:11px;">${escapeHtml(t.exitReason)}</td>
+        <td>
+          <span class="vcp-mini-tag" style="background:${isWin ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)'}; color:${isWin ? '#10b981' : '#f43f5e'};">
+            ${t.result} ${pnlPos ? '+' : ''}${t.pnlPct}% (${t.rMultiple >= 0 ? '+' : ''}${t.rMultiple}R)
+          </span>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// App Tab Navigation Engine (9 Workspaces)
 function switchTerminalTab(targetTab) {
-  const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'vcpView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
-  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnMoneyMakingSwing', 'tabBtnVcp', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
+  const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'vcpView', 'signalChartView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
+  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnMoneyMakingSwing', 'tabBtnVcp', 'tabBtnSignalChart', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
 
   views.forEach(v => {
     const el = document.getElementById(v);
@@ -4004,6 +4427,9 @@ function switchTerminalTab(targetTab) {
   } else if (targetTab === 'vcpView') {
     document.getElementById('tabBtnVcp')?.classList.add('active');
     loadVcpResults();
+  } else if (targetTab === 'signalChartView') {
+    document.getElementById('tabBtnSignalChart')?.classList.add('active');
+    setTimeout(() => loadSignalChart(true), 60);
   } else if (targetTab === 'regimeSectorsView') {
     document.getElementById('tabBtnRegimeSectors')?.classList.add('active');
     loadMarketRegime();
@@ -4025,6 +4451,19 @@ document.getElementById('tabBtnStockRadar')?.addEventListener('click', () => swi
 document.getElementById('tabBtnSwingRadar')?.addEventListener('click', () => switchTerminalTab('swingRadarView'));
 document.getElementById('tabBtnMoneyMakingSwing')?.addEventListener('click', () => switchTerminalTab('moneyMakingSwingView'));
 document.getElementById('tabBtnVcp')?.addEventListener('click', () => switchTerminalTab('vcpView'));
+document.getElementById('tabBtnSignalChart')?.addEventListener('click', () => switchTerminalTab('signalChartView'));
+document.getElementById('btnSigLoadChart')?.addEventListener('click', () => loadSignalChart(true));
+document.getElementById('btnSigAnalyze')?.addEventListener('click', () => loadSignalChart(true));
+document.getElementById('btnSigAutoRefresh')?.addEventListener('click', () => toggleSignalAutoRefresh());
+document.getElementById('sigStrategySelect')?.addEventListener('change', () => loadSignalChart(true));
+document.getElementById('sigModeSelect')?.addEventListener('change', () => loadSignalChart(true));
+document.getElementById('sigExchangeSelect')?.addEventListener('change', () => loadSignalChart(true));
+document.getElementById('sigSymbolInput')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    loadSignalChart(true);
+  }
+});
 document.getElementById('btnRunVcpScan')?.addEventListener('click', () => triggerVcpScan());
 document.getElementById('btnCheckCustomVcp')?.addEventListener('click', () => checkCustomVcpStock());
 document.getElementById('inputCustomVcpSymbol')?.addEventListener('keydown', (e) => {
