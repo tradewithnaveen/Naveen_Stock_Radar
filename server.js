@@ -19,6 +19,7 @@ const swingScannerService = require('./services/swingScannerService');
 const goldenSwingService = require('./services/goldenSwingService');
 const vcpScreenerService = require('./services/vcpScreenerService');
 const signalChartService = require('./services/signalChartService');
+const optionsService = require('./services/optionsService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -539,6 +540,39 @@ app.get('/api/signal-chart/analyze', async (req, res) => {
     res.json(data);
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// =================== LIVE OPTIONS CHAIN (CE / PE) & 15-20 PT SCALP CHART ===================
+
+app.get('/api/options/chain', async (req, res) => {
+  try {
+    const { symbol, expiry, window } = req.query;
+    const data = await optionsService.getOptionChain(
+      symbol || 'NIFTY',
+      expiry || null,
+      Math.min(25, Math.max(5, Number(window) || 12))
+    );
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: `NSE Option Chain unavailable: ${err.message}` });
+  }
+});
+
+app.get('/api/options/chart', async (req, res) => {
+  try {
+    const { identifier, tf, targetPts, riskPts, lotSize } = req.query;
+    if (!identifier) return res.status(400).json({ error: 'Option identifier is required' });
+    const data = await optionsService.getOptionScalpChart({
+      identifier,
+      tfMinutes: Number(tf) || 3,
+      targetPts: Number(targetPts) || 18,
+      riskPts: Number(riskPts) || 18,
+      lotSize: Number(lotSize) || 75
+    });
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: `NSE Option Chart unavailable: ${err.message}` });
   }
 });
 

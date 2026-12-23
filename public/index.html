@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=4.0">
+  <link rel="stylesheet" href="/css/styles.css?v=4.1">
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 
@@ -99,6 +99,11 @@
           <i class="fa-solid fa-chart-candlestick" style="color: #06b6d4;"></i> Live Signal Chart
           <span class="badge-new-glow"
             style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #06b6d4, #2563eb); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">LIVE B/S</span>
+        </button>
+        <button class="nav-tab-pill" id="tabBtnOptions">
+          <i class="fa-solid fa-layer-group" style="color: #f97316;"></i> Options CE/PE
+          <span class="badge-new-glow"
+            style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #f97316, #ea580c); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">15–20 PT</span>
         </button>
         <button class="nav-tab-pill" id="tabBtnRegimeSectors">
           <i class="fa-solid fa-traffic-light"></i> Market Regime & Sectors
@@ -963,6 +968,207 @@
           </div>
         </div>
       </div>
+
+      <!-- SECTION 10: LIVE OPTIONS CHAIN (CE/PE) & 15-20 PT SCALP TERMINAL -->
+      <div id="optionsView" style="display:none;">
+        <div class="swing-page-header">
+          <div class="swing-header-info">
+            <div class="swing-title-row">
+              <h2 class="section-title">
+                <i class="fa-solid fa-layer-group" style="color:#f97316;"></i> Live Options Chain (CE / PE) &amp; 15–20 Pt Scalp Chart
+              </h2>
+              <span class="swing-badge-count" id="optSpotBadge" style="background:rgba(249,115,22,0.15); color:#fb923c; border-color:rgba(249,115,22,0.35);">Loading NSE...</span>
+              <span class="swing-badge-auto" id="optTimeBadge"><i class="fa-solid fa-clock"></i> NSE Live</span>
+            </div>
+            <p class="section-desc">
+              Real live <b>CE &amp; PE Option Chain</b> straight from NSE India with <b>PCR, Max Pain, OI Support/Resistance Walls</b> — click <b>any CE or PE strike</b> to open its live intraday candlestick chart with exact <b>fixed 15–20 point Target &amp; Stop Loss</b> Entry/Exit signals!
+            </p>
+          </div>
+          <div class="swing-header-actions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="btnOptAutoRefresh">
+              <i class="fa-solid fa-bolt"></i> Live 10s: OFF
+            </button>
+            <button class="btn btn-primary" id="btnOptRefresh" style="background:linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Chain &amp; Chart
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls: Index, Expiry, Fixed Target/SL Points -->
+        <div class="sig-controls-card">
+          <div class="sig-search-row">
+            <select id="optSymbolSelect" class="vcp-universe-select" title="Select Index">
+              <option value="NIFTY" selected>NIFTY 50 (Lot 75)</option>
+              <option value="BANKNIFTY">BANK NIFTY (Lot 30)</option>
+              <option value="FINNIFTY">FIN NIFTY (Lot 65)</option>
+              <option value="MIDCPNIFTY">MIDCAP NIFTY (Lot 120)</option>
+            </select>
+            <select id="optExpirySelect" class="vcp-universe-select" title="Select Expiry Date">
+              <option value="">Loading Expiries...</option>
+            </select>
+            <div class="opt-pts-box">
+              <label>TARGET PTS</label>
+              <input type="number" id="optTargetPts" value="18" min="5" max="100" step="1">
+            </div>
+            <div class="opt-pts-box">
+              <label>RISK (SL) PTS</label>
+              <input type="number" id="optRiskPts" value="18" min="5" max="100" step="1">
+            </div>
+            <div class="opt-preset-chips">
+              <button class="sig-chip" onclick="setOptPts(15, 15)">15 / 15</button>
+              <button class="sig-chip active" onclick="setOptPts(18, 18)">18 / 18</button>
+              <button class="sig-chip" onclick="setOptPts(20, 20)">20 / 20</button>
+              <button class="sig-chip" onclick="setOptPts(20, 15)">20 / 15</button>
+            </div>
+          </div>
+          <div class="sig-tf-row">
+            <div class="filter-pills-row" id="optTfRow">
+              <button class="filter-pill" data-tf="1" onclick="selectOptTimeframe(1)">1m</button>
+              <button class="filter-pill active" data-tf="3" onclick="selectOptTimeframe(3)">3m (Scalp)</button>
+              <button class="filter-pill" data-tf="5" onclick="selectOptTimeframe(5)">5m</button>
+              <button class="filter-pill" data-tf="15" onclick="selectOptTimeframe(15)">15m</button>
+            </div>
+            <div id="optQuickAtmRow" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"></div>
+          </div>
+        </div>
+
+        <!-- Option Chain Analytics Banner -->
+        <div class="swing-backtest-banner" style="border-left-color:#f97316;">
+          <div class="sb-stat-box">
+            <span class="sb-label">SPOT &amp; ATM STRIKE</span>
+            <span class="sb-value" id="optStatSpot">--</span>
+            <span class="sb-sub" id="optStatAtm">ATM: --</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">PCR (PUT / CALL OI)</span>
+            <span class="sb-value" id="optStatPcr">--</span>
+            <span class="sb-sub" id="optStatBias">--</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">MAX PAIN STRIKE</span>
+            <span class="sb-value text-accent" id="optStatMaxPain">--</span>
+            <span class="sb-sub">Expiry Gravity Level</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">SUPPORT (MAX PE OI)</span>
+            <span class="sb-value text-bullish" id="optStatSupport">--</span>
+            <span class="sb-sub" id="optStatSupportOi">--</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">RESISTANCE (MAX CE OI)</span>
+            <span class="sb-value text-bearish" id="optStatResistance">--</span>
+            <span class="sb-sub" id="optStatResistanceOi">--</span>
+          </div>
+        </div>
+
+        <!-- Active CE/PE Scalp Banner -->
+        <div id="optActiveBanner" class="sig-active-banner flat">
+          <div class="sig-active-placeholder"><i class="fa-solid fa-spinner fa-spin" style="color:#f97316;"></i> Select any CE or PE strike from the Option Chain below...</div>
+        </div>
+
+        <!-- Selected Option Live Chart Card -->
+        <div class="sig-chart-card">
+          <div class="sig-chart-legend" id="optChartLegend">
+            Click any <b>CE</b> or <b>PE</b> strike to view live intraday candlesticks with exact Entry / +Target / -SL markers...
+          </div>
+          <div id="optChartContainer" class="opt-chart-canvas"></div>
+        </div>
+
+        <!-- Today's Scalp Signals Stats + History -->
+        <div class="swing-backtest-banner" style="border-left-color:#10b981;">
+          <div class="sb-stat-box">
+            <span class="sb-label">TODAY'S WIN RATE</span>
+            <span class="sb-value text-bullish" id="optScalpWR">--%</span>
+            <span class="sb-sub" id="optScalpWL">-- W / -- L</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">NET POINTS TODAY</span>
+            <span class="sb-value" id="optScalpPts">-- pts</span>
+            <span class="sb-sub" id="optScalpRupees">₹-- / lot</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">FIXED TARGET</span>
+            <span class="sb-value text-bullish" id="optScalpTgtInfo">+18 pts</span>
+            <span class="sb-sub" id="optScalpTgtRs">₹1,350 / lot</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">FIXED STOP LOSS</span>
+            <span class="sb-value text-bearish" id="optScalpSlInfo">-18 pts</span>
+            <span class="sb-sub" id="optScalpSlRs">₹1,350 / lot</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">NSE LIVE TICKS</span>
+            <span class="sb-value text-accent" id="optScalpTicks">--</span>
+            <span class="sb-sub" id="optScalpBars">-- candles</span>
+          </div>
+        </div>
+
+        <!-- Live Option Chain Table (CE | STRIKE | PE) -->
+        <div class="trades-table-container" style="margin-bottom:16px;">
+          <div class="trades-filter-bar">
+            <div style="font-size:13px; font-weight:800; color:var(--text-primary);">
+              <i class="fa-solid fa-table-columns" style="color:#f97316;"></i> Live Option Chain <span style="font-weight:500; font-size:11px; color:var(--text-muted);">(Click any CE or PE strike LTP to open its 15–20 pt scalp chart!)</span>
+            </div>
+            <span id="optChainCountTag" style="font-size:12px; color:var(--text-secondary);">-- strikes</span>
+          </div>
+          <div class="table-responsive">
+            <table class="opt-chain-table">
+              <thead>
+                <tr>
+                  <th colspan="5" class="opt-ce-hdr">CALLS (CE) — BULLISH</th>
+                  <th class="opt-strike-hdr">STRIKE</th>
+                  <th colspan="5" class="opt-pe-hdr">PUTS (PE) — BEARISH</th>
+                </tr>
+                <tr class="opt-sub-hdr">
+                  <th>OI</th>
+                  <th>CHG OI</th>
+                  <th>IV%</th>
+                  <th>VOL</th>
+                  <th>CE LTP (Click)</th>
+                  <th>STRIKE</th>
+                  <th>PE LTP (Click)</th>
+                  <th>VOL</th>
+                  <th>IV%</th>
+                  <th>CHG OI</th>
+                  <th>OI</th>
+                </tr>
+              </thead>
+              <tbody id="optChainTableBody">
+                <tr><td colspan="11" style="text-align:center; padding:24px; color:var(--text-muted);">Loading live NSE Option Chain...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Selected Strike Trade History -->
+        <div class="trades-table-container">
+          <div class="trades-filter-bar">
+            <div style="font-size:13px; font-weight:800; color:var(--text-primary);">
+              <i class="fa-solid fa-bolt" style="color:#10b981;"></i> Today's Triggered Scalps on Selected Strike
+            </div>
+            <span id="optTradesCountTag" style="font-size:12px; color:var(--text-secondary);">0 scalps</span>
+          </div>
+          <div class="table-responsive">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>ENTRY TIME</th>
+                  <th>BUY (₹)</th>
+                  <th>TARGET (₹)</th>
+                  <th>STOP LOSS (₹)</th>
+                  <th>EXIT TIME</th>
+                  <th>EXIT (₹)</th>
+                  <th>REASON</th>
+                  <th>POINTS &amp; ₹/LOT</th>
+                </tr>
+              </thead>
+              <tbody id="optTradesTableBody">
+                <tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">No triggered scalps yet on this strike today.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Footer Status -->
@@ -1458,7 +1664,7 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/js/app.js?v=4.0"></script>
+  <script src="/js/app.js?v=4.1"></script>
 </body>
 
 </html>

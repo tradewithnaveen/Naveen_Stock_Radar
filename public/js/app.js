@@ -4402,10 +4402,407 @@ function renderSignalTradesTable(data) {
   }).join('');
 }
 
-// App Tab Navigation Engine (9 Workspaces)
+// =================== LIVE OPTIONS CHAIN (CE/PE) & 15-20 PT SCALP TERMINAL ===================
+window.optChainData = null;
+window.optSelectedIdentifier = null;
+window.optSelectedLabel = '';
+window.optSelectedType = 'CE';
+window.optSelectedLot = 75;
+window.optTfMinutes = 3;
+window.optChartInstance = null;
+window.optAutoTimer = null;
+window.optLastActiveKey = null;
+
+function setOptPts(tgt, sl) {
+  const tEl = document.getElementById('optTargetPts');
+  const sEl = document.getElementById('optRiskPts');
+  if (tEl) tEl.value = tgt;
+  if (sEl) sEl.value = sl;
+  document.querySelectorAll('.opt-preset-chips .sig-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.trim() === `${tgt} / ${sl}`);
+  });
+  if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+}
+
+function selectOptTimeframe(mins) {
+  window.optTfMinutes = mins;
+  document.querySelectorAll('#optTfRow .filter-pill').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.tf) === mins);
+  });
+  if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+}
+
+function toggleOptAutoRefresh() {
+  const btn = document.getElementById('btnOptAutoRefresh');
+  if (window.optAutoTimer) {
+    clearInterval(window.optAutoTimer);
+    window.optAutoTimer = null;
+    if (btn) {
+      btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Live 10s: OFF`;
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-secondary');
+    }
+    showToast('Live 10s options auto-refresh paused.', 'info');
+  } else {
+    window.optAutoTimer = setInterval(() => {
+      const view = document.getElementById('optionsView');
+      if (view && view.style.display !== 'none') {
+        loadOptionsChain(false);
+        if (window.optSelectedIdentifier) loadOptionStrikeChart(false);
+      }
+    }, 10000);
+    if (btn) {
+      btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Live 10s: ON`;
+      btn.classList.remove('btn-secondary');
+      btn.classList.add('btn-primary');
+    }
+    showToast('⚡ Live 10s Options Chain & CE/PE Chart refresh ON!', 'success');
+  }
+}
+
+async function loadOptionsChain(autoSelectAtm = true) {
+  const symbol = document.getElementById('optSymbolSelect')?.value || 'NIFTY';
+  const expirySel = document.getElementById('optExpirySelect');
+  const requestedExpiry = (expirySel && expirySel.dataset.forSymbol === symbol) ? expirySel.value : '';
+
+  try {
+    const qs = new URLSearchParams({ symbol, window: '10' });
+    if (requestedExpiry) qs.set('expiry', requestedExpiry);
+
+    const res = await fetch(`/api/options/chain?${qs.toString()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load NSE option chain');
+
+    window.optChainData = data;
+    window.optSelectedLot = data.lotSize || 75;
+
+    // Populate expiry dropdown if changed index or empty
+    if (expirySel && (expirySel.dataset.forSymbol !== data.symbol || expirySel.options.length <= 1)) {
+      expirySel.innerHTML = (data.expiryDates || []).map(e => `<option value="${escapeHtml(e)}" ${e === data.activeExpiry ? 'selected' : ''}>${escapeHtml(e)}</option>`).join('');
+      expirySel.dataset.forSymbol = data.symbol;
+    }
+
+    renderOptionsAnalyticsAndTable(data);
+
+    // Auto-select ATM CE on first load (or after switching index/expiry)
+    if (autoSelectAtm && (!window.optSelectedIdentifier || !data.strikes.some(s => s.CE?.identifier === window.optSelectedIdentifier || s.PE?.identifier === window.optSelectedIdentifier))) {
+      const pick = data.atmPicks?.CE || data.atmPicks?.PE;
+      if (pick?.identifier) {
+        selectOptionStrike(pick.identifier, `${data.symbol} ${pick.strikePrice} CE`, 'CE', data.lotSize);
+      }
+    }
+  } catch (err) {
+    showToast(err.message, 'error');
+    const tbody = document.getElementById('optChainTableBody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:24px; color:#f43f5e;">${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+function renderOptionsAnalyticsAndTable(data) {
+  const a = data.analytics;
+  document.getElementById('optSpotBadge').textContent = `${data.symbol} Spot: ${data.spot.toLocaleString('en-IN')} • Exp ${data.activeExpiry}`;
+  document.getElementById('optTimeBadge').innerHTML = `<i class="fa-solid fa-circle-dot" style="color:#10b981;"></i> NSE: ${escapeHtml(data.nseTimestamp)}`;
+
+  document.getElementById('optStatSpot').textContent = data.spot.toLocaleString('en-IN');
+  document.getElementById('optStatAtm').textContent = `ATM: ${data.atmStrike} • Lot ${data.lotSize}`;
+
+  const pcrEl = document.getElementById('optStatPcr');
+  pcrEl.textContent = a.pcr.toFixed(2);
+  pcrEl.style.color = a.biasColor;
+  const biasEl = document.getElementById('optStatBias');
+  biasEl.textContent = a.marketBias;
+  biasEl.style.color = a.biasColor;
+  biasEl.style.fontWeight = '800';
+
+  document.getElementById('optStatMaxPain').textContent = a.maxPain ?? '--';
+  document.getElementById('optStatSupport').textContent = a.supportStrike ?? '--';
+  document.getElementById('optStatSupportOi').textContent = `PE OI: ${Math.round((a.supportPeOI || 0) / 1000)}k`;
+  document.getElementById('optStatResistance').textContent = a.resistanceStrike ?? '--';
+  document.getElementById('optStatResistanceOi').textContent = `CE OI: ${Math.round((a.resistanceCeOI || 0) / 1000)}k`;
+
+  // Quick 1-click ATM CE & PE buttons
+  const atmRow = document.getElementById('optQuickAtmRow');
+  if (atmRow && data.atmPicks) {
+    const ce = data.atmPicks.CE;
+    const pe = data.atmPicks.PE;
+    atmRow.innerHTML = `
+      ${ce ? `<button class="opt-ltp-btn ce ${window.optSelectedIdentifier === ce.identifier ? 'selected' : ''}" onclick="selectOptionStrike('${ce.identifier}', '${data.symbol} ${ce.strikePrice} CE', 'CE', ${data.lotSize})"><i class="fa-solid fa-arrow-trend-up"></i> ATM ${ce.strikePrice} CE • ₹${ce.ltp}</button>` : ''}
+      ${pe ? `<button class="opt-ltp-btn pe ${window.optSelectedIdentifier === pe.identifier ? 'selected' : ''}" onclick="selectOptionStrike('${pe.identifier}', '${data.symbol} ${pe.strikePrice} PE', 'PE', ${data.lotSize})"><i class="fa-solid fa-arrow-trend-down"></i> ATM ${pe.strikePrice} PE • ₹${pe.ltp}</button>` : ''}
+    `;
+  }
+
+  document.getElementById('optChainCountTag').textContent = `${data.strikes.length} strikes around ATM ${data.atmStrike}`;
+
+  const tbody = document.getElementById('optChainTableBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = data.strikes.map(row => {
+    const ce = row.CE;
+    const pe = row.PE;
+    const isRes = row.strikePrice === a.resistanceStrike;
+    const isSup = row.strikePrice === a.supportStrike;
+    const ceSel = ce && window.optSelectedIdentifier === ce.identifier;
+    const peSel = pe && window.optSelectedIdentifier === pe.identifier;
+
+    const fmtOI = (v) => v ? (v >= 100000 ? (v / 100000).toFixed(2) + 'L' : Math.round(v / 1000) + 'k') : '--';
+    const fmtChg = (v) => v ? `<span class="${v > 0 ? 'text-bullish' : 'text-bearish'}">${v > 0 ? '+' : ''}${fmtOI(Math.abs(v))}</span>` : '--';
+
+    return `
+      <tr class="${row.isATM ? 'opt-atm-row' : ''}">
+        <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">${ce ? fmtOI(ce.oi) : '--'}${isRes ? '<span class="opt-wall-badge opt-wall-res">RES</span>' : ''}</td>
+        <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">${ce ? fmtChg(ce.chgOi) : '--'}</td>
+        <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">${ce ? ce.iv.toFixed(1) : '--'}</td>
+        <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">${ce ? fmtOI(ce.volume) : '--'}</td>
+        <td class="${ce?.isITM ? 'opt-itm-ce' : ''}">
+          ${ce ? `<button class="opt-ltp-btn ce ${ceSel ? 'selected' : ''}" onclick="selectOptionStrike('${ce.identifier}', '${data.symbol} ${row.strikePrice} CE', 'CE', ${data.lotSize})">₹${ce.ltp.toFixed(2)} <i class="fa-solid fa-chart-line" style="font-size:10px;"></i></button>` : '--'}
+        </td>
+        <td class="opt-strike-cell">${row.strikePrice}${row.isATM ? ' ★' : ''}</td>
+        <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">
+          ${pe ? `<button class="opt-ltp-btn pe ${peSel ? 'selected' : ''}" onclick="selectOptionStrike('${pe.identifier}', '${data.symbol} ${row.strikePrice} PE', 'PE', ${data.lotSize})">₹${pe.ltp.toFixed(2)} <i class="fa-solid fa-chart-line" style="font-size:10px;"></i></button>` : '--'}
+        </td>
+        <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">${pe ? fmtOI(pe.volume) : '--'}</td>
+        <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">${pe ? pe.iv.toFixed(1) : '--'}</td>
+        <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">${pe ? fmtChg(pe.chgOi) : '--'}</td>
+        <td class="${pe?.isITM ? 'opt-itm-pe' : ''}">${pe ? fmtOI(pe.oi) : '--'}${isSup ? '<span class="opt-wall-badge opt-wall-sup">SUP</span>' : ''}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function selectOptionStrike(identifier, label, optionType, lotSize) {
+  window.optSelectedIdentifier = identifier;
+  window.optSelectedLabel = label;
+  window.optSelectedType = optionType;
+  window.optSelectedLot = lotSize || 75;
+  if (window.optChainData) renderOptionsAnalyticsAndTable(window.optChainData);
+  loadOptionStrikeChart(true);
+}
+
+async function loadOptionStrikeChart(showLoader = true) {
+  if (!window.optSelectedIdentifier) return;
+  const targetPts = Number(document.getElementById('optTargetPts')?.value) || 18;
+  const riskPts = Number(document.getElementById('optRiskPts')?.value) || 18;
+  const tf = window.optTfMinutes || 3;
+  const banner = document.getElementById('optActiveBanner');
+
+  if (showLoader && banner) {
+    banner.className = 'sig-active-banner flat';
+    banner.innerHTML = `<div class="sig-active-placeholder"><i class="fa-solid fa-spinner fa-spin" style="color:#f97316;"></i> Loading live ${escapeHtml(window.optSelectedLabel)} (${tf}m) intraday chart &amp; ${targetPts}/${riskPts}pt signals...</div>`;
+  }
+
+  try {
+    const qs = new URLSearchParams({
+      identifier: window.optSelectedIdentifier,
+      tf: String(tf),
+      targetPts: String(targetPts),
+      riskPts: String(riskPts),
+      lotSize: String(window.optSelectedLot)
+    });
+    const res = await fetch(`/api/options/chart?${qs.toString()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load option chart');
+
+    // Toast alert if a brand-new BUY triggers while auto-refreshing
+    const key = data.activeTrade ? `${data.identifier}-${data.activeTrade.entryTime}` : `${data.identifier}-FLAT`;
+    if (!showLoader && window.optLastActiveKey && window.optLastActiveKey !== key && data.activeTrade) {
+      showToast(`🚨 NEW SCALP BUY on ${window.optSelectedLabel} @ ₹${data.activeTrade.entryPrice} | TGT ₹${data.activeTrade.targetPrice} / SL ₹${data.activeTrade.slPrice}!`, 'alert');
+    }
+    window.optLastActiveKey = key;
+
+    renderOptionChartBannerAndStats(data);
+    renderOptionChartCanvas(data);
+    renderOptionTradesTable(data);
+  } catch (err) {
+    if (banner) {
+      banner.className = 'sig-active-banner short';
+      banner.innerHTML = `<div style="color:#f43f5e; font-weight:700; font-size:13px;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(err.message)}</div>`;
+    }
+    showToast(err.message, 'error');
+  }
+}
+
+function renderOptionChartBannerAndStats(data) {
+  const lb = data.latestBar;
+  const st = data.stats;
+  const at = data.activeTrade;
+  const banner = document.getElementById('optActiveBanner');
+
+  if (banner) {
+    if (at) {
+      const pos = at.livePoints >= 0;
+      banner.className = `sig-active-banner ${pos ? 'long' : 'short'}`;
+      banner.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:16px; font-weight:900; color:#10b981;">🟢 ACTIVE BUY — ${escapeHtml(window.optSelectedLabel)} (${data.timeframeMinutes}m)</span>
+            <span class="vcp-mini-tag" style="background:${pos ? 'rgba(16,185,129,0.18)' : 'rgba(244,63,94,0.18)'}; color:${pos ? '#10b981' : '#f43f5e'};">
+              ${pos ? '+' : ''}${at.livePoints.toFixed(2)} pts (${pos ? '+' : ''}₹${at.livePnlPerLot.toLocaleString('en-IN')}/lot)
+            </span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">
+            Entry Time: <b>${escapeHtml(at.entryLabel)} IST</b> • Trigger: <b>${escapeHtml(at.entryReason)}</b> • <b>${at.ptsToTarget} pts</b> to Target / <b>${at.ptsToSL} pts</b> to SL
+          </div>
+        </div>
+        <div class="sig-active-levels">
+          <div class="sig-lvl-pill"><span>BUY ENTRY</span><b style="color:#06b6d4;">₹${at.entryPrice.toFixed(2)}</b></div>
+          <div class="sig-lvl-pill"><span>TARGET (+${data.targetPts})</span><b style="color:#10b981;">₹${at.targetPrice.toFixed(2)}</b></div>
+          <div class="sig-lvl-pill"><span>STOP (-${data.riskPts})</span><b style="color:#f43f5e;">₹${at.slPrice.toFixed(2)}</b></div>
+          <div class="sig-lvl-pill"><span>LIVE LTP</span><b>₹${lb.close.toFixed(2)}</b></div>
+        </div>
+      `;
+    } else {
+      banner.className = 'sig-active-banner flat';
+      banner.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="font-size:15px; font-weight:800; color:var(--text-primary);">
+            ⚪ ${escapeHtml(window.optSelectedLabel)} (${data.timeframeMinutes}m) — Waiting for Momentum Scalp Entry
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">
+            LTP: <b>₹${lb.close.toFixed(2)}</b> (${lb.dayChangePts >= 0 ? '+' : ''}${lb.dayChangePts} pts vs prev close) • Plan: <b>+${data.targetPts} pt Target / -${data.riskPts} pt SL</b> (₹${data.riskRupeesPerLot.toLocaleString('en-IN')} per lot)
+          </div>
+        </div>
+        <div class="sig-active-levels">
+          <div class="sig-lvl-pill"><span>SUPERTREND</span><b style="color:${lb.supertrendDir === 'BULLISH' ? '#10b981' : '#f43f5e'};">${lb.supertrendDir}</b></div>
+          <div class="sig-lvl-pill"><span>RSI (14)</span><b>${lb.rsi14 ?? '--'}</b></div>
+          <div class="sig-lvl-pill"><span>EMA 9 / 21</span><b style="font-size:11.5px;">${lb.ema9 ?? '--'} / ${lb.ema21 ?? '--'}</b></div>
+          <div class="sig-lvl-pill"><span>TWAP</span><b>₹${lb.twap.toFixed(1)}</b></div>
+        </div>
+      `;
+    }
+  }
+
+  const wrEl = document.getElementById('optScalpWR');
+  wrEl.textContent = st.totalTrades > 0 ? `${st.winRate}%` : '--%';
+  wrEl.className = `sb-value ${st.winRate >= 55 ? 'text-bullish' : 'text-accent'}`;
+  document.getElementById('optScalpWL').textContent = `${st.wins} Target / ${st.losses} SL`;
+
+  const ptsEl = document.getElementById('optScalpPts');
+  ptsEl.textContent = `${st.netPoints >= 0 ? '+' : ''}${st.netPoints} pts`;
+  ptsEl.className = `sb-value ${st.netPoints >= 0 ? 'text-bullish' : 'text-bearish'}`;
+  document.getElementById('optScalpRupees').textContent = `${st.netPnlPerLot >= 0 ? '+' : ''}₹${st.netPnlPerLot.toLocaleString('en-IN')} / lot`;
+
+  document.getElementById('optScalpTgtInfo').textContent = `+${data.targetPts} pts`;
+  document.getElementById('optScalpTgtRs').textContent = `+₹${data.targetRupeesPerLot.toLocaleString('en-IN')} / lot`;
+  document.getElementById('optScalpSlInfo').textContent = `-${data.riskPts} pts`;
+  document.getElementById('optScalpSlRs').textContent = `-₹${data.riskRupeesPerLot.toLocaleString('en-IN')} / lot`;
+  document.getElementById('optScalpTicks').textContent = data.ticksCount.toLocaleString('en-IN');
+  document.getElementById('optScalpBars').textContent = `${data.candlesCount} candles (${data.timeframeMinutes}m)`;
+}
+
+function renderOptionChartCanvas(data) {
+  const container = document.getElementById('optChartContainer');
+  if (!container || !window.LightweightCharts) return;
+
+  if (window.optChartInstance) {
+    try { window.optChartInstance.remove(); } catch (_) {}
+    window.optChartInstance = null;
+  }
+  container.innerHTML = '';
+
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  const chart = LightweightCharts.createChart(container, {
+    width: container.clientWidth || 900,
+    height: window.innerWidth <= 768 ? 320 : 440,
+    layout: { background: { color: isDark ? '#0b1019' : '#ffffff' }, textColor: isDark ? '#94a3b8' : '#475569' },
+    grid: { vertLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.06)' }, horzLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.06)' } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    rightPriceScale: { borderColor: isDark ? '#1f2c42' : '#e2e8f0', scaleMargins: { top: 0.1, bottom: 0.1 } },
+    timeScale: { borderColor: isDark ? '#1f2c42' : '#e2e8f0', timeVisible: true, secondsVisible: false },
+    localization: {
+      timeFormatter: (time) => new Date(time * 1000).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false })
+    }
+  });
+
+  const cs = chart.addCandlestickSeries({ upColor: '#10b981', downColor: '#f43f5e', borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#f43f5e' });
+  cs.setData(data.candles);
+
+  const e9 = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+  const e21 = chart.addLineSeries({ color: '#f59e0b', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+  const tw = chart.addLineSeries({ color: '#eab308', lineWidth: 1.5, lineStyle: LightweightCharts.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false });
+  const st = chart.addLineSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+
+  e9.setData(data.overlays.ema9 || []);
+  e21.setData(data.overlays.ema21 || []);
+  tw.setData(data.overlays.twap || []);
+  st.setData(data.overlays.supertrend || []);
+
+  const markers = (data.markers || []).slice().sort((a, b) => a.time - b.time);
+  cs.setMarkers(markers);
+
+  if (data.activeTrade) {
+    cs.createPriceLine({ price: data.activeTrade.entryPrice, color: '#06b6d4', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: 'BUY ENTRY' });
+    cs.createPriceLine({ price: data.activeTrade.targetPrice, color: '#10b981', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: `TGT +${data.targetPts}` });
+    cs.createPriceLine({ price: data.activeTrade.slPrice, color: '#f43f5e', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid, axisLabelVisible: true, title: `SL -${data.riskPts}` });
+  }
+
+  const legend = document.getElementById('optChartLegend');
+  const setLeg = (c) => {
+    if (!legend || !c) return;
+    const col = c.close >= c.open ? '#10b981' : '#f43f5e';
+    legend.innerHTML = `
+      <span><b style="color:#fb923c;">${escapeHtml(window.optSelectedLabel)} (${data.timeframeMinutes}m)</b></span>
+      <span>O <b style="color:${col};">₹${c.open}</b></span>
+      <span>H <b style="color:${col};">₹${c.high}</b></span>
+      <span>L <b style="color:${col};">₹${c.low}</b></span>
+      <span>C <b style="color:${col};">₹${c.close}</b></span>
+      <span style="color:#38bdf8;">EMA9</span>
+      <span style="color:#f59e0b;">EMA21</span>
+      <span style="color:#eab308;">TWAP</span>
+      <span style="color:#10b981;">ST(7,2)</span>
+    `;
+  };
+  setLeg(data.candles[data.candles.length - 1]);
+  chart.subscribeCrosshairMove(p => {
+    const c = p?.seriesData?.get(cs);
+    if (c) setLeg(c);
+  });
+
+  chart.timeScale().fitContent();
+  window.optChartInstance = chart;
+  if (!window.optResizeBound) {
+    window.addEventListener('resize', () => {
+      const el = document.getElementById('optChartContainer');
+      if (window.optChartInstance && el && el.clientWidth > 0) {
+        window.optChartInstance.applyOptions({ width: el.clientWidth });
+      }
+    });
+    window.optResizeBound = true;
+  }
+}
+
+function renderOptionTradesTable(data) {
+  const tbody = document.getElementById('optTradesTableBody');
+  const tag = document.getElementById('optTradesCountTag');
+  const trades = data.trades || [];
+  if (tag) tag.textContent = `${trades.length} scalp${trades.length === 1 ? '' : 's'} today`;
+  if (!tbody) return;
+
+  if (trades.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">No triggered ${data.targetPts}/${data.riskPts}pt scalps yet on this strike today. Try another strike or 1m/3m timeframe.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = trades.map(t => {
+    const win = t.result === 'WIN';
+    return `
+      <tr>
+        <td style="font-size:11px;">${escapeHtml(t.entryLabel)} IST</td>
+        <td style="font-family:var(--font-mono); font-weight:700;">₹${t.entryPrice.toFixed(2)}</td>
+        <td style="font-family:var(--font-mono); color:#10b981;">₹${t.targetPrice.toFixed(2)}</td>
+        <td style="font-family:var(--font-mono); color:#f43f5e;">₹${t.slPrice.toFixed(2)}</td>
+        <td style="font-size:11px;">${escapeHtml(t.exitLabel)} IST</td>
+        <td style="font-family:var(--font-mono); font-weight:700;">₹${t.exitPrice.toFixed(2)}</td>
+        <td style="font-size:11px;">${escapeHtml(t.reason)}</td>
+        <td><span class="vcp-mini-tag" style="background:${win ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)'}; color:${win ? '#10b981' : '#f43f5e'};">${t.points >= 0 ? '+' : ''}${t.points} pts (${t.pnlPerLot >= 0 ? '+' : ''}₹${t.pnlPerLot.toLocaleString('en-IN')})</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// App Tab Navigation Engine (10 Workspaces)
 function switchTerminalTab(targetTab) {
-  const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'vcpView', 'signalChartView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
-  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnMoneyMakingSwing', 'tabBtnVcp', 'tabBtnSignalChart', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
+  const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'vcpView', 'signalChartView', 'optionsView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
+  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnMoneyMakingSwing', 'tabBtnVcp', 'tabBtnSignalChart', 'tabBtnOptions', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
 
   views.forEach(v => {
     const el = document.getElementById(v);
@@ -4430,6 +4827,9 @@ function switchTerminalTab(targetTab) {
   } else if (targetTab === 'signalChartView') {
     document.getElementById('tabBtnSignalChart')?.classList.add('active');
     setTimeout(() => loadSignalChart(true), 60);
+  } else if (targetTab === 'optionsView') {
+    document.getElementById('tabBtnOptions')?.classList.add('active');
+    setTimeout(() => loadOptionsChain(true), 60);
   } else if (targetTab === 'regimeSectorsView') {
     document.getElementById('tabBtnRegimeSectors')?.classList.add('active');
     loadMarketRegime();
@@ -4452,6 +4852,26 @@ document.getElementById('tabBtnSwingRadar')?.addEventListener('click', () => swi
 document.getElementById('tabBtnMoneyMakingSwing')?.addEventListener('click', () => switchTerminalTab('moneyMakingSwingView'));
 document.getElementById('tabBtnVcp')?.addEventListener('click', () => switchTerminalTab('vcpView'));
 document.getElementById('tabBtnSignalChart')?.addEventListener('click', () => switchTerminalTab('signalChartView'));
+document.getElementById('tabBtnOptions')?.addEventListener('click', () => switchTerminalTab('optionsView'));
+document.getElementById('btnOptRefresh')?.addEventListener('click', () => {
+  loadOptionsChain(false);
+  if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+});
+document.getElementById('btnOptAutoRefresh')?.addEventListener('click', () => toggleOptAutoRefresh());
+document.getElementById('optSymbolSelect')?.addEventListener('change', () => {
+  window.optSelectedIdentifier = null;
+  loadOptionsChain(true);
+});
+document.getElementById('optExpirySelect')?.addEventListener('change', () => {
+  window.optSelectedIdentifier = null;
+  loadOptionsChain(true);
+});
+document.getElementById('optTargetPts')?.addEventListener('change', () => {
+  if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+});
+document.getElementById('optRiskPts')?.addEventListener('change', () => {
+  if (window.optSelectedIdentifier) loadOptionStrikeChart(true);
+});
 document.getElementById('btnSigLoadChart')?.addEventListener('click', () => loadSignalChart(true));
 document.getElementById('btnSigAnalyze')?.addEventListener('click', () => loadSignalChart(true));
 document.getElementById('btnSigAutoRefresh')?.addEventListener('click', () => toggleSignalAutoRefresh());
