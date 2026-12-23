@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=3.7">
+  <link rel="stylesheet" href="/css/styles.css?v=3.8">
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 
@@ -89,6 +89,11 @@
           <i class="fa-solid fa-coins" style="color: #10b981;"></i> Money Making Swing
           <span class="badge-new-glow"
             style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #10b981, #059669); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">EMA 20/200</span>
+        </button>
+        <button class="nav-tab-pill" id="tabBtnVcp">
+          <i class="fa-solid fa-compress" style="color: #a78bfa;"></i> VCP
+          <span class="badge-new-glow"
+            style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #8b5cf6, #6d28d9); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">18 RULES</span>
         </button>
         <button class="nav-tab-pill" id="tabBtnRegimeSectors">
           <i class="fa-solid fa-traffic-light"></i> Market Regime & Sectors
@@ -635,6 +640,148 @@
           <div class="placeholder-shimmer" style="height:320px; border-radius:var(--radius-md);"></div>
         </div>
       </div>
+
+      <!-- SECTION 8: NSE VCP STOCK SCREENER (DAILY TIMEFRAME) -->
+      <div id="vcpView" style="display:none;">
+        <div class="swing-page-header">
+          <div class="swing-header-info">
+            <div class="swing-title-row">
+              <h2 class="section-title">
+                <i class="fa-solid fa-compress" style="color:#8b5cf6;"></i> VCP — NSE Stock Screener
+              </h2>
+              <span class="swing-badge-count" id="vcpMatchesBadge" style="background:rgba(139,92,246,0.15); color:#a78bfa; border-color:rgba(139,92,246,0.35);">Click Scan to Run</span>
+              <span class="swing-badge-auto" id="vcpLastScanBadge">
+                <i class="fa-solid fa-clock-rotate-left"></i> Not scanned yet
+              </span>
+            </div>
+            <p class="section-desc">
+              Strict <b>Daily Timeframe NSE Volatility Contraction Pattern (VCP)</b> screener evaluating all <b>6 blocks / 18 exact rules</b>: Liquidity, Stage-2 Trend Template, ATR Contraction, Progressive Range Contraction (R10 &lt; R20 &lt; R50), Volume Dry-Up &amp; 5-Day Price Tightness.
+            </p>
+          </div>
+          <div class="swing-header-actions" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <select id="vcpUniverseSelect" class="vcp-universe-select" title="Choose NSE stock universe to scan">
+              <option value="NIFTY500" selected>NIFTY 500 (500 NSE Stocks)</option>
+              <option value="NIFTY200">NIFTY 200 (200 Large/Mid Caps)</option>
+              <option value="NIFTY100">NIFTY 100 (100 Bluechips)</option>
+              <option value="NIFTY50">NIFTY 50 (50 Leaders)</option>
+            </select>
+            <button class="btn btn-primary" id="btnRunVcpScan" style="background:linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
+              <i class="fa-solid fa-radar"></i> Scan VCP Stocks
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Scan Progress Bar -->
+        <div id="vcpProgressBanner" class="vcp-progress-banner" style="display:none;">
+          <div class="vcp-progress-top">
+            <span id="vcpProgressText"><i class="fa-solid fa-spinner fa-spin"></i> Initializing VCP scan...</span>
+            <span id="vcpProgressPct" style="font-family:var(--font-mono); font-weight:800;">0%</span>
+          </div>
+          <div class="vcp-progress-track">
+            <div id="vcpProgressFill" class="vcp-progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- Custom Single-Stock VCP 18-Rule Checker -->
+        <div class="swing-manual-lookup-card">
+          <div class="lookup-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass-chart lookup-icon" style="color:#8b5cf6;"></i>
+            <input type="text" id="inputCustomVcpSymbol" placeholder="Check ANY NSE stock (e.g. TRENT, BEL, DIXON, RELIANCE, HAL) against all 18 VCP conditions..." uppercase>
+            <button class="btn btn-secondary" id="btnCheckCustomVcp">
+              <i class="fa-solid fa-list-check"></i> Check 18 VCP Rules
+            </button>
+          </div>
+          <div id="customVcpResultArea" style="display:none; margin-top:14px;"></div>
+        </div>
+
+        <!-- Scan Stats Summary Banner -->
+        <div class="swing-backtest-banner" style="border-left-color:#8b5cf6;">
+          <div class="sb-stat-box">
+            <span class="sb-label">UNIVERSE SCANNED</span>
+            <span class="sb-value" id="vcpStatUniverse">--</span>
+            <span class="sb-sub" id="vcpStatUniverseSub">NSE Official Constituents</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">LOW MCAP FILTERED</span>
+            <span class="sb-value" id="vcpStatLowMcap">--</span>
+            <span class="sb-sub">Market Cap &le; ₹1,000 Cr</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">EVALUATED (225+ BARS)</span>
+            <span class="sb-value text-accent" id="vcpStatEvaluated">--</span>
+            <span class="sb-sub" id="vcpStatElapsed">Daily Timeframe</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">VCP CANDIDATES (18/18)</span>
+            <span class="sb-value text-bullish" id="vcpStatCandidates">--</span>
+            <span class="sb-sub">Satisfies ALL 18 Conditions</span>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-label">NEAR MISSES (16–17/18)</span>
+            <span class="sb-value" id="vcpStatNearMiss" style="color:#f59e0b;">--</span>
+            <span class="sb-sub">1–2 Rules Away Watchlist</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Exact Screener Rulebook -->
+        <details class="vcp-rulebook-details">
+          <summary><i class="fa-solid fa-code" style="color:#8b5cf6;"></i> View Exact 6-Block / 18-Rule VCP Screener Formula</summary>
+          <div class="vcp-rulebook-grid">
+            <div class="vcp-rule-block">
+              <div class="vcp-rule-title">1. LIQUIDITY</div>
+              <div>• Market Cap &gt; ₹1,000 Cr</div>
+              <div>• Avg Daily Volume (1M) &gt; 200,000</div>
+            </div>
+            <div class="vcp-rule-block">
+              <div class="vcp-rule-title">2. TREND TEMPLATE</div>
+              <div>• Close &gt; EMA(50), EMA(150), EMA(200)</div>
+              <div>• EMA(50) &gt; EMA(150) &gt; EMA(200)</div>
+              <div>• EMA(200) &gt; EMA(200, 20d ago)</div>
+              <div>• 1Y Return &gt; 20% • Below 52W High &lt; 15%</div>
+            </div>
+            <div class="vcp-rule-block">
+              <div class="vcp-rule-title">3. VOLATILITY CONTRACTION</div>
+              <div>• ATR(14) / Close &lt; 0.05</div>
+              <div>• ATR(14) &lt; ATR(50)</div>
+            </div>
+            <div class="vcp-rule-block">
+              <div class="vcp-rule-title">4. PROGRESSIVE RANGE CONTRACTION</div>
+              <div>• RangeN = (HH(N) − LL(N)) / LL(N)</div>
+              <div>• Range10 &lt; Range20 &lt; Range50</div>
+            </div>
+            <div class="vcp-rule-block">
+              <div class="vcp-rule-title">5. VOLUME DRY-UP</div>
+              <div>• Avg Volume(10) &lt; Avg Volume(20)</div>
+              <div>• Avg Volume(10) &lt; Avg Volume(50)</div>
+            </div>
+            <div class="vcp-rule-block">
+              <div class="vcp-rule-title">6. PRICE TIGHTNESS</div>
+              <div>• 5 Day Range % &lt; 5%</div>
+              <div>• Close &gt; EMA(20)</div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Filter Pills Bar -->
+        <div class="swing-filter-bar">
+          <div class="filter-pills-row" id="vcpFilterRow">
+            <button class="filter-pill active" data-filter="STRICT" onclick="filterVcpResults('STRICT')">✅ VCP Candidates (18/18 PASS)</button>
+            <button class="filter-pill" data-filter="NEAR_MISS" onclick="filterVcpResults('NEAR_MISS')">👀 Near Misses (16–17/18)</button>
+          </div>
+          <div class="swing-filter-meta">
+            <span id="vcpFilterCountTag" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Showing 0 stocks</span>
+          </div>
+        </div>
+
+        <!-- VCP Results Grid -->
+        <div class="swing-cards-grid" id="vcpCardsGrid">
+          <div class="vcp-empty-state">
+            <i class="fa-solid fa-compress" style="font-size:36px; color:#8b5cf6; margin-bottom:10px;"></i>
+            <h3>Ready to Scan NSE for Exact VCP Candidates</h3>
+            <p>Select your universe above (default <b>NIFTY 500</b>) and click <b>Scan VCP Stocks</b> to fetch live daily candles, Market Cap, EMAs, ATRs, progressive ranges, and volume dry-up metrics.</p>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Footer Status -->
@@ -1130,7 +1277,7 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/js/app.js?v=3.7"></script>
+  <script src="/js/app.js?v=3.8"></script>
 </body>
 
 </html>

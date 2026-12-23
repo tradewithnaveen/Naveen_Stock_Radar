@@ -3479,10 +3479,475 @@ function logGoldenPickToJournal(symbol) {
   modal.classList.add('active');
 }
 
-// App Tab Navigation Engine (7 Workspaces)
+// =================== NSE VCP STOCK SCREENER (DAILY TIMEFRAME) ===================
+window.vcpScanResult = null;
+window.vcpCurrentFilter = 'STRICT';
+window.vcpPollTimer = null;
+window.customVcpStock = null;
+
+async function loadVcpResults() {
+  try {
+    const res = await fetch('/api/vcp/results');
+    const data = await res.json();
+    if (data.result) {
+      window.vcpScanResult = data.result;
+      renderVcpSummary(data.result);
+      renderVcpCards();
+    }
+    if (data.status && data.status.isScanning) {
+      showVcpProgress(data.status);
+      startVcpStatusPolling();
+    }
+  } catch (err) {
+    console.warn('[VCP] Could not load cached VCP results:', err.message);
+  }
+}
+
+async function triggerVcpScan() {
+  const select = document.getElementById('vcpUniverseSelect');
+  const universe = select ? select.value : 'NIFTY500';
+  const btn = document.getElementById('btnRunVcpScan');
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Scanning ${universe}...`;
+  }
+
+  try {
+    const res = await fetch('/api/vcp/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ universe })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to start VCP scan');
+
+    if (data.status) {
+      showVcpProgress(data.status);
+      startVcpStatusPolling();
+    }
+    showToast(`Started live NSE VCP scan on ${universe} (18 exact daily conditions)...`, 'info');
+  } catch (err) {
+    showToast(err.message, 'error');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-radar"></i> Scan VCP Stocks`;
+    }
+  }
+}
+
+function showVcpProgress(status) {
+  const banner = document.getElementById('vcpProgressBanner');
+  const textEl = document.getElementById('vcpProgressText');
+  const pctEl = document.getElementById('vcpProgressPct');
+  const fillEl = document.getElementById('vcpProgressFill');
+
+  if (!banner) return;
+  banner.style.display = 'flex';
+
+  let pct = 5;
+  if (status.phase === 'UNIVERSE') pct = 8;
+  else if (status.phase === 'QUOTES') pct = 20;
+  else if (status.phase === 'CANDLES' && status.total > 0) {
+    pct = 20 + Math.round((status.processed / status.total) * 78);
+  } else if (status.phase === 'DONE') pct = 100;
+
+  if (textEl) {
+    const icon = status.isScanning ? '<i class="fa-solid fa-spinner fa-spin" style="color:#8b5cf6;"></i>' : '<i class="fa-solid fa-circle-check" style="color:#10b981;"></i>';
+    textEl.innerHTML = `${icon} ${escapeHtml(status.message || 'Scanning...')}`;
+  }
+  if (pctEl) pctEl.textContent = `${pct}%`;
+  if (fillEl) fillEl.style.width = `${pct}%`;
+}
+
+function startVcpStatusPolling() {
+  if (window.vcpPollTimer) clearInterval(window.vcpPollTimer);
+
+  window.vcpPollTimer = setInterval(async () => {
+    try {
+      const res = await fetch('/api/vcp/status');
+      const status = await res.json();
+      showVcpProgress(status);
+
+      if (!status.isScanning) {
+        clearInterval(window.vcpPollTimer);
+        window.vcpPollTimer = null;
+
+        const btn = document.getElementById('btnRunVcpScan');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-radar"></i> Scan VCP Stocks`;
+        }
+
+        if (status.phase === 'DONE') {
+          const rRes = await fetch('/api/vcp/results');
+          const rData = await rRes.json();
+          if (rData.result) {
+            window.vcpScanResult = rData.result;
+            renderVcpSummary(rData.result);
+            renderVcpCards();
+            showToast(`✅ VCP scan complete: ${rData.result.stats.candidatesCount} exact matches (18/18)!`, 'success');
+          }
+        } else if (status.phase === 'ERROR') {
+          showToast(status.message || 'VCP scan failed', 'error');
+        }
+      }
+    } catch (err) {
+      console.warn('[VCP] Poll error:', err.message);
+    }
+  }, 1200);
+}
+
+function renderVcpSummary(result) {
+  if (!result || !result.stats) return;
+  const s = result.stats;
+
+  const badge = document.getElementById('vcpMatchesBadge');
+  if (badge) badge.textContent = `${s.candidatesCount} Exact VCP Match${s.candidatesCount === 1 ? '' : 'es'} (18/18)`;
+
+  const lastBadge = document.getElementById('vcpLastScanBadge');
+  if (lastBadge) {
+    const dt = new Date(result.scanTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' });
+    lastBadge.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Last Scan: ${dt} IST${result.asOfDate ? ` • Daily Bar: ${result.asOfDate}` : ''}`;
+  }
+
+  document.getElementById('vcpStatUniverse').textContent = s.totalUniverse;
+  document.getElementById('vcpStatUniverseSub').textContent = result.universeSource || result.universe;
+  document.getElementById('vcpStatLowMcap').textContent = s.skippedLowMcap;
+  document.getElementById('vcpStatEvaluated').textContent = s.evaluated;
+  document.getElementById('vcpStatElapsed').textContent = `Completed in ${result.elapsedSec}s`;
+  document.getElementById('vcpStatCandidates').textContent = s.candidatesCount;
+  document.getElementById('vcpStatNearMiss').textContent = s.nearMissesCount;
+}
+
+function filterVcpResults(filterType) {
+  window.vcpCurrentFilter = filterType;
+  document.querySelectorAll('#vcpFilterRow .filter-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === filterType);
+  });
+  renderVcpCards();
+}
+
+function buildVcpChecksHtml(checks) {
+  return `
+    <div class="vcp-checks-grid">
+      ${(checks || []).map(c => `
+        <div class="vcp-check-item ${c.pass ? 'pass' : 'fail'}">
+          <span>${c.pass ? '✅' : '❌'} ${escapeHtml(c.label)}</span>
+          <span class="vcp-check-val">${escapeHtml(c.actual)}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function buildVcpCardHtml(stock) {
+  const m = stock.metrics;
+  const lv = stock.levels;
+  const isStrict = stock.qualifies;
+  const maxR = Math.max(m.range50Pct, m.range20Pct, m.range10Pct, m.range5Pct, 1);
+  const w50 = Math.min(100, Math.round((m.range50Pct / maxR) * 100));
+  const w20 = Math.min(100, Math.round((m.range20Pct / maxR) * 100));
+  const w10 = Math.min(100, Math.round((m.range10Pct / maxR) * 100));
+  const w5 = Math.min(100, Math.round((m.range5Pct / maxR) * 100));
+  const dayPos = m.dayChangePct >= 0;
+
+  return `
+    <div class="swing-card" style="border-top:3px solid ${isStrict ? '#10b981' : '#f59e0b'};">
+      <div class="swing-card-header">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="swing-symbol">${escapeHtml(stock.symbol)}</span>
+            <span style="font-size:11px; color:var(--text-muted); font-weight:600;">${escapeHtml(stock.industry || 'NSE')}</span>
+          </div>
+          <div class="swing-company">${escapeHtml(stock.name || stock.symbol)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="${isStrict ? 'vcp-pass-badge' : 'vcp-near-badge'}">
+            ${isStrict ? '✅ 18/18 PASS' : `${stock.passedChecks}/${stock.totalChecks} PASS`}
+          </div>
+          <div style="font-family:var(--font-mono); font-size:13px; font-weight:800; margin-top:6px;">
+            ₹${m.close.toFixed(2)}
+            <span class="${dayPos ? 'text-bullish' : 'text-bearish'}" style="font-size:11px; margin-left:4px;">${dayPos ? '+' : ''}${m.dayChangePct.toFixed(2)}%</span>
+          </div>
+        </div>
+      </div>
+
+      ${!isStrict && stock.failedLabels && stock.failedLabels.length ? `
+        <div class="vcp-failed-pill-row">
+          ${stock.failedLabels.map(lbl => `<span class="vcp-failed-pill">✖ ${escapeHtml(lbl)}</span>`).join('')}
+        </div>
+      ` : ''}
+
+      <!-- Key Liquidity & Trend Metrics -->
+      <div class="swing-p3-strip">
+        <div class="p3-chip">
+          <span class="p3-lbl">MCAP (CR)</span>
+          <span class="p3-val">₹${m.marketCapCr !== null ? m.marketCapCr.toLocaleString('en-IN') : 'N/A'}</span>
+        </div>
+        <div class="p3-chip">
+          <span class="p3-lbl">1M AVG VOL</span>
+          <span class="p3-val">${m.avgVol1M.toLocaleString('en-IN')}</span>
+        </div>
+        <div class="p3-chip">
+          <span class="p3-lbl">1Y RETURN</span>
+          <span class="p3-val ${m.oneYearReturnPct > 20 ? 'text-bullish' : ''}">${m.oneYearReturnPct !== null ? (m.oneYearReturnPct >= 0 ? '+' : '') + m.oneYearReturnPct.toFixed(1) + '%' : 'N/A'}</span>
+        </div>
+        <div class="p3-chip">
+          <span class="p3-lbl">FROM 52W HIGH</span>
+          <span class="p3-val ${m.below52WHighPct < 15 ? 'text-bullish' : ''}">-${m.below52WHighPct !== null ? m.below52WHighPct.toFixed(1) : '--'}%</span>
+        </div>
+      </div>
+
+      <!-- Progressive Range Contraction Visualizer -->
+      <div class="vcp-contraction-strip">
+        <div class="vcp-contraction-label">
+          <span><i class="fa-solid fa-compress" style="color:#8b5cf6;"></i> Progressive Range Contraction</span>
+          <span>ATR14/Close: <b>${(m.atr14CloseRatio).toFixed(4)}</b> (${m.atr14ClosePct}%)</span>
+        </div>
+        <div class="vcp-funnel-row">
+          <div class="vcp-funnel-box">
+            <div class="vf-lbl">RANGE 50D</div>
+            <div class="vf-val">${m.range50Pct.toFixed(1)}%</div>
+            <div class="vcp-mini-bar"><span style="width:${w50}%;"></span></div>
+          </div>
+          <div class="vcp-funnel-box">
+            <div class="vf-lbl">RANGE 20D</div>
+            <div class="vf-val">${m.range20Pct.toFixed(1)}%</div>
+            <div class="vcp-mini-bar"><span style="width:${w20}%;"></span></div>
+          </div>
+          <div class="vcp-funnel-box">
+            <div class="vf-lbl">RANGE 10D</div>
+            <div class="vf-val">${m.range10Pct.toFixed(1)}%</div>
+            <div class="vcp-mini-bar"><span style="width:${w10}%;"></span></div>
+          </div>
+          <div class="vcp-funnel-box ${m.range5Pct < 5 ? 'tight' : ''}">
+            <div class="vf-lbl">5D TIGHT %</div>
+            <div class="vf-val">${m.range5Pct.toFixed(2)}%</div>
+            <div class="vcp-mini-bar"><span style="width:${w5}%;"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMA Trend Stack & Volume Dry-Up -->
+      <div class="ema-meter-box">
+        <div class="ema-meter-grid">
+          <div class="ema-meter-item">
+            <span class="ema-meter-label">EMA 20</span>
+            <span class="ema-meter-val" style="font-size:12px;">₹${m.ema20.toFixed(1)}</span>
+          </div>
+          <div class="ema-meter-item">
+            <span class="ema-meter-label">EMA 50</span>
+            <span class="ema-meter-val" style="font-size:12px;">₹${m.ema50.toFixed(1)}</span>
+          </div>
+          <div class="ema-meter-item">
+            <span class="ema-meter-label">EMA 150</span>
+            <span class="ema-meter-val" style="font-size:12px;">₹${m.ema150.toFixed(1)}</span>
+          </div>
+          <div class="ema-meter-item">
+            <span class="ema-meter-label">EMA 200 (↑)</span>
+            <span class="ema-meter-val" style="font-size:12px;">₹${m.ema200.toFixed(1)}</span>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); flex-wrap:wrap; gap:6px;">
+          <span>Vol(10/20/50): <b>${Math.round(m.avgVol10/1000)}k</b> / ${Math.round(m.avgVol20/1000)}k / ${Math.round(m.avgVol50/1000)}k</span>
+          <span>ATR(14/50): <b>${m.atr14.toFixed(2)}</b> / ${m.atr50.toFixed(2)}</span>
+        </div>
+      </div>
+
+      <!-- Breakout Pivot & Stop Levels -->
+      <div class="swing-levels-box">
+        <div class="swing-levels-grid">
+          <div class="level-cell">
+            <span class="lvl-lbl">10D PIVOT BREAKOUT</span>
+            <span class="lvl-val text-accent">₹${lv.pivotHigh.toFixed(2)}</span>
+            <span class="lvl-sub">+${lv.distanceToPivotPct.toFixed(2)}% from CMP</span>
+          </div>
+          <div class="level-cell">
+            <span class="lvl-lbl">TIGHT STOP LOSS</span>
+            <span class="lvl-val text-bearish">₹${lv.suggestedStopLoss.toFixed(2)}</span>
+            <span class="lvl-sub">-${lv.riskPct.toFixed(2)}% risk</span>
+          </div>
+          <div class="level-cell">
+            <span class="lvl-lbl">CONTRACTION LOW</span>
+            <span class="lvl-val">₹${lv.contractionLow.toFixed(2)}</span>
+            <span class="lvl-sub">10D Base Support</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 18-Condition Audit Checklist -->
+      <details class="vcp-checklist-details">
+        <summary><i class="fa-solid fa-clipboard-check" style="color:${isStrict ? '#10b981' : '#f59e0b'};"></i> View All 18 Condition Values (${stock.passedChecks}/${stock.totalChecks} PASS)</summary>
+        ${buildVcpChecksHtml(stock.checks)}
+      </details>
+
+      <!-- Actions -->
+      <div class="swing-card-actions">
+        <button class="btn-swing-radar" style="background:linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color:#fff;" onclick="addVcpPickToRadar('${stock.symbol}')">
+          <i class="fa-solid fa-crosshairs"></i> + Add to Radar (Pivot Alert)
+        </button>
+        <button class="btn-swing-journal" onclick="logVcpPickToJournal('${stock.symbol}')">
+          <i class="fa-solid fa-book-bookmark"></i> Log Trade
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderVcpCards() {
+  const grid = document.getElementById('vcpCardsGrid');
+  const countTag = document.getElementById('vcpFilterCountTag');
+  if (!grid) return;
+
+  if (!window.vcpScanResult) {
+    if (countTag) countTag.textContent = 'Not scanned yet';
+    return;
+  }
+
+  const list = window.vcpCurrentFilter === 'NEAR_MISS'
+    ? (window.vcpScanResult.nearMisses || [])
+    : (window.vcpScanResult.candidates || []);
+
+  if (countTag) {
+    countTag.textContent = `Showing ${list.length} ${window.vcpCurrentFilter === 'NEAR_MISS' ? 'near-miss' : 'strict 18/18 VCP'} stock${list.length === 1 ? '' : 's'}`;
+  }
+
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="vcp-empty-state">
+        <i class="fa-solid fa-filter-circle-xmark" style="font-size:32px; color:#f59e0b; margin-bottom:10px;"></i>
+        <h3>${window.vcpCurrentFilter === 'NEAR_MISS' ? 'No Near-Miss Stocks Found' : '0 Stocks Currently Pass ALL 18 Strict VCP Conditions'}</h3>
+        <p>${window.vcpCurrentFilter === 'NEAR_MISS'
+          ? 'No stocks reached 16–17/18 conditions in this scan.'
+          : 'This is normal in choppy or bearish market regimes — strict VCP filters protect capital! Try clicking <b>Near Misses (16–17/18)</b> above to see stocks closest to forming a complete VCP.'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = list.map(stock => buildVcpCardHtml(stock)).join('');
+}
+
+async function checkCustomVcpStock() {
+  const input = document.getElementById('inputCustomVcpSymbol');
+  const area = document.getElementById('customVcpResultArea');
+  const btn = document.getElementById('btnCheckCustomVcp');
+  const symbol = (input?.value || '').trim().toUpperCase();
+
+  if (!symbol) {
+    showToast('Please enter an NSE stock symbol (e.g. TRENT, BEL, DIXON)', 'warning');
+    return;
+  }
+
+  area.style.display = 'block';
+  area.innerHTML = `<div class="placeholder-shimmer" style="height:100px; border-radius:var(--radius-sm);"></div>`;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking...`;
+  }
+
+  try {
+    const res = await fetch('/api/vcp/check-custom', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to check stock');
+
+    window.customVcpStock = data.stock;
+    const s = data.stock;
+    area.innerHTML = `
+      <div style="background:var(--bg-subtle); border:1px solid ${s.qualifies ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.4)'}; border-radius:var(--radius-sm); padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <b style="font-size:15px;">${escapeHtml(s.symbol)}</b> — <span style="color:var(--text-secondary); font-size:12px;">${escapeHtml(s.name)} • CMP ₹${s.metrics.close.toFixed(2)} • Bar: ${s.asOfDate}</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="${s.qualifies ? 'vcp-pass-badge' : 'vcp-near-badge'}">${s.qualifies ? '✅ VCP CANDIDATE (18/18 PASS)' : `${s.passedChecks}/${s.totalChecks} RULES PASSED`}</span>
+            <button class="btn btn-secondary" onclick="document.getElementById('customVcpResultArea').style.display='none'" style="font-size:11px; padding:4px 8px;">Close</button>
+          </div>
+        </div>
+        ${buildVcpChecksHtml(s.checks)}
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <button class="btn btn-primary" style="font-size:12px; background:linear-gradient(135deg, #8b5cf6, #6d28d9);" onclick="addVcpPickToRadar('${s.symbol}', true)">
+            <i class="fa-solid fa-crosshairs"></i> + Add ${s.symbol} to Radar
+          </button>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    area.innerHTML = `<div style="padding:12px; background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.3); border-radius:var(--radius-sm); color:var(--bearish); font-size:12px;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(err.message)}</div>`;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-list-check"></i> Check 18 VCP Rules`;
+    }
+  }
+}
+
+async function addVcpPickToRadar(symbol, useCustom = false) {
+  let stock = null;
+  if (useCustom && window.customVcpStock?.symbol === symbol) {
+    stock = window.customVcpStock;
+  } else if (window.vcpScanResult) {
+    stock = (window.vcpScanResult.candidates || []).find(s => s.symbol === symbol)
+      || (window.vcpScanResult.nearMisses || []).find(s => s.symbol === symbol);
+  }
+  if (!stock) return;
+
+  try {
+    const res = await fetch('/api/vcp/add-to-radar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stock })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to add stock to Radar');
+    showToast(`✅ ${stock.symbol} added to Radar with Pivot ₹${stock.levels.pivotHigh} alert!`, 'success');
+    await loadActiveWatchlistData();
+  } catch (err) {
+    showToast(err.message, 'warning');
+  }
+}
+
+function logVcpPickToJournal(symbol) {
+  if (!window.vcpScanResult) return;
+  const stock = (window.vcpScanResult.candidates || []).find(s => s.symbol === symbol)
+    || (window.vcpScanResult.nearMisses || []).find(s => s.symbol === symbol);
+  if (!stock) return;
+
+  const modal = document.getElementById('logTradeModal');
+  if (!modal) return;
+
+  const pivot = stock.levels.pivotHigh;
+  const sl = stock.levels.suggestedStopLoss;
+  const target = Number((pivot + (pivot - sl) * 3).toFixed(2));
+
+  document.getElementById('editTradeId').value = '';
+  document.getElementById('logTradeForm').reset();
+  document.getElementById('logTradeModalTitle').innerHTML = `<i class="fa-solid fa-compress" style="color:#8b5cf6;"></i> Log VCP Setup (${stock.symbol})`;
+
+  document.getElementById('jInputSymbol').value = stock.symbol;
+  document.getElementById('jInputExchange').value = 'NSE';
+  document.getElementById('jInputPattern').value = 'VCP (Daily Screener 18/18)';
+  document.getElementById('jInputStatus').value = 'OPEN';
+  document.getElementById('jInputEntry').value = pivot;
+  document.getElementById('jInputSL').value = sl;
+  document.getElementById('jInputTarget').value = target;
+  document.getElementById('jInputQty').value = Math.max(1, Math.round(50000 / pivot));
+  document.getElementById('jInputNotes').value = `[NSE VCP Screener] ${stock.passedChecks}/${stock.totalChecks} PASS | 1Y Ret: +${stock.metrics.oneYearReturnPct}% | R50/R20/R10/5D: ${stock.metrics.range50Pct}%/${stock.metrics.range20Pct}%/${stock.metrics.range10Pct}%/${stock.metrics.range5Pct}% | MCap: ₹${stock.metrics.marketCapCr} Cr.`;
+  document.getElementById('jExitPriceGroup').style.display = 'none';
+
+  calculateJournalPositionSizing();
+  modal.classList.add('active');
+}
+
+// App Tab Navigation Engine (8 Workspaces)
 function switchTerminalTab(targetTab) {
-  const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
-  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnMoneyMakingSwing', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
+  const views = ['stockRadarView', 'swingRadarView', 'moneyMakingSwingView', 'vcpView', 'regimeSectorsView', 'journalView', 'indexRadarView', 'globalRadarView'];
+  const tabBtns = ['tabBtnStockRadar', 'tabBtnSwingRadar', 'tabBtnMoneyMakingSwing', 'tabBtnVcp', 'tabBtnRegimeSectors', 'tabBtnJournal', 'tabBtnIndexRadar', 'tabBtnGlobalRadar'];
 
   views.forEach(v => {
     const el = document.getElementById(v);
@@ -3501,6 +3966,9 @@ function switchTerminalTab(targetTab) {
   } else if (targetTab === 'moneyMakingSwingView') {
     document.getElementById('tabBtnMoneyMakingSwing')?.classList.add('active');
     loadGoldenSwings();
+  } else if (targetTab === 'vcpView') {
+    document.getElementById('tabBtnVcp')?.classList.add('active');
+    loadVcpResults();
   } else if (targetTab === 'regimeSectorsView') {
     document.getElementById('tabBtnRegimeSectors')?.classList.add('active');
     loadMarketRegime();
@@ -3521,6 +3989,15 @@ function switchTerminalTab(targetTab) {
 document.getElementById('tabBtnStockRadar')?.addEventListener('click', () => switchTerminalTab('stockRadarView'));
 document.getElementById('tabBtnSwingRadar')?.addEventListener('click', () => switchTerminalTab('swingRadarView'));
 document.getElementById('tabBtnMoneyMakingSwing')?.addEventListener('click', () => switchTerminalTab('moneyMakingSwingView'));
+document.getElementById('tabBtnVcp')?.addEventListener('click', () => switchTerminalTab('vcpView'));
+document.getElementById('btnRunVcpScan')?.addEventListener('click', () => triggerVcpScan());
+document.getElementById('btnCheckCustomVcp')?.addEventListener('click', () => checkCustomVcpStock());
+document.getElementById('inputCustomVcpSymbol')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    checkCustomVcpStock();
+  }
+});
 document.getElementById('tabBtnRegimeSectors')?.addEventListener('click', () => switchTerminalTab('regimeSectorsView'));
 document.getElementById('tabBtnJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));
 document.getElementById('btnQuickJournal')?.addEventListener('click', () => switchTerminalTab('journalView'));

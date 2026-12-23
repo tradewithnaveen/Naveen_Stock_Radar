@@ -17,6 +17,7 @@ const smartMoneyService = require('./services/smartMoneyService');
 const journalService = require('./services/journalService');
 const swingScannerService = require('./services/swingScannerService');
 const goldenSwingService = require('./services/goldenSwingService');
+const vcpScreenerService = require('./services/vcpScreenerService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -425,6 +426,90 @@ app.post('/api/money-making-swings/add-to-radar', async (req, res) => {
     });
 
     res.json({ success: true, stock: added, message: `${pick.symbol} added to Radar from Money Making Swing with Stage-1 alert monitoring!` });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// =================== NSE VCP STOCK SCREENER (DAILY TIMEFRAME) ===================
+
+// GET /api/vcp/results - Get last cached scan result + current status
+app.get('/api/vcp/results', (req, res) => {
+  try {
+    res.json({
+      status: vcpScreenerService.getStatus(),
+      result: vcpScreenerService.getLastResult()
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/vcp/status - Live scan progress polling
+app.get('/api/vcp/status', (req, res) => {
+  try {
+    res.json(vcpScreenerService.getStatus());
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/vcp/scan - Start a fresh live VCP scan
+app.post('/api/vcp/scan', (req, res) => {
+  try {
+    const { universe } = req.body || {};
+    const started = vcpScreenerService.startScan(universe || 'NIFTY500');
+    res.json(started);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/vcp/check-custom - Evaluate ANY single NSE stock against all 18 VCP conditions
+app.post('/api/vcp/check-custom', async (req, res) => {
+  try {
+    const { symbol } = req.body || {};
+    if (!symbol || !symbol.trim()) {
+      return res.status(400).json({ error: 'Stock symbol is required' });
+    }
+    const evaluation = await vcpScreenerService.checkSingleStock(symbol.trim());
+    res.json({ success: true, stock: evaluation });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// POST /api/vcp/add-to-radar - 1-click add VCP candidate to active radar watchlist
+app.post('/api/vcp/add-to-radar', async (req, res) => {
+  try {
+    const { stock } = req.body || {};
+    if (!stock || !stock.symbol) {
+      return res.status(400).json({ error: 'Stock details are required' });
+    }
+    const activeWl = storage.getActiveWatchlist();
+    const existing = activeWl.stocks.find(s => s.symbol.toUpperCase() === stock.symbol.toUpperCase());
+    if (existing) {
+      return res.status(400).json({ error: `${stock.symbol} is already in your active radar!` });
+    }
+
+    const pivot = parseFloat(stock.levels?.pivotHigh || stock.metrics?.close) || 0;
+    const sl = parseFloat(stock.levels?.suggestedStopLoss) || null;
+    const target = pivot > 0 && sl ? Number((pivot + (pivot - sl) * 3).toFixed(2)) : null;
+
+    const added = storage.addStockToWatchlist(activeWl.id, {
+      symbol: stock.symbol.toUpperCase(),
+      exchange: 'NSE',
+      name: stock.name || stock.symbol,
+      pattern: 'VCP (Strict 18/18 Screener)',
+      timeframe: 'Daily',
+      technicalNotes: `[NSE VCP Screener] Passed ${stock.passedChecks}/${stock.totalChecks} rules | MCap: ₹${stock.metrics?.marketCapCr?.toLocaleString('en-IN') || 'N/A'} Cr | 1Y Ret: +${stock.metrics?.oneYearReturnPct}% | 5D Range: ${stock.metrics?.range5Pct}% | R10/R20/R50: ${stock.metrics?.range10Pct}%/${stock.metrics?.range20Pct}%/${stock.metrics?.range50Pct}% | Pivot: ₹${pivot} | SL: ₹${sl}`,
+      triggerPrice: pivot,
+      alertCondition: 'crosses_above',
+      targetPrice: target,
+      stopLoss: sl
+    });
+
+    res.json({ success: true, stock: added, message: `${stock.symbol} added to Radar with Pivot ₹${pivot} breakout alert!` });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

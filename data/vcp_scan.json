@@ -1,0 +1,1237 @@
+{
+  "scanTime": "2026-12-23T06:02:01.446Z",
+  "asOfDate": "2026-12-23",
+  "universe": "NIFTY50",
+  "universeSource": "NSE NIFTY50 Official Index Constituents",
+  "elapsedSec": 1.7,
+  "stats": {
+    "totalUniverse": 50,
+    "skippedLowMcap": 0,
+    "evaluated": 50,
+    "insufficientData": 0,
+    "candidatesCount": 1,
+    "nearMissesCount": 6
+  },
+  "candidates": [
+    {
+      "symbol": "APOLLOHOSP",
+      "name": "Apollo Hospitals Enterprise Limited",
+      "industry": "Healthcare",
+      "asOfDate": "2026-12-23",
+      "qualifies": true,
+      "passedChecks": 18,
+      "totalChecks": 18,
+      "failedLabels": [],
+      "checks": [
+        {
+          "group": "LIQUIDITY",
+          "id": "marketCap",
+          "label": "Market Cap > ₹1,000 Cr",
+          "actual": "₹1,36,027 Cr",
+          "pass": true
+        },
+        {
+          "group": "LIQUIDITY",
+          "id": "avgVol1M",
+          "label": "Avg Daily Volume (1M) > 200,000",
+          "actual": "3,71,151",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma50",
+          "label": "Close > EMA(50)",
+          "actual": "₹9460.50 vs ₹8980.36",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma150",
+          "label": "Close > EMA(150)",
+          "actual": "₹9460.50 vs ₹8582.92",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma200",
+          "label": "Close > EMA(200)",
+          "actual": "₹9460.50 vs ₹8433.59",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema50GtEma150",
+          "label": "EMA(50) > EMA(150)",
+          "actual": "₹8980.36 vs ₹8582.92",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema150GtEma200",
+          "label": "EMA(150) > EMA(200)",
+          "actual": "₹8582.92 vs ₹8433.59",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema200Rising",
+          "label": "EMA(200) > EMA(200, 20d ago)",
+          "actual": "₹8433.59 vs ₹8227.05",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "oneYearReturn",
+          "label": "One Year Return > 20%",
+          "actual": "+33.23%",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "below52WHigh",
+          "label": "Below 52W High % < 15%",
+          "actual": "2.67%",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14Ratio",
+          "label": "ATR(14) / Close < 0.05",
+          "actual": "0.0194",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14LtAtr50",
+          "label": "ATR(14) < ATR(50)",
+          "actual": "183.08 vs 185.05",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range10Lt20",
+          "label": "Range10 < Range20",
+          "actual": "4.99% vs 8.29%",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range20Lt50",
+          "label": "Range20 < Range50",
+          "actual": "8.29% vs 30.21%",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt20",
+          "label": "Avg Volume(10) < Avg Volume(20)",
+          "actual": "3,23,641 vs 3,50,174",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt50",
+          "label": "Avg Volume(10) < Avg Volume(50)",
+          "actual": "3,23,641 vs 4,97,423",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "range5Pct",
+          "label": "5 Day Range % < 5%",
+          "actual": "3.11%",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "closeGtEma20",
+          "label": "Close > EMA(20)",
+          "actual": "₹9460.50 vs ₹9324.51",
+          "pass": true
+        }
+      ],
+      "metrics": {
+        "close": 9460.5,
+        "dayChangePct": -1.41,
+        "marketCapCr": 136027,
+        "avgVol1M": 371151,
+        "avgVol10": 323641,
+        "avgVol20": 350174,
+        "avgVol50": 497423,
+        "volDryUpRatio": 0.65,
+        "ema20": 9324.51,
+        "ema50": 8980.36,
+        "ema150": 8582.92,
+        "ema200": 8433.59,
+        "ema200Ago20": 8227.05,
+        "oneYearReturnPct": 33.23,
+        "high52W": 9720,
+        "below52WHighPct": 2.67,
+        "atr14": 183.08,
+        "atr50": 185.05,
+        "atr14ClosePct": 1.94,
+        "atr14CloseRatio": 0.0194,
+        "range5Pct": 3.11,
+        "range10Pct": 4.99,
+        "range20Pct": 8.29,
+        "range50Pct": 30.21,
+        "contractionDepthRatio": 0.17
+      },
+      "levels": {
+        "pivotHigh": 9720,
+        "distanceToPivotPct": 2.74,
+        "contractionLow": 9258,
+        "suggestedStopLoss": 9183.94,
+        "riskPct": 5.52
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "symbol": "EICHERMOT",
+      "name": "Eicher Motors Limited",
+      "industry": "Automobile and Auto Components",
+      "asOfDate": "2026-12-23",
+      "qualifies": false,
+      "passedChecks": 17,
+      "totalChecks": 18,
+      "failedLabels": [
+        "One Year Return > 20%"
+      ],
+      "checks": [
+        {
+          "group": "LIQUIDITY",
+          "id": "marketCap",
+          "label": "Market Cap > ₹1,000 Cr",
+          "actual": "₹2,28,712 Cr",
+          "pass": true
+        },
+        {
+          "group": "LIQUIDITY",
+          "id": "avgVol1M",
+          "label": "Avg Daily Volume (1M) > 200,000",
+          "actual": "4,66,241",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma50",
+          "label": "Close > EMA(50)",
+          "actual": "₹8330.50 vs ₹7947.41",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma150",
+          "label": "Close > EMA(150)",
+          "actual": "₹8330.50 vs ₹7630.47",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma200",
+          "label": "Close > EMA(200)",
+          "actual": "₹8330.50 vs ₹7503.38",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema50GtEma150",
+          "label": "EMA(50) > EMA(150)",
+          "actual": "₹7947.41 vs ₹7630.47",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema150GtEma200",
+          "label": "EMA(150) > EMA(200)",
+          "actual": "₹7630.47 vs ₹7503.38",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema200Rising",
+          "label": "EMA(200) > EMA(200, 20d ago)",
+          "actual": "₹7503.38 vs ₹7337.99",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "oneYearReturn",
+          "label": "One Year Return > 20%",
+          "actual": "+16.98%",
+          "pass": false
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "below52WHigh",
+          "label": "Below 52W High % < 15%",
+          "actual": "2.34%",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14Ratio",
+          "label": "ATR(14) / Close < 0.05",
+          "actual": "0.0199",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14LtAtr50",
+          "label": "ATR(14) < ATR(50)",
+          "actual": "165.91 vs 170.33",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range10Lt20",
+          "label": "Range10 < Range20",
+          "actual": "4.15% vs 8.10%",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range20Lt50",
+          "label": "Range20 < Range50",
+          "actual": "8.10% vs 23.43%",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt20",
+          "label": "Avg Volume(10) < Avg Volume(20)",
+          "actual": "3,00,231 vs 4,44,856",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt50",
+          "label": "Avg Volume(10) < Avg Volume(50)",
+          "actual": "3,00,231 vs 5,09,755",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "range5Pct",
+          "label": "5 Day Range % < 5%",
+          "actual": "3.24%",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "closeGtEma20",
+          "label": "Close > EMA(20)",
+          "actual": "₹8330.50 vs ₹8224.92",
+          "pass": true
+        }
+      ],
+      "metrics": {
+        "close": 8330.5,
+        "dayChangePct": -0.38,
+        "marketCapCr": 228712,
+        "avgVol1M": 466241,
+        "avgVol10": 300231,
+        "avgVol20": 444856,
+        "avgVol50": 509755,
+        "volDryUpRatio": 0.59,
+        "ema20": 8224.92,
+        "ema50": 7947.41,
+        "ema150": 7630.47,
+        "ema200": 7503.38,
+        "ema200Ago20": 7337.99,
+        "oneYearReturnPct": 16.98,
+        "high52W": 8530,
+        "below52WHighPct": 2.34,
+        "atr14": 165.91,
+        "atr50": 170.33,
+        "atr14ClosePct": 1.99,
+        "atr14CloseRatio": 0.0199,
+        "range5Pct": 3.24,
+        "range10Pct": 4.15,
+        "range20Pct": 8.1,
+        "range50Pct": 23.43,
+        "contractionDepthRatio": 0.18
+      },
+      "levels": {
+        "pivotHigh": 8530,
+        "distanceToPivotPct": 2.39,
+        "contractionLow": 8190,
+        "suggestedStopLoss": 8124.48,
+        "riskPct": 4.75
+      }
+    },
+    {
+      "symbol": "M&M",
+      "name": "Mahindra & Mahindra Limited",
+      "industry": "Automobile and Auto Components",
+      "asOfDate": "2026-12-23",
+      "qualifies": false,
+      "passedChecks": 17,
+      "totalChecks": 18,
+      "failedLabels": [
+        "One Year Return > 20%"
+      ],
+      "checks": [
+        {
+          "group": "LIQUIDITY",
+          "id": "marketCap",
+          "label": "Market Cap > ₹1,000 Cr",
+          "actual": "₹4,17,601 Cr",
+          "pass": true
+        },
+        {
+          "group": "LIQUIDITY",
+          "id": "avgVol1M",
+          "label": "Avg Daily Volume (1M) > 200,000",
+          "actual": "18,46,682",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma50",
+          "label": "Close > EMA(50)",
+          "actual": "₹3477.80 vs ₹3320.23",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma150",
+          "label": "Close > EMA(150)",
+          "actual": "₹3477.80 vs ₹3236.11",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma200",
+          "label": "Close > EMA(200)",
+          "actual": "₹3477.80 vs ₹3231.55",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema50GtEma150",
+          "label": "EMA(50) > EMA(150)",
+          "actual": "₹3320.23 vs ₹3236.11",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema150GtEma200",
+          "label": "EMA(150) > EMA(200)",
+          "actual": "₹3236.11 vs ₹3231.55",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema200Rising",
+          "label": "EMA(200) > EMA(200, 20d ago)",
+          "actual": "₹3231.55 vs ₹3182.71",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "oneYearReturn",
+          "label": "One Year Return > 20%",
+          "actual": "-3.61%",
+          "pass": false
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "below52WHigh",
+          "label": "Below 52W High % < 15%",
+          "actual": "9.43%",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14Ratio",
+          "label": "ATR(14) / Close < 0.05",
+          "actual": "0.0220",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14LtAtr50",
+          "label": "ATR(14) < ATR(50)",
+          "actual": "76.51 vs 77.27",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range10Lt20",
+          "label": "Range10 < Range20",
+          "actual": "5.47% vs 6.13%",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range20Lt50",
+          "label": "Range20 < Range50",
+          "actual": "6.13% vs 28.26%",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt20",
+          "label": "Avg Volume(10) < Avg Volume(20)",
+          "actual": "16,26,103 vs 17,90,935",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt50",
+          "label": "Avg Volume(10) < Avg Volume(50)",
+          "actual": "16,26,103 vs 24,78,593",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "range5Pct",
+          "label": "5 Day Range % < 5%",
+          "actual": "3.25%",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "closeGtEma20",
+          "label": "Close > EMA(20)",
+          "actual": "₹3477.80 vs ₹3437.90",
+          "pass": true
+        }
+      ],
+      "metrics": {
+        "close": 3477.8,
+        "dayChangePct": -0.01,
+        "marketCapCr": 417601,
+        "avgVol1M": 1846682,
+        "avgVol10": 1626103,
+        "avgVol20": 1790935,
+        "avgVol50": 2478593,
+        "volDryUpRatio": 0.66,
+        "ema20": 3437.9,
+        "ema50": 3320.23,
+        "ema150": 3236.11,
+        "ema200": 3231.55,
+        "ema200Ago20": 3182.71,
+        "oneYearReturnPct": -3.61,
+        "high52W": 3839.9,
+        "below52WHighPct": 9.43,
+        "atr14": 76.51,
+        "atr50": 77.27,
+        "atr14ClosePct": 2.2,
+        "atr14CloseRatio": 0.022,
+        "range5Pct": 3.25,
+        "range10Pct": 5.47,
+        "range20Pct": 6.13,
+        "range50Pct": 28.26,
+        "contractionDepthRatio": 0.19
+      },
+      "levels": {
+        "pivotHigh": 3542,
+        "distanceToPivotPct": 1.85,
+        "contractionLow": 3358.2,
+        "suggestedStopLoss": 3331.33,
+        "riskPct": 5.95
+      }
+    },
+    {
+      "symbol": "TITAN",
+      "name": "Titan Company Limited",
+      "industry": "Consumer Durables",
+      "asOfDate": "2026-12-23",
+      "qualifies": false,
+      "passedChecks": 17,
+      "totalChecks": 18,
+      "failedLabels": [
+        "ATR(14) < ATR(50)"
+      ],
+      "checks": [
+        {
+          "group": "LIQUIDITY",
+          "id": "marketCap",
+          "label": "Market Cap > ₹1,000 Cr",
+          "actual": "₹4,26,274 Cr",
+          "pass": true
+        },
+        {
+          "group": "LIQUIDITY",
+          "id": "avgVol1M",
+          "label": "Avg Daily Volume (1M) > 200,000",
+          "actual": "10,91,905",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma50",
+          "label": "Close > EMA(50)",
+          "actual": "₹4804.10 vs ₹4711.71",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma150",
+          "label": "Close > EMA(150)",
+          "actual": "₹4804.10 vs ₹4610.43",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma200",
+          "label": "Close > EMA(200)",
+          "actual": "₹4804.10 vs ₹4528.86",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema50GtEma150",
+          "label": "EMA(50) > EMA(150)",
+          "actual": "₹4711.71 vs ₹4610.43",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema150GtEma200",
+          "label": "EMA(150) > EMA(200)",
+          "actual": "₹4610.43 vs ₹4528.86",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema200Rising",
+          "label": "EMA(200) > EMA(200, 20d ago)",
+          "actual": "₹4528.86 vs ₹4486.04",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "oneYearReturn",
+          "label": "One Year Return > 20%",
+          "actual": "+24.26%",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "below52WHigh",
+          "label": "Below 52W High % < 15%",
+          "actual": "7.38%",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14Ratio",
+          "label": "ATR(14) / Close < 0.05",
+          "actual": "0.0230",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14LtAtr50",
+          "label": "ATR(14) < ATR(50)",
+          "actual": "110.32 vs 106.76",
+          "pass": false
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range10Lt20",
+          "label": "Range10 < Range20",
+          "actual": "5.70% vs 8.64%",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range20Lt50",
+          "label": "Range20 < Range50",
+          "actual": "8.64% vs 20.14%",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt20",
+          "label": "Avg Volume(10) < Avg Volume(20)",
+          "actual": "9,12,395 vs 11,01,025",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt50",
+          "label": "Avg Volume(10) < Avg Volume(50)",
+          "actual": "9,12,395 vs 10,01,724",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "range5Pct",
+          "label": "5 Day Range % < 5%",
+          "actual": "4.15%",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "closeGtEma20",
+          "label": "Close > EMA(20)",
+          "actual": "₹4804.10 vs ₹4735.73",
+          "pass": true
+        }
+      ],
+      "metrics": {
+        "close": 4804.1,
+        "dayChangePct": 0.09,
+        "marketCapCr": 426274,
+        "avgVol1M": 1091905,
+        "avgVol10": 912395,
+        "avgVol20": 1101025,
+        "avgVol50": 1001724,
+        "volDryUpRatio": 0.91,
+        "ema20": 4735.73,
+        "ema50": 4711.71,
+        "ema150": 4610.43,
+        "ema200": 4528.86,
+        "ema200Ago20": 4486.04,
+        "oneYearReturnPct": 24.26,
+        "high52W": 5186.7,
+        "below52WHighPct": 7.38,
+        "atr14": 110.32,
+        "atr50": 106.76,
+        "atr14ClosePct": 2.3,
+        "atr14CloseRatio": 0.023,
+        "range5Pct": 4.15,
+        "range10Pct": 5.7,
+        "range20Pct": 8.64,
+        "range50Pct": 20.14,
+        "contractionDepthRatio": 0.28
+      },
+      "levels": {
+        "pivotHigh": 4892,
+        "distanceToPivotPct": 1.83,
+        "contractionLow": 4628,
+        "suggestedStopLoss": 4590.98,
+        "riskPct": 6.15
+      }
+    },
+    {
+      "symbol": "ETERNAL",
+      "name": "Eternal Limited",
+      "industry": "Consumer Services",
+      "asOfDate": "2026-12-23",
+      "qualifies": false,
+      "passedChecks": 17,
+      "totalChecks": 18,
+      "failedLabels": [
+        "ATR(14) < ATR(50)"
+      ],
+      "checks": [
+        {
+          "group": "LIQUIDITY",
+          "id": "marketCap",
+          "label": "Market Cap > ₹1,000 Cr",
+          "actual": "₹3,72,657 Cr",
+          "pass": true
+        },
+        {
+          "group": "LIQUIDITY",
+          "id": "avgVol1M",
+          "label": "Avg Daily Volume (1M) > 200,000",
+          "actual": "2,32,43,235",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma50",
+          "label": "Close > EMA(50)",
+          "actual": "₹404.50 vs ₹370.34",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma150",
+          "label": "Close > EMA(150)",
+          "actual": "₹404.50 vs ₹330.68",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma200",
+          "label": "Close > EMA(200)",
+          "actual": "₹404.50 vs ₹319.62",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema50GtEma150",
+          "label": "EMA(50) > EMA(150)",
+          "actual": "₹370.34 vs ₹330.68",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema150GtEma200",
+          "label": "EMA(150) > EMA(200)",
+          "actual": "₹330.68 vs ₹319.62",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema200Rising",
+          "label": "EMA(200) > EMA(200, 20d ago)",
+          "actual": "₹319.62 vs ₹303.53",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "oneYearReturn",
+          "label": "One Year Return > 20%",
+          "actual": "+35.53%",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "below52WHigh",
+          "label": "Below 52W High % < 15%",
+          "actual": "2.29%",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14Ratio",
+          "label": "ATR(14) / Close < 0.05",
+          "actual": "0.0238",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14LtAtr50",
+          "label": "ATR(14) < ATR(50)",
+          "actual": "9.64 vs 9.47",
+          "pass": false
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range10Lt20",
+          "label": "Range10 < Range20",
+          "actual": "4.94% vs 14.75%",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range20Lt50",
+          "label": "Range20 < Range50",
+          "actual": "14.75% vs 37.20%",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt20",
+          "label": "Avg Volume(10) < Avg Volume(20)",
+          "actual": "2,18,78,921 vs 2,29,20,663",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt50",
+          "label": "Avg Volume(10) < Avg Volume(50)",
+          "actual": "2,18,78,921 vs 2,48,19,969",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "range5Pct",
+          "label": "5 Day Range % < 5%",
+          "actual": "4.94%",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "closeGtEma20",
+          "label": "Close > EMA(20)",
+          "actual": "₹404.50 vs ₹392.81",
+          "pass": true
+        }
+      ],
+      "metrics": {
+        "close": 404.5,
+        "dayChangePct": 1.65,
+        "marketCapCr": 372657,
+        "avgVol1M": 23243235,
+        "avgVol10": 21878921,
+        "avgVol20": 22920663,
+        "avgVol50": 24819969,
+        "volDryUpRatio": 0.88,
+        "ema20": 392.81,
+        "ema50": 370.34,
+        "ema150": 330.68,
+        "ema200": 319.62,
+        "ema200Ago20": 303.53,
+        "oneYearReturnPct": 35.53,
+        "high52W": 414,
+        "below52WHighPct": 2.29,
+        "atr14": 9.64,
+        "atr50": 9.47,
+        "atr14ClosePct": 2.38,
+        "atr14CloseRatio": 0.0238,
+        "range5Pct": 4.94,
+        "range10Pct": 4.94,
+        "range20Pct": 14.75,
+        "range50Pct": 37.2,
+        "contractionDepthRatio": 0.13
+      },
+      "levels": {
+        "pivotHigh": 414,
+        "distanceToPivotPct": 2.35,
+        "contractionLow": 394.5,
+        "suggestedStopLoss": 391.34,
+        "riskPct": 5.47
+      }
+    },
+    {
+      "symbol": "BEL",
+      "name": "Bharat Electronics Limited",
+      "industry": "Capital Goods",
+      "asOfDate": "2026-12-23",
+      "qualifies": false,
+      "passedChecks": 16,
+      "totalChecks": 18,
+      "failedLabels": [
+        "One Year Return > 20%",
+        "ATR(14) < ATR(50)"
+      ],
+      "checks": [
+        {
+          "group": "LIQUIDITY",
+          "id": "marketCap",
+          "label": "Market Cap > ₹1,000 Cr",
+          "actual": "₹3,06,755 Cr",
+          "pass": true
+        },
+        {
+          "group": "LIQUIDITY",
+          "id": "avgVol1M",
+          "label": "Avg Daily Volume (1M) > 200,000",
+          "actual": "1,20,51,706",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma50",
+          "label": "Close > EMA(50)",
+          "actual": "₹419.60 vs ₹407.02",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma150",
+          "label": "Close > EMA(150)",
+          "actual": "₹419.60 vs ₹404.45",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma200",
+          "label": "Close > EMA(200)",
+          "actual": "₹419.60 vs ₹403.42",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema50GtEma150",
+          "label": "EMA(50) > EMA(150)",
+          "actual": "₹407.02 vs ₹404.45",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema150GtEma200",
+          "label": "EMA(150) > EMA(200)",
+          "actual": "₹404.45 vs ₹403.42",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema200Rising",
+          "label": "EMA(200) > EMA(200, 20d ago)",
+          "actual": "₹403.42 vs ₹399.93",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "oneYearReturn",
+          "label": "One Year Return > 20%",
+          "actual": "+7.38%",
+          "pass": false
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "below52WHigh",
+          "label": "Below 52W High % < 15%",
+          "actual": "11.37%",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14Ratio",
+          "label": "ATR(14) / Close < 0.05",
+          "actual": "0.0205",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14LtAtr50",
+          "label": "ATR(14) < ATR(50)",
+          "actual": "8.58 vs 8.45",
+          "pass": false
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range10Lt20",
+          "label": "Range10 < Range20",
+          "actual": "4.65% vs 7.12%",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range20Lt50",
+          "label": "Range20 < Range50",
+          "actual": "7.12% vs 21.52%",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt20",
+          "label": "Avg Volume(10) < Avg Volume(20)",
+          "actual": "94,32,885 vs 1,21,05,453",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt50",
+          "label": "Avg Volume(10) < Avg Volume(50)",
+          "actual": "94,32,885 vs 1,07,63,786",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "range5Pct",
+          "label": "5 Day Range % < 5%",
+          "actual": "2.95%",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "closeGtEma20",
+          "label": "Close > EMA(20)",
+          "actual": "₹419.60 vs ₹417.25",
+          "pass": true
+        }
+      ],
+      "metrics": {
+        "close": 419.6,
+        "dayChangePct": -1.5,
+        "marketCapCr": 306755,
+        "avgVol1M": 12051706,
+        "avgVol10": 9432885,
+        "avgVol20": 12105453,
+        "avgVol50": 10763786,
+        "volDryUpRatio": 0.88,
+        "ema20": 417.25,
+        "ema50": 407.02,
+        "ema150": 404.45,
+        "ema200": 403.42,
+        "ema200Ago20": 399.93,
+        "oneYearReturnPct": 7.38,
+        "high52W": 473.45,
+        "below52WHighPct": 11.37,
+        "atr14": 8.58,
+        "atr50": 8.45,
+        "atr14ClosePct": 2.05,
+        "atr14CloseRatio": 0.0205,
+        "range5Pct": 2.95,
+        "range10Pct": 4.65,
+        "range20Pct": 7.12,
+        "range50Pct": 21.52,
+        "contractionDepthRatio": 0.22
+      },
+      "levels": {
+        "pivotHigh": 430.85,
+        "distanceToPivotPct": 2.68,
+        "contractionLow": 411.7,
+        "suggestedStopLoss": 408.41,
+        "riskPct": 5.21
+      }
+    },
+    {
+      "symbol": "ADANIPORTS",
+      "name": "Adani Ports and Special Economic Zone Limited",
+      "industry": "Services",
+      "asOfDate": "2026-12-23",
+      "qualifies": false,
+      "passedChecks": 16,
+      "totalChecks": 18,
+      "failedLabels": [
+        "Close > EMA(50)",
+        "Close > EMA(20)"
+      ],
+      "checks": [
+        {
+          "group": "LIQUIDITY",
+          "id": "marketCap",
+          "label": "Market Cap > ₹1,000 Cr",
+          "actual": "₹4,18,122 Cr",
+          "pass": true
+        },
+        {
+          "group": "LIQUIDITY",
+          "id": "avgVol1M",
+          "label": "Avg Daily Volume (1M) > 200,000",
+          "actual": "27,53,081",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma50",
+          "label": "Close > EMA(50)",
+          "actual": "₹1815.40 vs ₹1847.51",
+          "pass": false
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma150",
+          "label": "Close > EMA(150)",
+          "actual": "₹1815.40 vs ₹1770.02",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "closeGtEma200",
+          "label": "Close > EMA(200)",
+          "actual": "₹1815.40 vs ₹1730.79",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema50GtEma150",
+          "label": "EMA(50) > EMA(150)",
+          "actual": "₹1847.51 vs ₹1770.02",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema150GtEma200",
+          "label": "EMA(150) > EMA(200)",
+          "actual": "₹1770.02 vs ₹1730.79",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "ema200Rising",
+          "label": "EMA(200) > EMA(200, 20d ago)",
+          "actual": "₹1730.79 vs ₹1700.39",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "oneYearReturn",
+          "label": "One Year Return > 20%",
+          "actual": "+20.02%",
+          "pass": true
+        },
+        {
+          "group": "TREND TEMPLATE",
+          "id": "below52WHigh",
+          "label": "Below 52W High % < 15%",
+          "actual": "8.27%",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14Ratio",
+          "label": "ATR(14) / Close < 0.05",
+          "actual": "0.0221",
+          "pass": true
+        },
+        {
+          "group": "VOLATILITY CONTRACTION",
+          "id": "atr14LtAtr50",
+          "label": "ATR(14) < ATR(50)",
+          "actual": "40.03 vs 42.51",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range10Lt20",
+          "label": "Range10 < Range20",
+          "actual": "6.70% vs 8.27%",
+          "pass": true
+        },
+        {
+          "group": "PROGRESSIVE RANGE CONTRACTION",
+          "id": "range20Lt50",
+          "label": "Range20 < Range50",
+          "actual": "8.27% vs 17.25%",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt20",
+          "label": "Avg Volume(10) < Avg Volume(20)",
+          "actual": "23,45,629 vs 26,75,505",
+          "pass": true
+        },
+        {
+          "group": "VOLUME DRY-UP",
+          "id": "avgVol10Lt50",
+          "label": "Avg Volume(10) < Avg Volume(50)",
+          "actual": "23,45,629 vs 28,15,465",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "range5Pct",
+          "label": "5 Day Range % < 5%",
+          "actual": "3.69%",
+          "pass": true
+        },
+        {
+          "group": "PRICE TIGHTNESS",
+          "id": "closeGtEma20",
+          "label": "Close > EMA(20)",
+          "actual": "₹1815.40 vs ₹1856.75",
+          "pass": false
+        }
+      ],
+      "metrics": {
+        "close": 1815.4,
+        "dayChangePct": -0.14,
+        "marketCapCr": 418122,
+        "avgVol1M": 2753081,
+        "avgVol10": 2345629,
+        "avgVol20": 2675505,
+        "avgVol50": 2815465,
+        "volDryUpRatio": 0.83,
+        "ema20": 1856.75,
+        "ema50": 1847.51,
+        "ema150": 1770.02,
+        "ema200": 1730.79,
+        "ema200Ago20": 1700.39,
+        "oneYearReturnPct": 20.02,
+        "high52W": 1979,
+        "below52WHighPct": 8.27,
+        "atr14": 40.03,
+        "atr50": 42.51,
+        "atr14ClosePct": 2.21,
+        "atr14CloseRatio": 0.0221,
+        "range5Pct": 3.69,
+        "range10Pct": 6.7,
+        "range20Pct": 8.27,
+        "range50Pct": 17.25,
+        "contractionDepthRatio": 0.39
+      },
+      "levels": {
+        "pivotHigh": 1917,
+        "distanceToPivotPct": 5.6,
+        "contractionLow": 1796.7,
+        "suggestedStopLoss": 1782.33,
+        "riskPct": 7.03
+      }
+    }
+  ]
+}
