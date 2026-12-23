@@ -3,32 +3,17 @@ const path = require('path');
 const axios = require('axios');
 
 /**
- * NSE VCP Stock Screener Service (Daily Timeframe)
+ * NSE Mark Minervini VCP Stock Screener Service (Daily Timeframe)
  *
- * Implements the exact 6-block, 17-condition Mark Minervini VCP Screener:
- *   1. LIQUIDITY:
- *      - Market Cap > ₹1,000 Cr
- *      - Average Daily Volume (1M / 21D) > 200,000
- *   2. TREND TEMPLATE:
- *      - Close > EMA(50), Close > EMA(150), Close > EMA(200)
- *      - EMA(50) > EMA(150), EMA(150) > EMA(200)
- *      - EMA(200) > EMA(200, 20 days ago)
- *      - One Year Return > 20%
- *      - Below 52W High % < 15%
- *   3. VOLATILITY CONTRACTION:
- *      - ATR(14) / Close < 0.05
- *      - ATR(14) < ATR(50)
- *   4. PROGRESSIVE RANGE CONTRACTION:
- *      - Range10 = (HH10 - LL10) / LL10
- *      - Range20 = (HH20 - LL20) / LL20
- *      - Range50 = (HH50 - LL50) / LL50
- *      - Range10 < Range20 AND Range20 < Range50
- *   5. VOLUME DRY-UP:
- *      - AvgVol(10) < AvgVol(20)
- *      - AvgVol(10) < AvgVol(50)
- *   6. PRICE TIGHTNESS:
- *      - 5 Day Range % < 5%
- *      - Close > EMA(20)
+ * Detects ALL genuine Volatility Contraction Patterns (VCPs) across NSE using:
+ *   1. Authentic Mark Minervini Stage-2 Trend Template (>=25% off 52W low, <=25% off 52W high,
+ *      EMA 50 > 150 > 200, rising EMA 200, price above 150/200 & holding 50 EMA)
+ *   2. Real Peak-to-Trough Contraction Wave Detection (2T / 3T / 4T VCP sequence, e.g. -21% -> -11% -> -4.5%)
+ *   3. Rolling Volatility Contraction (Range10 / Range20 / Range50 & ATR14 vs ATR50)
+ *   4. Volume Dry-Up (AvgVol10 vs 20/50 + quietest 3-day pocket + optional Pocket Pivot accumulation)
+ *   5. Price Tightness & Pivot Readiness (5D range %, distance to buy pivot, tight contraction stop loss)
+ *   6. ALSO preserves exact 18/18 evaluation of the user's original rigid script rules so both
+ *      can be inspected side-by-side!
  */
 class VcpScreenerService {
   constructor() {
@@ -36,12 +21,13 @@ class VcpScreenerService {
     this.lastResult = null;
     this.scanState = {
       isScanning: false,
-      universe: 'NIFTY500',
+      universe: 'NIFTYTOTAL',
       phase: 'IDLE',
       message: 'Ready to scan',
       processed: 0,
       total: 0,
       candidatesFound: 0,
+      strictFound: 0,
       startedAt: null,
       error: null
     };
@@ -60,12 +46,11 @@ class VcpScreenerService {
       }
     });
 
-    // Built-in fallback universe in case NSE CSV endpoint is temporarily unavailable
     this.FALLBACK_UNIVERSE = [
       'RELIANCE', 'TCS', 'HDFCBANK', 'BHARTIARTL', 'ICICIBANK', 'INFY', 'SBIN', 'LICI', 'ITC', 'HINDUNILVR',
       'LT', 'BAJFINANCE', 'HCLTECH', 'MARUTI', 'SUNPHARMA', 'ADANIENT', 'KOTAKBANK', 'TITAN', 'ONGC', 'TATAMOTORS',
       'NTPC', 'AXISBANK', 'DMART', 'ADANIPORTS', 'ULTRACEMCO', 'COALINDIA', 'BAJAJFINSV', 'ASIANPAINT', 'POWERGRID',
-      'M&M', 'HAL', 'BEL', 'WIPRO', 'IOC', 'JSWSTEEL', 'TATASTEEL', 'BAJAJ-AUTO', 'TRENT', 'ZOMATO', 'SIEMENS',
+      'M&M', 'HAL', 'BEL', 'WIPRO', 'IOC', 'JSWSTEEL', 'TATASTEEL', 'BAJAJ-AUTO', 'TRENT', 'SIEMENS',
       'DLF', 'VBL', 'JIOFIN', 'GRASIM', 'TECHM', 'INDIGO', 'PIDILITIND', 'SBILIFE', 'HDFCLIFE', 'HINDALCO',
       'LTIM', 'IRFC', 'PFC', 'RECLTD', 'GAIL', 'EICHERMOT', 'CIPLA', 'DRREDDY', 'DIVISLAB', 'APOLLOHOSP',
       'BPCL', 'TATAPOWER', 'BRITANNIA', 'ADANIPOWER', 'ADANIGREEN', 'ATGL', 'TVSMOTOR', 'CHOLAFIN', 'SHRIRAMFIN',
@@ -75,15 +60,18 @@ class VcpScreenerService {
       'ASTRAL', 'APLAPOLLO', 'JINDALSTEL', 'NMDC', 'SAIL', 'HINDZINC', 'VEDL', 'MUTHOOTFIN', 'MANAPPURAM', 'FEDERALBNK',
       'IDFCFIRSTB', 'INDUSINDBK', 'PNB', 'BANKBARODA', 'CANBK', 'UNIONBANK', 'INDIANB', 'HDFCAMC', 'ICICIGI', 'ICICIPRULI',
       'SBICARD', 'BSE', 'CDSL', 'MCX', 'KFINTECH', 'CAMS', 'OFSS', 'LTTS', 'TATACOMM', 'BHARATFORG', 'ESCORTS',
-      'ASHOKLEY', 'MOTHERSON', 'BOSCHLTD', 'MRF', 'BALKRISIND', 'CEATLTD', 'EXIDEIND', 'AMARAJABAT', 'PIIND', 'SRF',
+      'ASHOKLEY', 'MOTHERSON', 'BOSCHLTD', 'MRF', 'BALKRISIND', 'CEATLTD', 'EXIDEIND', 'PIIND', 'SRF',
       'DEEPAKNTR', 'NAVINFLUOR', 'AARTIIND', 'UPL', 'COROMANDEL', 'CHAMBLFERT', 'VOLTAS', 'BLUESTARCO', 'CROMPTON',
-      'AMBER', 'KAYNES', 'SYRMA', 'KALYANKJIL', 'TITAN', 'PAGEIND', 'ABFRL', 'MANYAVAR', 'INDHOTEL', 'EIHOTEL',
+      'AMBER', 'KAYNES', 'SYRMA', 'KALYANKJIL', 'PAGEIND', 'ABFRL', 'MANYAVAR', 'INDHOTEL', 'EIHOTEL',
       'CONCOR', 'TCI', 'OBEROIRLTY', 'GODREJPROP', 'PRESTIGE', 'LODHA', 'PHOENIXLTD', 'BRIGADE', 'SOBHA', 'NCC',
-      'KEC', 'KALPATPOWR', 'THERMAX', 'SUZLON', 'JSWENERGY', 'NHPC', 'SJVN', 'TORNTPOWER', 'CESC', 'PETRONET'
+      'KEC', 'THERMAX', 'SUZLON', 'JSWENERGY', 'NHPC', 'SJVN', 'TORNTPOWER', 'CESC', 'PETRONET'
     ].filter((v, i, arr) => arr.indexOf(v) === i).map(symbol => ({ symbol, name: symbol, industry: 'NSE Equity' }));
 
     this.UNIVERSE_URLS = {
+      NIFTYTOTAL: 'https://nsearchives.nseindia.com/content/indices/ind_niftytotalmarket_list.csv',
       NIFTY500: 'https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv',
+      NIFTYSMALLCAP250: 'https://nsearchives.nseindia.com/content/indices/ind_niftysmallcap250list.csv',
+      NIFTYMIDCAP150: 'https://nsearchives.nseindia.com/content/indices/ind_niftymidcap150list.csv',
       NIFTY200: 'https://nsearchives.nseindia.com/content/indices/ind_nifty200list.csv',
       NIFTY100: 'https://nsearchives.nseindia.com/content/indices/ind_nifty100list.csv',
       NIFTY50: 'https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv'
@@ -97,7 +85,7 @@ class VcpScreenerService {
       if (fs.existsSync(this.cacheFile)) {
         const raw = fs.readFileSync(this.cacheFile, 'utf8');
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.candidates)) {
+        if (parsed && Array.isArray(parsed.vcpSetups)) {
           this.lastResult = parsed;
         }
       }
@@ -148,20 +136,18 @@ class VcpScreenerService {
     return out;
   }
 
-  async fetchUniverse(universeKey = 'NIFTY500') {
-    const key = this.UNIVERSE_URLS[universeKey] ? universeKey : 'NIFTY500';
+  async fetchUniverse(universeKey = 'NIFTYTOTAL') {
+    const key = this.UNIVERSE_URLS[universeKey] ? universeKey : 'NIFTYTOTAL';
     const url = this.UNIVERSE_URLS[key];
 
     try {
-      const res = await this.client.get(url, { timeout: 10000 });
+      const res = await this.client.get(url, { timeout: 12000 });
       const lines = String(res.data || '')
         .split(/\r?\n/)
         .map(l => l.trim())
         .filter(Boolean);
 
-      if (lines.length < 10) {
-        throw new Error('Unexpected NSE CSV response');
-      }
+      if (lines.length < 10) throw new Error('Unexpected NSE CSV response');
 
       const headers = this.parseCsvLine(lines[0]).map(h => h.toLowerCase());
       const symIdx = headers.findIndex(h => h === 'symbol');
@@ -178,7 +164,6 @@ class VcpScreenerService {
         const series = seriesIdx >= 0 ? (cols[seriesIdx] || '').toUpperCase().trim() : 'EQ';
         if (!symbol || seen.has(symbol)) continue;
         if (series && series !== 'EQ' && series !== 'BE') continue;
-        // Skip dummy symbols like DUMMY*
         if (symbol.startsWith('DUMMY')) continue;
         seen.add(symbol);
         list.push({
@@ -190,7 +175,7 @@ class VcpScreenerService {
 
       if (list.length > 0) {
         console.log(`[VCPScreener] Loaded ${list.length} symbols from NSE ${key} CSV`);
-        return { key, list, source: `NSE ${key} Official Index Constituents` };
+        return { key, list, source: `NSE ${key} Official Constituents` };
       }
     } catch (err) {
       console.warn(`[VCPScreener] Could not load ${key} CSV (${err.message}), using built-in liquid NSE universe.`);
@@ -228,10 +213,6 @@ class VcpScreenerService {
     return this.yahooAuth;
   }
 
-  /**
-   * Batch fetches Yahoo Finance v7 quote data (Market Cap in INR, avg volume, name, 52W High).
-   * Runs 50 symbols per request so 500 stocks take only 10 HTTP requests.
-   */
   async fetchBatchQuotesWithMarketCap(symbols) {
     const map = new Map();
     if (!symbols || symbols.length === 0) return map;
@@ -267,17 +248,12 @@ class VcpScreenerService {
             marketCapINR,
             marketCapCr,
             regularMarketPrice: typeof row.regularMarketPrice === 'number' ? row.regularMarketPrice : null,
-            regularMarketVolume: typeof row.regularMarketVolume === 'number' ? row.regularMarketVolume : null,
-            averageDailyVolume3Month: typeof row.averageDailyVolume3Month === 'number' ? row.averageDailyVolume3Month : null,
-            averageDailyVolume10Day: typeof row.averageDailyVolume10Day === 'number' ? row.averageDailyVolume10Day : null,
             fiftyTwoWeekHigh: typeof row.fiftyTwoWeekHigh === 'number' ? row.fiftyTwoWeekHigh : null,
-            fiftyTwoWeekLow: typeof row.fiftyTwoWeekLow === 'number' ? row.fiftyTwoWeekLow : null,
-            currency: row.currency || 'INR'
+            fiftyTwoWeekLow: typeof row.fiftyTwoWeekLow === 'number' ? row.fiftyTwoWeekLow : null
           });
         });
       } catch (err) {
         if (err.response?.status === 401 && i === 0) {
-          // Retry once with fresh crumb
           try {
             auth = await this.ensureYahooCrumb(true);
             i -= batchSize;
@@ -293,15 +269,9 @@ class VcpScreenerService {
     return map;
   }
 
-  /**
-   * Fetches 2 years of daily OHLCV candles from Yahoo Finance v8 chart API.
-   * 2y (~495 trading days) ensures EMA(200), EMA(200, 20 days ago), ATR(50),
-   * and 1-year return (252 trading days) are all cleanly warmed up.
-   */
   async fetchDailyCandles(symbol) {
     const clean = symbol.toUpperCase().replace(/\.NS|\.BO$/i, '').trim();
-    const formatted = `${clean}.NS`;
-    const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(formatted)}?range=2y&interval=1d`;
+    const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(clean + '.NS')}?range=2y&interval=1d`;
 
     try {
       const res = await this.client.get(url, { timeout: 10000 });
@@ -318,10 +288,7 @@ class VcpScreenerService {
         const l = quote.low?.[i];
         const c = quote.close?.[i];
         const v = quote.volume?.[i];
-
-        if (o == null || h == null || l == null || c == null || h <= 0 || l <= 0 || c <= 0) {
-          continue;
-        }
+        if (o == null || h == null || l == null || c == null || h <= 0 || l <= 0 || c <= 0) continue;
 
         candles.push({
           time: new Date(timestamps[i] * 1000).toISOString().split('T')[0],
@@ -334,12 +301,12 @@ class VcpScreenerService {
       }
 
       return { candles, meta: result.meta || null };
-    } catch (err) {
+    } catch (_) {
       return { candles: [], meta: null };
     }
   }
 
-  // ==================== TECHNICAL INDICATOR MATH ====================
+  // ==================== TECHNICAL INDICATORS ====================
 
   calculateEMASeries(values, period) {
     if (!values || values.length < period) return [];
@@ -349,7 +316,6 @@ class VcpScreenerService {
     for (let i = 0; i < period; i++) sum += values[i];
     let ema = sum / period;
     series[period - 1] = ema;
-
     for (let i = period; i < values.length; i++) {
       ema = (values[i] * k) + (ema * (1 - k));
       series[i] = ema;
@@ -357,27 +323,22 @@ class VcpScreenerService {
     return series;
   }
 
-  /**
-   * Wilder's ATR series (standard TradingView / Chartink ATR)
-   */
   calculateATRSeries(candles, period) {
     if (!candles || candles.length < period + 1) return [];
     const trs = new Array(candles.length).fill(null);
     trs[0] = candles[0].high - candles[0].low;
-
     for (let i = 1; i < candles.length; i++) {
-      const h = candles[i].high;
-      const l = candles[i].low;
-      const prevC = candles[i - 1].close;
-      trs[i] = Math.max(h - l, Math.abs(h - prevC), Math.abs(l - prevC));
+      trs[i] = Math.max(
+        candles[i].high - candles[i].low,
+        Math.abs(candles[i].high - candles[i - 1].close),
+        Math.abs(candles[i].low - candles[i - 1].close)
+      );
     }
-
     const atrSeries = new Array(candles.length).fill(null);
     let sum = 0;
     for (let i = 1; i <= period; i++) sum += trs[i];
     let atr = sum / period;
     atrSeries[period] = atr;
-
     for (let i = period + 1; i < candles.length; i++) {
       atr = ((atr * (period - 1)) + trs[i]) / period;
       atrSeries[i] = atr;
@@ -404,13 +365,191 @@ class VcpScreenerService {
   }
 
   /**
-   * Evaluates one stock against ALL 17 exact conditions of the NSE VCP Screener.
+   * Detects real Mark Minervini Peak-to-Trough Contraction Waves inside the last ~90 trading days.
+   * Returns wave depths like [-21.4%, -11.2%, -4.6%] -> "3T VCP"
    */
+  detectVcpWaves(candles) {
+    const winLen = Math.min(90, candles.length);
+    const win = candles.slice(-winLen);
+    if (win.length < 30) {
+      return { waves: [], tCount: 0, isContractingWaves: false, isMonotonic: false, sequenceText: 'N/A', baseHigh: win[win.length - 1]?.high || 0, pivotHigh: win[win.length - 1]?.high || 0, lastLow: win[win.length - 1]?.low || 0, lastDepthPct: 0, firstDepthPct: 0 };
+    }
+
+    // Locate the highest peak inside the base (excluding final 4 bars so there is a base after it)
+    let basePeakIdx = 0;
+    let baseHigh = -Infinity;
+    const searchEnd = Math.max(5, win.length - 4);
+    for (let i = 0; i < searchEnd; i++) {
+      if (win[i].high > baseHigh) {
+        baseHigh = win[i].high;
+        basePeakIdx = i;
+      }
+    }
+
+    // Zig-zag swing detector starting from basePeakIdx looking down first
+    const threshold = 0.028; // 2.8% minimum meaningful swing reversal
+    let direction = 'DOWN';
+    let curHigh = win[basePeakIdx].high;
+    let curHighIdx = basePeakIdx;
+    let curLow = win[basePeakIdx].low;
+    let curLowIdx = basePeakIdx;
+    const legs = [];
+
+    for (let i = basePeakIdx + 1; i < win.length; i++) {
+      const h = win[i].high;
+      const l = win[i].low;
+
+      if (direction === 'DOWN') {
+        if (l < curLow) {
+          curLow = l;
+          curLowIdx = i;
+        }
+        // Check reversal upward
+        if (curLow > 0 && (h - curLow) / curLow >= threshold && i > curLowIdx) {
+          const depthPct = ((curHigh - curLow) / curHigh) * 100;
+          if (depthPct >= 2.2) {
+            legs.push({
+              peakPrice: Number(curHigh.toFixed(2)),
+              troughPrice: Number(curLow.toFixed(2)),
+              depthPct: Number(depthPct.toFixed(2)),
+              bars: Math.max(1, curLowIdx - curHighIdx),
+              peakDate: win[curHighIdx].time,
+              troughDate: win[curLowIdx].time
+            });
+          }
+          direction = 'UP';
+          curHigh = h;
+          curHighIdx = i;
+        }
+      } else {
+        if (h > curHigh) {
+          curHigh = h;
+          curHighIdx = i;
+        }
+        // Check reversal downward
+        if (curHigh > 0 && (curHigh - l) / curHigh >= threshold && i > curHighIdx) {
+          direction = 'DOWN';
+          curLow = l;
+          curLowIdx = i;
+        }
+      }
+    }
+
+    // Capture the ongoing right-edge contraction (final pullback forming right now!)
+    const tail = win.slice(Math.max(basePeakIdx, win.length - 10));
+    const tailHigh = Math.max(...tail.map(c => c.high));
+    const tailLow = Math.min(...tail.map(c => c.low));
+    const tailRangePct = tailHigh > 0 ? Number((((tailHigh - tailLow) / tailHigh) * 100).toFixed(2)) : 0;
+
+    if (direction === 'DOWN' && curHigh > curLow) {
+      const finalDepth = Number((((curHigh - curLow) / curHigh) * 100).toFixed(2));
+      if (finalDepth >= 1.5 && (legs.length === 0 || Math.abs(finalDepth - legs[legs.length - 1].depthPct) > 0.3)) {
+        legs.push({
+          peakPrice: Number(curHigh.toFixed(2)),
+          troughPrice: Number(curLow.toFixed(2)),
+          depthPct: finalDepth,
+          bars: Math.max(1, win.length - 1 - curHighIdx),
+          peakDate: win[curHighIdx].time,
+          troughDate: win[win.length - 1].time,
+          isActive: true
+        });
+      }
+    } else if (legs.length > 0 && tailRangePct < legs[legs.length - 1].depthPct * 0.85 && tailRangePct >= 1.2) {
+      legs.push({
+        peakPrice: Number(tailHigh.toFixed(2)),
+        troughPrice: Number(tailLow.toFixed(2)),
+        depthPct: tailRangePct,
+        bars: tail.length,
+        peakDate: tail[0].time,
+        troughDate: tail[tail.length - 1].time,
+        isActive: true
+      });
+    }
+
+    // Keep up to the last 4 waves (classic 2T-4T VCP)
+    const waves = legs.slice(-4);
+    const tCount = waves.length;
+    let isContractingWaves = false;
+    let isMonotonic = false;
+
+    if (waves.length >= 2) {
+      const first = waves[0].depthPct;
+      const last = waves[waves.length - 1].depthPct;
+      isContractingWaves = last < first * 0.80 && last <= 12.0;
+
+      // Check strictly decreasing depths across waves
+      let mono = true;
+      for (let i = 1; i < waves.length; i++) {
+        if (waves[i].depthPct >= waves[i - 1].depthPct * 1.05) {
+          mono = false;
+          break;
+        }
+      }
+      isMonotonic = mono && isContractingWaves;
+    }
+
+    // Actionable pivot high = highest high of the final contraction (or last 12 bars)
+    const last12 = win.slice(-12);
+    const recentHigh12 = Math.max(...last12.map(c => c.high));
+    const lastWave = waves[waves.length - 1];
+    const pivotHigh = Number(Math.max(recentHigh12, lastWave ? lastWave.peakPrice : recentHigh12).toFixed(2));
+    const tightPivot = Number(recentHigh12.toFixed(2));
+    const lastLow = Number((lastWave && lastWave.troughPrice > 0 ? Math.min(lastWave.troughPrice, tailLow) : tailLow).toFixed(2));
+    const stopAnchor = Number(tailLow.toFixed(2));
+
+    const sequenceText = waves.length > 0
+      ? `${waves.length}T: ${waves.map(w => `-${w.depthPct.toFixed(1)}%`).join(' → ')}`
+      : 'Tight Coil';
+
+    return {
+      waves,
+      tCount,
+      isContractingWaves,
+      isMonotonic,
+      sequenceText,
+      baseHigh: Number(baseHigh.toFixed(2)),
+      pivotHigh: tightPivot,
+      basePivotHigh: pivotHigh,
+      lastLow,
+      stopAnchor,
+      firstDepthPct: waves[0]?.depthPct || 0,
+      lastDepthPct: lastWave?.depthPct || tailRangePct
+    };
+  }
+
+  /**
+   * Detects Pocket Pivot institutional accumulation inside the last 10 sessions:
+   * Any up-day whose volume exceeds the largest down-day volume in the prior 10 sessions.
+   */
+  detectPocketPivot(candles) {
+    if (!candles || candles.length < 25) return { hasPocketPivot: false, date: null, volRatio: 0 };
+    const total = candles.length;
+    for (let i = total - 1; i >= total - 10; i--) {
+      const c = candles[i];
+      const prev = candles[i - 1];
+      if (!prev || c.close <= prev.close) continue;
+      let maxDownVol = 0;
+      for (let j = i - 10; j < i; j++) {
+        if (candles[j].close < candles[j - 1].close && candles[j].volume > maxDownVol) {
+          maxDownVol = candles[j].volume;
+        }
+      }
+      if (maxDownVol > 0 && c.volume > maxDownVol) {
+        return {
+          hasPocketPivot: true,
+          date: c.time,
+          volRatio: Number((c.volume / maxDownVol).toFixed(2))
+        };
+      }
+    }
+    return { hasPocketPivot: false, date: null, volRatio: 0 };
+  }
+
+  // ==================== FULL STOCK EVALUATION ====================
+
   evaluateCandles(symbol, meta, candles, quoteInfo = null) {
     const total = candles ? candles.length : 0;
-    if (total < 225) {
-      return null;
-    }
+    if (total < 225) return null;
 
     const lastIdx = total - 1;
     const latest = candles[lastIdx];
@@ -418,14 +557,19 @@ class VcpScreenerService {
     const closes = candles.map(c => c.close);
     const volumes = candles.map(c => c.volume);
 
-    // Market Cap (in ₹ Crores)
     const marketCapCr = quoteInfo?.marketCapCr ?? null;
-
-    // Average Daily Volume (1M = 21 trading days)
     const avgVol10 = this.avg(volumes.slice(-10));
     const avgVol20 = this.avg(volumes.slice(-20));
     const avgVol1M = this.avg(volumes.slice(-21));
     const avgVol50 = this.avg(volumes.slice(-50));
+
+    // Minimum 3-day rolling average volume inside last 10 days (true volume dry-up check)
+    let min3DayVol = Infinity;
+    for (let i = total - 10; i <= total - 3; i++) {
+      const v3 = (volumes[i] + volumes[i + 1] + volumes[i + 2]) / 3;
+      if (v3 < min3DayVol) min3DayVol = v3;
+    }
+    const quietVolRatio = avgVol50 > 0 && isFinite(min3DayVol) ? Number((min3DayVol / avgVol50).toFixed(2)) : 1;
 
     // EMAs
     const ema20Series = this.calculateEMASeries(closes, 20);
@@ -439,193 +583,186 @@ class VcpScreenerService {
     const ema200 = ema200Series[lastIdx];
     const ema200Ago20 = ema200Series[lastIdx - 20];
 
-    if (ema20 == null || ema50 == null || ema150 == null || ema200 == null || ema200Ago20 == null) {
-      return null;
-    }
+    if (ema20 == null || ema50 == null || ema150 == null || ema200 == null || ema200Ago20 == null) return null;
 
-    // One Year Return (252 trading days ago, fallback to oldest available if 225..252 bars)
+    // Returns (6M & 1Y)
     const lookback1Y = Math.min(252, lastIdx);
     const close1YAgo = candles[lastIdx - lookback1Y].close;
-    const oneYearReturnPct = close1YAgo > 0 ? ((close - close1YAgo) / close1YAgo) * 100 : null;
+    const oneYearReturnPct = close1YAgo > 0 ? ((close - close1YAgo) / close1YAgo) * 100 : 0;
 
-    // 52W High (highest high over last 252 trading days, cross-checked with quote meta)
+    const lookback6M = Math.min(126, lastIdx);
+    const close6MAgo = candles[lastIdx - lookback6M].close;
+    const sixMonthReturnPct = close6MAgo > 0 ? ((close - close6MAgo) / close6MAgo) * 100 : 0;
+
+    // 52W High & 52W Low (TRUE Minervini rule uses BOTH!)
     const slice52W = candles.slice(-Math.min(252, total));
     let high52W = Math.max(...slice52W.map(c => c.high));
-    if (quoteInfo?.fiftyTwoWeekHigh && quoteInfo.fiftyTwoWeekHigh > high52W) {
-      high52W = quoteInfo.fiftyTwoWeekHigh;
-    }
-    const below52WHighPct = high52W > 0 ? ((high52W - close) / high52W) * 100 : null;
+    let low52W = Math.min(...slice52W.map(c => c.low));
+    if (quoteInfo?.fiftyTwoWeekHigh && quoteInfo.fiftyTwoWeekHigh > high52W) high52W = quoteInfo.fiftyTwoWeekHigh;
+    if (quoteInfo?.fiftyTwoWeekLow && quoteInfo.fiftyTwoWeekLow > 0 && quoteInfo.fiftyTwoWeekLow < low52W) low52W = quoteInfo.fiftyTwoWeekLow;
 
-    // ATR(14) and ATR(50)
+    const below52WHighPct = high52W > 0 ? ((high52W - close) / high52W) * 100 : 100;
+    const above52WLowPct = low52W > 0 ? ((close - low52W) / low52W) * 100 : 0;
+
+    // ATR(14) & ATR(50)
     const atr14Series = this.calculateATRSeries(candles, 14);
     const atr50Series = this.calculateATRSeries(candles, 50);
     const atr14 = atr14Series[lastIdx];
     const atr50 = atr50Series[lastIdx];
     if (atr14 == null || atr50 == null) return null;
+    const atr14CloseRatio = close > 0 ? atr14 / close : 1;
 
-    const atr14CloseRatio = close > 0 ? atr14 / close : null;
-
-    // Progressive Range Contraction
+    // Rolling Ranges
+    const range5 = this.rangeFraction(candles, 5);
     const range10 = this.rangeFraction(candles, 10);
     const range20 = this.rangeFraction(candles, 20);
     const range50 = this.rangeFraction(candles, 50);
-    const range5 = this.rangeFraction(candles, 5);
-    const range5Pct = range5 !== null ? range5 * 100 : null;
+    if (range5 == null || range10 == null || range20 == null || range50 == null) return null;
+    const range5Pct = range5 * 100;
+    const range10Pct = range10 * 100;
+    const range20Pct = range20 * 100;
+    const range50Pct = range50 * 100;
 
-    if (range10 == null || range20 == null || range50 == null || range5Pct == null) return null;
+    // Authentic Wave Detection & Pocket Pivot
+    const waveData = this.detectVcpWaves(candles);
+    const pocketPivot = this.detectPocketPivot(candles);
 
-    // Recent swing pivot (Highest High of last 10 sessions) & tight stop (Lowest Low of last 10 sessions)
-    const last10 = candles.slice(-10);
-    const pivotHigh = Math.max(...last10.map(c => c.high));
-    const contractionLow = Math.min(...last10.map(c => c.low));
-    const distanceToPivotPct = close > 0 ? ((pivotHigh - close) / close) * 100 : 0;
-    const stopLossPrice = Number((contractionLow * 0.992).toFixed(2));
-    const riskPct = pivotHigh > 0 ? Number((((pivotHigh - stopLossPrice) / pivotHigh) * 100).toFixed(2)) : 0;
+    // Tight Closes Count (how many of last 6 closes sit within 2.5% band)
+    const last6Closes = closes.slice(-6);
+    const maxC6 = Math.max(...last6Closes);
+    const minC6 = Math.min(...last6Closes);
+    const tightCloseBandPct = minC6 > 0 ? Number((((maxC6 - minC6) / minC6) * 100).toFixed(2)) : 10;
 
-    // ==================== EXACT 17 CONDITIONS ====================
-    const checks = [
-      // 1. LIQUIDITY
-      {
-        group: 'LIQUIDITY',
-        id: 'marketCap',
-        label: 'Market Cap > ₹1,000 Cr',
-        actual: marketCapCr !== null ? `₹${Math.round(marketCapCr).toLocaleString('en-IN')} Cr` : 'N/A',
-        pass: marketCapCr !== null && marketCapCr > 1000
-      },
-      {
-        group: 'LIQUIDITY',
-        id: 'avgVol1M',
-        label: 'Avg Daily Volume (1M) > 200,000',
-        actual: Math.round(avgVol1M).toLocaleString('en-IN'),
-        pass: avgVol1M > 200000
-      },
-      // 2. TREND TEMPLATE
-      {
-        group: 'TREND TEMPLATE',
-        id: 'closeGtEma50',
-        label: 'Close > EMA(50)',
-        actual: `₹${close.toFixed(2)} vs ₹${ema50.toFixed(2)}`,
-        pass: close > ema50
-      },
-      {
-        group: 'TREND TEMPLATE',
-        id: 'closeGtEma150',
-        label: 'Close > EMA(150)',
-        actual: `₹${close.toFixed(2)} vs ₹${ema150.toFixed(2)}`,
-        pass: close > ema150
-      },
-      {
-        group: 'TREND TEMPLATE',
-        id: 'closeGtEma200',
-        label: 'Close > EMA(200)',
-        actual: `₹${close.toFixed(2)} vs ₹${ema200.toFixed(2)}`,
-        pass: close > ema200
-      },
-      {
-        group: 'TREND TEMPLATE',
-        id: 'ema50GtEma150',
-        label: 'EMA(50) > EMA(150)',
-        actual: `₹${ema50.toFixed(2)} vs ₹${ema150.toFixed(2)}`,
-        pass: ema50 > ema150
-      },
-      {
-        group: 'TREND TEMPLATE',
-        id: 'ema150GtEma200',
-        label: 'EMA(150) > EMA(200)',
-        actual: `₹${ema150.toFixed(2)} vs ₹${ema200.toFixed(2)}`,
-        pass: ema150 > ema200
-      },
-      {
-        group: 'TREND TEMPLATE',
-        id: 'ema200Rising',
-        label: 'EMA(200) > EMA(200, 20d ago)',
-        actual: `₹${ema200.toFixed(2)} vs ₹${ema200Ago20.toFixed(2)}`,
-        pass: ema200 > ema200Ago20
-      },
-      {
-        group: 'TREND TEMPLATE',
-        id: 'oneYearReturn',
-        label: 'One Year Return > 20%',
-        actual: `${oneYearReturnPct !== null ? (oneYearReturnPct >= 0 ? '+' : '') + oneYearReturnPct.toFixed(2) : 'N/A'}%`,
-        pass: oneYearReturnPct !== null && oneYearReturnPct > 20
-      },
-      {
-        group: 'TREND TEMPLATE',
-        id: 'below52WHigh',
-        label: 'Below 52W High % < 15%',
-        actual: `${below52WHighPct !== null ? below52WHighPct.toFixed(2) : 'N/A'}%`,
-        pass: below52WHighPct !== null && below52WHighPct < 15
-      },
-      // 3. VOLATILITY CONTRACTION
-      {
-        group: 'VOLATILITY CONTRACTION',
-        id: 'atr14Ratio',
-        label: 'ATR(14) / Close < 0.05',
-        actual: atr14CloseRatio.toFixed(4),
-        pass: atr14CloseRatio < 0.05
-      },
-      {
-        group: 'VOLATILITY CONTRACTION',
-        id: 'atr14LtAtr50',
-        label: 'ATR(14) < ATR(50)',
-        actual: `${atr14.toFixed(2)} vs ${atr50.toFixed(2)}`,
-        pass: atr14 < atr50
-      },
-      // 4. PROGRESSIVE RANGE CONTRACTION
-      {
-        group: 'PROGRESSIVE RANGE CONTRACTION',
-        id: 'range10Lt20',
-        label: 'Range10 < Range20',
-        actual: `${(range10 * 100).toFixed(2)}% vs ${(range20 * 100).toFixed(2)}%`,
-        pass: range10 < range20
-      },
-      {
-        group: 'PROGRESSIVE RANGE CONTRACTION',
-        id: 'range20Lt50',
-        label: 'Range20 < Range50',
-        actual: `${(range20 * 100).toFixed(2)}% vs ${(range50 * 100).toFixed(2)}%`,
-        pass: range20 < range50
-      },
-      // 5. VOLUME DRY-UP
-      {
-        group: 'VOLUME DRY-UP',
-        id: 'avgVol10Lt20',
-        label: 'Avg Volume(10) < Avg Volume(20)',
-        actual: `${Math.round(avgVol10).toLocaleString('en-IN')} vs ${Math.round(avgVol20).toLocaleString('en-IN')}`,
-        pass: avgVol10 < avgVol20
-      },
-      {
-        group: 'VOLUME DRY-UP',
-        id: 'avgVol10Lt50',
-        label: 'Avg Volume(10) < Avg Volume(50)',
-        actual: `${Math.round(avgVol10).toLocaleString('en-IN')} vs ${Math.round(avgVol50).toLocaleString('en-IN')}`,
-        pass: avgVol10 < avgVol50
-      },
-      // 6. PRICE TIGHTNESS
-      {
-        group: 'PRICE TIGHTNESS',
-        id: 'range5Pct',
-        label: '5 Day Range % < 5%',
-        actual: `${range5Pct.toFixed(2)}%`,
-        pass: range5Pct < 5
-      },
-      {
-        group: 'PRICE TIGHTNESS',
-        id: 'closeGtEma20',
-        label: 'Close > EMA(20)',
-        actual: `₹${close.toFixed(2)} vs ₹${ema20.toFixed(2)}`,
-        pass: close > ema20
-      }
+    // Actionable Breakout Levels
+    const pivotHigh = waveData.pivotHigh;
+    const distanceToPivotPct = close > 0 ? Number((((pivotHigh - close) / close) * 100).toFixed(2)) : 0;
+    const contractionLow = waveData.stopAnchor;
+    const suggestedStopLoss = Number((contractionLow * 0.992).toFixed(2));
+    const riskPerShare = Math.max(0.05, pivotHigh - suggestedStopLoss);
+    const riskPct = pivotHigh > 0 ? Number(((riskPerShare / pivotHigh) * 100).toFixed(2)) : 0;
+    const target2R = Number((pivotHigh + riskPerShare * 2).toFixed(2));
+    const target3R = Number((pivotHigh + riskPerShare * 3).toFixed(2));
+
+    // ==================== 1. ORIGINAL STRICT 18/18 SCRIPT CHECKS ====================
+    const strictChecks = [
+      { group: 'LIQUIDITY', label: 'Market Cap > ₹1,000 Cr', actual: marketCapCr !== null ? `₹${Math.round(marketCapCr).toLocaleString('en-IN')} Cr` : 'N/A', pass: marketCapCr !== null && marketCapCr > 1000 },
+      { group: 'LIQUIDITY', label: 'Avg Daily Volume (1M) > 200,000', actual: Math.round(avgVol1M).toLocaleString('en-IN'), pass: avgVol1M > 200000 },
+      { group: 'TREND TEMPLATE', label: 'Close > EMA(50)', actual: `₹${close.toFixed(1)} vs ₹${ema50.toFixed(1)}`, pass: close > ema50 },
+      { group: 'TREND TEMPLATE', label: 'Close > EMA(150)', actual: `₹${close.toFixed(1)} vs ₹${ema150.toFixed(1)}`, pass: close > ema150 },
+      { group: 'TREND TEMPLATE', label: 'Close > EMA(200)', actual: `₹${close.toFixed(1)} vs ₹${ema200.toFixed(1)}`, pass: close > ema200 },
+      { group: 'TREND TEMPLATE', label: 'EMA(50) > EMA(150)', actual: `₹${ema50.toFixed(1)} vs ₹${ema150.toFixed(1)}`, pass: ema50 > ema150 },
+      { group: 'TREND TEMPLATE', label: 'EMA(150) > EMA(200)', actual: `₹${ema150.toFixed(1)} vs ₹${ema200.toFixed(1)}`, pass: ema150 > ema200 },
+      { group: 'TREND TEMPLATE', label: 'EMA(200) > EMA(200, 20d ago)', actual: `₹${ema200.toFixed(1)} vs ₹${ema200Ago20.toFixed(1)}`, pass: ema200 > ema200Ago20 },
+      { group: 'TREND TEMPLATE', label: 'One Year Return > 20%', actual: `${oneYearReturnPct >= 0 ? '+' : ''}${oneYearReturnPct.toFixed(1)}%`, pass: oneYearReturnPct > 20 },
+      { group: 'TREND TEMPLATE', label: 'Below 52W High % < 15%', actual: `${below52WHighPct.toFixed(1)}%`, pass: below52WHighPct < 15 },
+      { group: 'VOLATILITY CONTRACTION', label: 'ATR(14) / Close < 0.05', actual: atr14CloseRatio.toFixed(4), pass: atr14CloseRatio < 0.05 },
+      { group: 'VOLATILITY CONTRACTION', label: 'ATR(14) < ATR(50)', actual: `${atr14.toFixed(2)} vs ${atr50.toFixed(2)}`, pass: atr14 < atr50 },
+      { group: 'RANGE CONTRACTION', label: 'Range10 < Range20', actual: `${range10Pct.toFixed(1)}% vs ${range20Pct.toFixed(1)}%`, pass: range10 < range20 },
+      { group: 'RANGE CONTRACTION', label: 'Range20 < Range50', actual: `${range20Pct.toFixed(1)}% vs ${range50Pct.toFixed(1)}%`, pass: range20 < range50 },
+      { group: 'VOLUME DRY-UP', label: 'Avg Volume(10) < Avg Volume(20)', actual: `${Math.round(avgVol10/1000)}k vs ${Math.round(avgVol20/1000)}k`, pass: avgVol10 < avgVol20 },
+      { group: 'VOLUME DRY-UP', label: 'Avg Volume(10) < Avg Volume(50)', actual: `${Math.round(avgVol10/1000)}k vs ${Math.round(avgVol50/1000)}k`, pass: avgVol10 < avgVol50 },
+      { group: 'PRICE TIGHTNESS', label: '5 Day Range % < 5%', actual: `${range5Pct.toFixed(2)}%`, pass: range5Pct < 5 },
+      { group: 'PRICE TIGHTNESS', label: 'Close > EMA(20)', actual: `₹${close.toFixed(1)} vs ₹${ema20.toFixed(1)}`, pass: close > ema20 }
+    ];
+    const strictPassed = strictChecks.filter(c => c.pass).length;
+    const strictScriptPass = strictPassed === strictChecks.length;
+
+    // ==================== 2. AUTHENTIC MARK MINERVINI VCP CHECKS & SCORE ====================
+    const liqOk = (marketCapCr === null || marketCapCr > 1000) && avgVol1M > 150000;
+    const trendStage2Ok =
+      close > ema200 &&
+      close > ema150 &&
+      ema150 > ema200 &&
+      ema50 > ema200 &&
+      ema200 >= ema200Ago20 * 0.998 &&
+      above52WLowPct >= 25 &&
+      below52WHighPct <= 25 &&
+      close >= ema50 * 0.97;
+
+    const rollingContractOk = range10 < range50 * 0.72 && range10Pct <= 14 && range5Pct <= 8.5;
+    const waveContractOk = waveData.isContractingWaves && waveData.lastDepthPct <= 11.5;
+    const volatilityOk = atr14CloseRatio <= 0.055 && (waveContractOk || rollingContractOk);
+    const hasVolDryUp = avgVol10 < avgVol50 || avgVol10 < avgVol20 || quietVolRatio <= 0.65;
+
+    // Minervini checklist (for transparent display inside cards)
+    const minerviniChecks = [
+      { label: 'Liquidity (MCap > ₹1,000 Cr & Vol > 150k)', actual: `₹${marketCapCr !== null ? Math.round(marketCapCr).toLocaleString('en-IN') : 'N/A'} Cr | ${Math.round(avgVol1M/1000)}k`, pass: liqOk },
+      { label: 'Close > EMA(150) & EMA(200)', actual: `₹${close.toFixed(1)} > ₹${ema150.toFixed(1)} / ₹${ema200.toFixed(1)}`, pass: close > ema150 && close > ema200 },
+      { label: 'EMA(50) > EMA(200) & EMA(150) > EMA(200)', actual: `${ema50.toFixed(0)} / ${ema150.toFixed(0)} / ${ema200.toFixed(0)}`, pass: ema50 > ema200 && ema150 > ema200 },
+      { label: 'EMA(200) Rising (20d)', actual: `${ema200 >= ema200Ago20 ? '+' : ''}${(((ema200 - ema200Ago20) / ema200Ago20) * 100).toFixed(2)}%`, pass: ema200 >= ema200Ago20 * 0.998 },
+      { label: '≥ 25% Above 52W Low (Minervini)', actual: `+${above52WLowPct.toFixed(1)}%`, pass: above52WLowPct >= 25 },
+      { label: 'Within 25% of 52W High (Minervini)', actual: `-${below52WHighPct.toFixed(1)}%`, pass: below52WHighPct <= 25 },
+      { label: 'Holding 50 EMA (or ≤3% undercut)', actual: `${(((close - ema50) / ema50) * 100).toFixed(1)}% vs EMA50`, pass: close >= ema50 * 0.97 },
+      { label: 'Volatility Contained (ATR14/Close ≤ 5.5%)', actual: `${(atr14CloseRatio * 100).toFixed(2)}%`, pass: atr14CloseRatio <= 0.055 },
+      { label: 'VCP Contraction (Waves OR R10/R50)', actual: `${waveData.sequenceText} | R10/50=${(range10 / range50).toFixed(2)}`, pass: waveContractOk || rollingContractOk },
+      { label: 'Volume Dry-Up (Vol10/50 or 3D Quiet)', actual: `10/50=${(avgVol10 / avgVol50).toFixed(2)}x | 3D=${quietVolRatio}x`, pass: hasVolDryUp },
+      { label: 'Final Tightness (5D ≤ 8.5%)', actual: `${range5Pct.toFixed(2)}% (6D Close Band: ${tightCloseBandPct}%)`, pass: range5Pct <= 8.5 },
+      { label: 'Pocket Pivot Accumulation (Bonus)', actual: pocketPivot.hasPocketPivot ? `Yes (${pocketPivot.volRatio}x on ${pocketPivot.date})` : 'None in 10d', pass: pocketPivot.hasPocketPivot }
     ];
 
-    const totalChecks = checks.length; // 18 exact boolean assertions
-    const passedChecks = checks.filter(c => c.pass).length;
-    const failedChecks = checks.filter(c => !c.pass);
-    const qualifies = passedChecks === totalChecks;
+    // 0-100 VCP Quality Score
+    let score = 0;
+    // Trend (25)
+    if (close > ema50) score += 6;
+    if (ema50 > ema150) score += 5;
+    if (ema200 > ema200Ago20) score += 4;
+    if (below52WHighPct <= 15) score += 6;
+    else if (below52WHighPct <= 20) score += 3;
+    if (oneYearReturnPct >= 20) score += 4;
+    else if (sixMonthReturnPct >= 15) score += 3;
+    else if (oneYearReturnPct >= 10) score += 2;
 
-    // Tightness / Contraction quality score for sorting candidates
-    const contractionDepthRatio = range50 > 0 ? Number((range10 / range50).toFixed(2)) : 1;
-    const volDryUpRatio = avgVol50 > 0 ? Number((avgVol10 / avgVol50).toFixed(2)) : 1;
+    // Contraction Structure (30)
+    if (waveData.isContractingWaves) score += 10;
+    else if (rollingContractOk) score += 6;
+    if (waveData.isMonotonic) score += 6;
+    if (waveData.tCount >= 3 && waveData.isContractingWaves) score += 4;
+    if (range10 < range20 && range20 < range50) score += 5;
+    else if (range10 < range50 * 0.65) score += 3;
+    if (atr14 < atr50) score += 5;
+    else if (atr14 / atr50 <= 1.08) score += 2;
+
+    // Volume Dry-Up & Accumulation (20)
+    if (avgVol10 < avgVol50) score += 7;
+    if (avgVol10 < avgVol20) score += 5;
+    if (quietVolRatio <= 0.65) score += 4;
+    if (pocketPivot.hasPocketPivot) score += 4;
+
+    // Tightness & Pivot Readiness (25)
+    if (range5Pct < 5) score += 10;
+    else if (range5Pct <= 7) score += 6;
+    else if (range5Pct <= 9) score += 3;
+    if (close > ema20) score += 6;
+    else if (close >= ema20 * 0.985) score += 3;
+    if (distanceToPivotPct <= 4) score += 5;
+    else if (distanceToPivotPct <= 7) score += 3;
+    if (riskPct <= 6) score += 4;
+    else if (riskPct <= 8.5) score += 2;
+
+    score = Math.min(100, Math.round(score));
+
+    // Classify authentic VCP Tier
+    const isVcpCandidate = liqOk && trendStage2Ok && volatilityOk && score >= 58;
+    let tier = 'NONE';
+    let tierLabel = 'Not Qualifying';
+    let tierColor = '#64748b';
+
+    if (isVcpCandidate) {
+      if (score >= 80 && range5Pct <= 7.0) {
+        tier = 'A_PLUS';
+        tierLabel = '🏆 A+ PRIME VCP';
+        tierColor = '#10b981';
+      } else if (score >= 68 && distanceToPivotPct <= 6.5) {
+        tier = 'READY';
+        tierLabel = '⚡ READY TO BREAKOUT';
+        tierColor = '#06b6d4';
+      } else {
+        tier = 'FORMING';
+        tierLabel = '🌀 FORMING VCP';
+        tierColor = '#a78bfa';
+      }
+    }
+
     const prevClose = total >= 2 ? candles[lastIdx - 1].close : close;
     const dayChangePct = prevClose > 0 ? Number((((close - prevClose) / prevClose) * 100).toFixed(2)) : 0;
 
@@ -634,11 +771,25 @@ class VcpScreenerService {
       name: quoteInfo?.name || meta?.name || symbol,
       industry: meta?.industry || 'NSE Equity',
       asOfDate: latest.time,
-      qualifies,
-      passedChecks,
-      totalChecks,
-      failedLabels: failedChecks.map(f => f.label),
-      checks,
+
+      // Authentic VCP fields
+      isVcpCandidate,
+      vcpScore: score,
+      tier,
+      tierLabel,
+      tierColor,
+      waves: waveData,
+      pocketPivot,
+      minerviniChecks,
+
+      // Original Strict 18/18 Script fields (preserved!)
+      qualifies: strictScriptPass,
+      strictScriptPass,
+      passedChecks: strictPassed,
+      totalChecks: strictChecks.length,
+      failedLabels: strictChecks.filter(c => !c.pass).map(f => f.label),
+      checks: strictChecks,
+
       metrics: {
         close: Number(close.toFixed(2)),
         dayChangePct,
@@ -647,31 +798,38 @@ class VcpScreenerService {
         avgVol10: Math.round(avgVol10),
         avgVol20: Math.round(avgVol20),
         avgVol50: Math.round(avgVol50),
-        volDryUpRatio,
+        volDryUpPct: avgVol50 > 0 ? Number((((avgVol10 - avgVol50) / avgVol50) * 100).toFixed(1)) : 0,
+        quietVolRatio,
         ema20: Number(ema20.toFixed(2)),
         ema50: Number(ema50.toFixed(2)),
         ema150: Number(ema150.toFixed(2)),
         ema200: Number(ema200.toFixed(2)),
         ema200Ago20: Number(ema200Ago20.toFixed(2)),
-        oneYearReturnPct: oneYearReturnPct !== null ? Number(oneYearReturnPct.toFixed(2)) : null,
+        oneYearReturnPct: Number(oneYearReturnPct.toFixed(2)),
+        sixMonthReturnPct: Number(sixMonthReturnPct.toFixed(2)),
         high52W: Number(high52W.toFixed(2)),
-        below52WHighPct: below52WHighPct !== null ? Number(below52WHighPct.toFixed(2)) : null,
+        low52W: Number(low52W.toFixed(2)),
+        below52WHighPct: Number(below52WHighPct.toFixed(2)),
+        above52WLowPct: Number(above52WLowPct.toFixed(2)),
         atr14: Number(atr14.toFixed(2)),
         atr50: Number(atr50.toFixed(2)),
         atr14ClosePct: Number((atr14CloseRatio * 100).toFixed(2)),
         atr14CloseRatio: Number(atr14CloseRatio.toFixed(4)),
         range5Pct: Number(range5Pct.toFixed(2)),
-        range10Pct: Number((range10 * 100).toFixed(2)),
-        range20Pct: Number((range20 * 100).toFixed(2)),
-        range50Pct: Number((range50 * 100).toFixed(2)),
-        contractionDepthRatio
+        range10Pct: Number(range10Pct.toFixed(2)),
+        range20Pct: Number(range20Pct.toFixed(2)),
+        range50Pct: Number(range50Pct.toFixed(2)),
+        tightCloseBandPct,
+        contractionRatio: Number((range10 / range50).toFixed(2))
       },
       levels: {
-        pivotHigh: Number(pivotHigh.toFixed(2)),
-        distanceToPivotPct: Number(distanceToPivotPct.toFixed(2)),
-        contractionLow: Number(contractionLow.toFixed(2)),
-        suggestedStopLoss: stopLossPrice,
-        riskPct
+        pivotHigh,
+        distanceToPivotPct,
+        contractionLow,
+        suggestedStopLoss,
+        riskPct,
+        target2R,
+        target3R
       }
     };
   }
@@ -681,33 +839,30 @@ class VcpScreenerService {
   async mapWithConcurrency(items, concurrency, fn) {
     const results = new Array(items.length);
     let idx = 0;
-
     async function worker() {
       while (idx < items.length) {
         const current = idx++;
         try {
           results[current] = await fn(items[current], current);
-        } catch (err) {
+        } catch (_) {
           results[current] = null;
         }
       }
     }
-
     const workers = [];
-    const count = Math.min(concurrency, items.length);
-    for (let i = 0; i < count; i++) workers.push(worker());
+    for (let i = 0; i < Math.min(concurrency, items.length); i++) workers.push(worker());
     await Promise.all(workers);
     return results;
   }
 
   // ==================== MAIN SCAN ORCHESTRATOR ====================
 
-  startScan(universeKey = 'NIFTY500') {
+  startScan(universeKey = 'NIFTYTOTAL') {
     if (this.scanState.isScanning) {
       return { started: false, status: this.getStatus(), message: 'A VCP scan is already running.' };
     }
 
-    const normalized = this.UNIVERSE_URLS[universeKey] ? universeKey : 'NIFTY500';
+    const normalized = this.UNIVERSE_URLS[universeKey] ? universeKey : 'NIFTYTOTAL';
     this.scanState = {
       isScanning: true,
       universe: normalized,
@@ -716,11 +871,11 @@ class VcpScreenerService {
       processed: 0,
       total: 0,
       candidatesFound: 0,
+      strictFound: 0,
       startedAt: new Date().toISOString(),
       error: null
     };
 
-    // Fire and forget async scan so UI polls live progress smoothly
     this._runScan(normalized).catch(err => {
       console.error('[VCPScreener] Fatal scan error:', err.message);
       this.scanState.isScanning = false;
@@ -738,12 +893,11 @@ class VcpScreenerService {
 
     this.scanState.phase = 'QUOTES';
     this.scanState.total = list.length;
-    this.scanState.message = `Fetching live Market Cap & 52W High for ${list.length} NSE stocks...`;
+    this.scanState.message = `Fetching live Market Cap & 52W Range for ${list.length} NSE stocks...`;
 
-    const symbols = list.map(item => item.symbol);
-    const quoteMap = await this.fetchBatchQuotesWithMarketCap(symbols);
+    const quoteMap = await this.fetchBatchQuotesWithMarketCap(list.map(i => i.symbol));
 
-    // Pre-filter out stocks that definitely fail Market Cap > ₹1,000 Cr (saves HTTP calls)
+    // Pre-filter stocks that clearly fail Market Cap > ₹1,000 Cr
     const eligible = [];
     let skippedLowMcap = 0;
     for (const item of list) {
@@ -758,63 +912,62 @@ class VcpScreenerService {
     this.scanState.phase = 'CANDLES';
     this.scanState.total = eligible.length;
     this.scanState.processed = 0;
-    this.scanState.message = `Evaluating all 18 VCP conditions on ${eligible.length} stocks (Market Cap > ₹1,000 Cr)...`;
+    this.scanState.message = `Scanning ${eligible.length} NSE stocks for Mark Minervini VCP contractions...`;
 
-    const candidates = [];
+    const vcpSetups = [];
+    const strictCandidates = [];
     const nearMisses = [];
     let evaluatedCount = 0;
     let insufficientDataCount = 0;
 
-    await this.mapWithConcurrency(eligible, 12, async (item) => {
+    await this.mapWithConcurrency(eligible, 14, async (item) => {
       try {
         const { candles } = await this.fetchDailyCandles(item.symbol);
         if (!candles || candles.length < 225) {
           insufficientDataCount++;
         } else {
-          const quoteInfo = quoteMap.get(item.symbol) || null;
-          const result = this.evaluateCandles(item.symbol, item, candles, quoteInfo);
-          if (result) {
-            evaluatedCount++;
-            if (result.qualifies) {
-              candidates.push(result);
-            } else if (result.passedChecks >= result.totalChecks - 2) {
-              nearMisses.push(result);
-            }
-          } else {
+          const result = this.evaluateCandles(item.symbol, item, candles, quoteMap.get(item.symbol) || null);
+          if (!result) {
             insufficientDataCount++;
+          } else {
+            evaluatedCount++;
+            if (result.strictScriptPass) strictCandidates.push(result);
+            if (result.isVcpCandidate) vcpSetups.push(result);
+            else if (result.passedChecks >= result.totalChecks - 3) nearMisses.push(result);
           }
         }
-      } catch (err) {
+      } catch (_) {
         insufficientDataCount++;
       } finally {
         this.scanState.processed++;
-        this.scanState.candidatesFound = candidates.length;
-        if (this.scanState.processed % 15 === 0 || this.scanState.processed === eligible.length) {
-          this.scanState.message = `Scanning ${this.scanState.processed} / ${eligible.length} stocks • ${candidates.length} VCP matches`;
+        this.scanState.candidatesFound = vcpSetups.length;
+        this.scanState.strictFound = strictCandidates.length;
+        if (this.scanState.processed % 25 === 0 || this.scanState.processed === eligible.length) {
+          this.scanState.message = `Scanning ${this.scanState.processed} / ${eligible.length} • ${vcpSetups.length} VCP setups found (${strictCandidates.length} exact 18/18)`;
         }
       }
     });
 
-    // Sort strict candidates by tightest 5-day range % then closest to pivot high
-    candidates.sort((a, b) => {
-      if (a.metrics.range5Pct !== b.metrics.range5Pct) {
-        return a.metrics.range5Pct - b.metrics.range5Pct;
-      }
-      return a.metrics.contractionDepthRatio - b.metrics.contractionDepthRatio;
+    // Sort VCP setups: A+ Prime first, then score DESC, then tightest risk % ASC
+    const tierOrder = { A_PLUS: 0, READY: 1, FORMING: 2, NONE: 3 };
+    vcpSetups.sort((a, b) => {
+      if (tierOrder[a.tier] !== tierOrder[b.tier]) return tierOrder[a.tier] - tierOrder[b.tier];
+      if (b.vcpScore !== a.vcpScore) return b.vcpScore - a.vcpScore;
+      return a.levels.riskPct - b.levels.riskPct;
     });
 
-    // Sort near misses by passedChecks DESC, then tightest 5-day range %
+    strictCandidates.sort((a, b) => b.vcpScore - a.vcpScore);
     nearMisses.sort((a, b) => {
       if (b.passedChecks !== a.passedChecks) return b.passedChecks - a.passedChecks;
-      return a.metrics.range5Pct - b.metrics.range5Pct;
+      return b.vcpScore - a.vcpScore;
     });
 
     const elapsedSec = Number(((Date.now() - startedMs) / 1000).toFixed(1));
-    const latestAsOfDate = candidates[0]?.asOfDate || nearMisses[0]?.asOfDate || null;
+    const asOfDate = vcpSetups[0]?.asOfDate || strictCandidates[0]?.asOfDate || null;
 
     const payload = {
       scanTime: new Date().toISOString(),
-      asOfDate: latestAsOfDate,
+      asOfDate,
       universe: key,
       universeSource: source,
       elapsedSec,
@@ -823,11 +976,17 @@ class VcpScreenerService {
         skippedLowMcap,
         evaluated: evaluatedCount,
         insufficientData: insufficientDataCount,
-        candidatesCount: candidates.length,
+        totalVcpCount: vcpSetups.length,
+        aPlusCount: vcpSetups.filter(s => s.tier === 'A_PLUS').length,
+        readyCount: vcpSetups.filter(s => s.tier === 'READY').length,
+        formingCount: vcpSetups.filter(s => s.tier === 'FORMING').length,
+        strictCount: strictCandidates.length,
+        pocketPivotCount: vcpSetups.filter(s => s.pocketPivot?.hasPocketPivot).length,
         nearMissesCount: nearMisses.length
       },
-      candidates,
-      nearMisses: nearMisses.slice(0, 60) // Cap near-miss list for fast payload
+      vcpSetups,
+      candidates: strictCandidates, // backwards compatibility
+      nearMisses: nearMisses.slice(0, 60)
     };
 
     this.lastResult = payload;
@@ -837,22 +996,20 @@ class VcpScreenerService {
       isScanning: false,
       universe: key,
       phase: 'DONE',
-      message: `Scan complete in ${elapsedSec}s: ${candidates.length} exact VCP candidates (${nearMisses.length} near misses).`,
+      message: `Done in ${elapsedSec}s: ${vcpSetups.length} VCP setups (${payload.stats.aPlusCount} A+ Prime, ${payload.stats.readyCount} Ready, ${payload.stats.formingCount} Forming • ${strictCandidates.length} exact 18/18)!`,
       processed: eligible.length,
       total: eligible.length,
-      candidatesFound: candidates.length,
+      candidatesFound: vcpSetups.length,
+      strictFound: strictCandidates.length,
       startedAt: this.scanState.startedAt,
       finishedAt: new Date().toISOString(),
       error: null
     };
 
-    console.log(`[VCPScreener] ✅ Done (${key}) in ${elapsedSec}s | Evaluated: ${evaluatedCount} | Candidates: ${candidates.length} | Near Misses: ${nearMisses.length}`);
+    console.log(`[VCPScreener] ✅ ${key} in ${elapsedSec}s | Evaluated: ${evaluatedCount} | VCP: ${vcpSetups.length} (A+: ${payload.stats.aPlusCount}, Ready: ${payload.stats.readyCount}, Forming: ${payload.stats.formingCount}) | Strict 18/18: ${strictCandidates.length}`);
     return payload;
   }
 
-  /**
-   * Check ANY single NSE symbol against all 18 VCP conditions.
-   */
   async checkSingleStock(symbol) {
     const clean = (symbol || '').toUpperCase().replace(/\.NS|\.BO$/i, '').trim();
     if (!clean) throw new Error('Stock symbol is required');
@@ -863,15 +1020,12 @@ class VcpScreenerService {
     ]);
 
     if (!candlePack.candles || candlePack.candles.length < 225) {
-      throw new Error(`Insufficient daily history for ${clean} (need at least 225 daily bars for EMA 200 & 1Y return).`);
+      throw new Error(`Insufficient daily history for ${clean} (need at least 225 daily bars for EMA 200 & 52W range).`);
     }
 
     const quoteInfo = quoteMap.get(clean) || null;
     const evaluation = this.evaluateCandles(clean, { name: quoteInfo?.name || clean, industry: 'NSE Equity' }, candlePack.candles, quoteInfo);
-    if (!evaluation) {
-      throw new Error(`Could not compute VCP indicators for ${clean}.`);
-    }
-
+    if (!evaluation) throw new Error(`Could not compute VCP indicators for ${clean}.`);
     return evaluation;
   }
 }

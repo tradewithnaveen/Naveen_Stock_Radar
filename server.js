@@ -458,7 +458,7 @@ app.get('/api/vcp/status', (req, res) => {
 app.post('/api/vcp/scan', (req, res) => {
   try {
     const { universe } = req.body || {};
-    const started = vcpScreenerService.startScan(universe || 'NIFTY500');
+    const started = vcpScreenerService.startScan(universe || 'NIFTYTOTAL');
     res.json(started);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -500,9 +500,9 @@ app.post('/api/vcp/add-to-radar', async (req, res) => {
       symbol: stock.symbol.toUpperCase(),
       exchange: 'NSE',
       name: stock.name || stock.symbol,
-      pattern: 'VCP (Strict 18/18 Screener)',
+      pattern: `${stock.tierLabel || 'VCP'} (${stock.waves?.sequenceText || 'Contraction'})`,
       timeframe: 'Daily',
-      technicalNotes: `[NSE VCP Screener] Passed ${stock.passedChecks}/${stock.totalChecks} rules | MCap: ₹${stock.metrics?.marketCapCr?.toLocaleString('en-IN') || 'N/A'} Cr | 1Y Ret: +${stock.metrics?.oneYearReturnPct}% | 5D Range: ${stock.metrics?.range5Pct}% | R10/R20/R50: ${stock.metrics?.range10Pct}%/${stock.metrics?.range20Pct}%/${stock.metrics?.range50Pct}% | Pivot: ₹${pivot} | SL: ₹${sl}`,
+      technicalNotes: `[Minervini VCP Scanner] Score: ${stock.vcpScore}/100 (${stock.tier}) | Waves: ${stock.waves?.sequenceText || 'N/A'} | Strict Script: ${stock.passedChecks}/${stock.totalChecks} | MCap: ₹${stock.metrics?.marketCapCr?.toLocaleString('en-IN') || 'N/A'} Cr | +${stock.metrics?.above52WLowPct}% off 52W Low | -${stock.metrics?.below52WHighPct}% from 52W High | Pivot: ₹${pivot} | SL: ₹${sl} (-${stock.levels?.riskPct}%)`,
       triggerPrice: pivot,
       alertCondition: 'crosses_above',
       targetPrice: target,

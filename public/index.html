@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=3.8">
+  <link rel="stylesheet" href="/css/styles.css?v=3.9">
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 
@@ -93,7 +93,7 @@
         <button class="nav-tab-pill" id="tabBtnVcp">
           <i class="fa-solid fa-compress" style="color: #a78bfa;"></i> VCP
           <span class="badge-new-glow"
-            style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #8b5cf6, #6d28d9); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">18 RULES</span>
+            style="margin-left:6px; font-size:10px; padding:2px 7px; background:linear-gradient(135deg, #8b5cf6, #6d28d9); color:#fff; border-radius:10px; font-weight:800; letter-spacing:0.3px;">MINERVINI</span>
         </button>
         <button class="nav-tab-pill" id="tabBtnRegimeSectors">
           <i class="fa-solid fa-traffic-light"></i> Market Regime & Sectors
@@ -641,13 +641,13 @@
         </div>
       </div>
 
-      <!-- SECTION 8: NSE VCP STOCK SCREENER (DAILY TIMEFRAME) -->
+      <!-- SECTION 8: MARK MINERVINI VCP STOCK SCREENER (DAILY TIMEFRAME) -->
       <div id="vcpView" style="display:none;">
         <div class="swing-page-header">
           <div class="swing-header-info">
             <div class="swing-title-row">
               <h2 class="section-title">
-                <i class="fa-solid fa-compress" style="color:#8b5cf6;"></i> VCP — NSE Stock Screener
+                <i class="fa-solid fa-compress" style="color:#8b5cf6;"></i> VCP — Mark Minervini Scanner
               </h2>
               <span class="swing-badge-count" id="vcpMatchesBadge" style="background:rgba(139,92,246,0.15); color:#a78bfa; border-color:rgba(139,92,246,0.35);">Click Scan to Run</span>
               <span class="swing-badge-auto" id="vcpLastScanBadge">
@@ -655,12 +655,15 @@
               </span>
             </div>
             <p class="section-desc">
-              Strict <b>Daily Timeframe NSE Volatility Contraction Pattern (VCP)</b> screener evaluating all <b>6 blocks / 18 exact rules</b>: Liquidity, Stage-2 Trend Template, ATR Contraction, Progressive Range Contraction (R10 &lt; R20 &lt; R50), Volume Dry-Up &amp; 5-Day Price Tightness.
+              Scans up to <b>751 official NSE stocks</b> (Large, Mid, Small &amp; Microcap) using the <b>true Mark Minervini VCP methodology</b>: Stage-2 Trend Template (&ge;25% above 52W low, &le;25% off 52W high), real peak-to-trough contraction waves (<b>2T/3T/4T</b>), volume dry-up &amp; pocket pivot accumulation — plus your original <b>18/18 strict script</b> filter preserved!
             </p>
           </div>
           <div class="swing-header-actions" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <select id="vcpUniverseSelect" class="vcp-universe-select" title="Choose NSE stock universe to scan">
-              <option value="NIFTY500" selected>NIFTY 500 (500 NSE Stocks)</option>
+              <option value="NIFTYTOTAL" selected>NIFTY TOTAL MARKET (751 Stocks)</option>
+              <option value="NIFTY500">NIFTY 500 (500 NSE Stocks)</option>
+              <option value="NIFTYMIDCAP150">NIFTY MIDCAP 150</option>
+              <option value="NIFTYSMALLCAP250">NIFTY SMALLCAP 250</option>
               <option value="NIFTY200">NIFTY 200 (200 Large/Mid Caps)</option>
               <option value="NIFTY100">NIFTY 100 (100 Bluechips)</option>
               <option value="NIFTY50">NIFTY 50 (50 Leaders)</option>
@@ -682,13 +685,13 @@
           </div>
         </div>
 
-        <!-- Custom Single-Stock VCP 18-Rule Checker -->
+        <!-- Custom Single-Stock VCP Checker -->
         <div class="swing-manual-lookup-card">
           <div class="lookup-input-wrapper">
             <i class="fa-solid fa-magnifying-glass-chart lookup-icon" style="color:#8b5cf6;"></i>
-            <input type="text" id="inputCustomVcpSymbol" placeholder="Check ANY NSE stock (e.g. TRENT, BEL, DIXON, RELIANCE, HAL) against all 18 VCP conditions..." uppercase>
+            <input type="text" id="inputCustomVcpSymbol" placeholder="Analyze ANY NSE stock (e.g. APOLLOHOSP, BEL, TRENT, DIXON, KAYNES) for Minervini VCP Score + Waves + 18-Rule Check..." uppercase>
             <button class="btn btn-secondary" id="btnCheckCustomVcp">
-              <i class="fa-solid fa-list-check"></i> Check 18 VCP Rules
+              <i class="fa-solid fa-list-check"></i> Check VCP Setup
             </button>
           </div>
           <div id="customVcpResultArea" style="display:none; margin-top:14px;"></div>
@@ -697,76 +700,73 @@
         <!-- Scan Stats Summary Banner -->
         <div class="swing-backtest-banner" style="border-left-color:#8b5cf6;">
           <div class="sb-stat-box">
-            <span class="sb-label">UNIVERSE SCANNED</span>
-            <span class="sb-value" id="vcpStatUniverse">--</span>
-            <span class="sb-sub" id="vcpStatUniverseSub">NSE Official Constituents</span>
+            <span class="sb-label">TOTAL VCP SETUPS</span>
+            <span class="sb-value text-bullish" id="vcpStatTotalVcp">--</span>
+            <span class="sb-sub" id="vcpStatUniverseSub">Evaluated NSE Stocks</span>
           </div>
           <div class="sb-stat-box">
-            <span class="sb-label">LOW MCAP FILTERED</span>
-            <span class="sb-value" id="vcpStatLowMcap">--</span>
-            <span class="sb-sub">Market Cap &le; ₹1,000 Cr</span>
+            <span class="sb-label">🏆 A+ PRIME VCP</span>
+            <span class="sb-value" id="vcpStatAPlus" style="color:#10b981;">--</span>
+            <span class="sb-sub">Score &ge; 80 &amp; Tight Coil</span>
           </div>
           <div class="sb-stat-box">
-            <span class="sb-label">EVALUATED (225+ BARS)</span>
-            <span class="sb-value text-accent" id="vcpStatEvaluated">--</span>
-            <span class="sb-sub" id="vcpStatElapsed">Daily Timeframe</span>
+            <span class="sb-label">⚡ READY TO BREAKOUT</span>
+            <span class="sb-value text-accent" id="vcpStatReady">--</span>
+            <span class="sb-sub">Score 68–79 • Near Pivot</span>
           </div>
           <div class="sb-stat-box">
-            <span class="sb-label">VCP CANDIDATES (18/18)</span>
-            <span class="sb-value text-bullish" id="vcpStatCandidates">--</span>
-            <span class="sb-sub">Satisfies ALL 18 Conditions</span>
+            <span class="sb-label">🌀 FORMING / POCKET PIVOT</span>
+            <span class="sb-value" id="vcpStatForming" style="color:#a78bfa;">--</span>
+            <span class="sb-sub" id="vcpStatPocket">Stage-2 Bases Coiling</span>
           </div>
           <div class="sb-stat-box">
-            <span class="sb-label">NEAR MISSES (16–17/18)</span>
-            <span class="sb-value" id="vcpStatNearMiss" style="color:#f59e0b;">--</span>
-            <span class="sb-sub">1–2 Rules Away Watchlist</span>
+            <span class="sb-label">📜 EXACT 18/18 SCRIPT</span>
+            <span class="sb-value" id="vcpStatStrict" style="color:#f59e0b;">--</span>
+            <span class="sb-sub" id="vcpStatElapsed">Your Original Strict Filter</span>
           </div>
         </div>
 
-        <!-- Collapsible Exact Screener Rulebook -->
+        <!-- Collapsible Minervini vs Strict Rulebook -->
         <details class="vcp-rulebook-details">
-          <summary><i class="fa-solid fa-code" style="color:#8b5cf6;"></i> View Exact 6-Block / 18-Rule VCP Screener Formula</summary>
+          <summary><i class="fa-solid fa-graduation-cap" style="color:#8b5cf6;"></i> Why True Minervini VCP Finds More Quality Setups Than a Rigid Script</summary>
           <div class="vcp-rulebook-grid">
             <div class="vcp-rule-block">
-              <div class="vcp-rule-title">1. LIQUIDITY</div>
-              <div>• Market Cap &gt; ₹1,000 Cr</div>
-              <div>• Avg Daily Volume (1M) &gt; 200,000</div>
+              <div class="vcp-rule-title">1. STAGE-2 TREND (MINERVINI)</div>
+              <div>• Close &gt; EMA(150) &amp; EMA(200)</div>
+              <div>• EMA(50) &gt; EMA(200), EMA(150) &gt; EMA(200)</div>
+              <div>• <b>&ge; 25% above 52W Low</b> (instead of forcing 1Y Ret &gt; 20%)</div>
+              <div>• <b>Within 25% of 52W High</b> • Holding 50 EMA (&le;3% undercut)</div>
             </div>
             <div class="vcp-rule-block">
-              <div class="vcp-rule-title">2. TREND TEMPLATE</div>
-              <div>• Close &gt; EMA(50), EMA(150), EMA(200)</div>
-              <div>• EMA(50) &gt; EMA(150) &gt; EMA(200)</div>
-              <div>• EMA(200) &gt; EMA(200, 20d ago)</div>
-              <div>• 1Y Return &gt; 20% • Below 52W High &lt; 15%</div>
+              <div class="vcp-rule-title">2. WAVE CONTRACTION (2T / 3T / 4T)</div>
+              <div>• Real zig-zag pullback legs inside last 90 bars</div>
+              <div>• Progressive shrinking (e.g. <b>-22% &rarr; -11% &rarr; -4.5%</b>)</div>
+              <div>• OR tight rolling contraction (Range10 / Range50 &le; 0.72)</div>
             </div>
             <div class="vcp-rule-block">
-              <div class="vcp-rule-title">3. VOLATILITY CONTRACTION</div>
-              <div>• ATR(14) / Close &lt; 0.05</div>
-              <div>• ATR(14) &lt; ATR(50)</div>
+              <div class="vcp-rule-title">3. VOLUME DRY-UP &amp; POCKET PIVOT</div>
+              <div>• AvgVol(10) &lt; AvgVol(50) OR &lt; AvgVol(20)</div>
+              <div>• OR quiet 3-day pocket &le; 0.65&times; 50D ADV</div>
+              <div>• Bonus for institutional <b>Pocket Pivot</b> inside coil</div>
             </div>
             <div class="vcp-rule-block">
-              <div class="vcp-rule-title">4. PROGRESSIVE RANGE CONTRACTION</div>
-              <div>• RangeN = (HH(N) − LL(N)) / LL(N)</div>
-              <div>• Range10 &lt; Range20 &lt; Range50</div>
-            </div>
-            <div class="vcp-rule-block">
-              <div class="vcp-rule-title">5. VOLUME DRY-UP</div>
-              <div>• Avg Volume(10) &lt; Avg Volume(20)</div>
-              <div>• Avg Volume(10) &lt; Avg Volume(50)</div>
-            </div>
-            <div class="vcp-rule-block">
-              <div class="vcp-rule-title">6. PRICE TIGHTNESS</div>
-              <div>• 5 Day Range % &lt; 5%</div>
-              <div>• Close &gt; EMA(20)</div>
+              <div class="vcp-rule-title">4. PIVOT, STOP &amp; RISK %</div>
+              <div>• Buy Pivot = high of right-side tight contraction</div>
+              <div>• Stop Loss = contraction low &minus; 0.8% buffer</div>
+              <div>• Targets shown at <b>+2R</b> and <b>+3R</b> asymmetric reward</div>
             </div>
           </div>
         </details>
 
         <!-- Filter Pills Bar -->
         <div class="swing-filter-bar">
-          <div class="filter-pills-row" id="vcpFilterRow">
-            <button class="filter-pill active" data-filter="STRICT" onclick="filterVcpResults('STRICT')">✅ VCP Candidates (18/18 PASS)</button>
-            <button class="filter-pill" data-filter="NEAR_MISS" onclick="filterVcpResults('NEAR_MISS')">👀 Near Misses (16–17/18)</button>
+          <div class="filter-pills-row" id="vcpFilterRow" style="flex-wrap:wrap;">
+            <button class="filter-pill active" data-filter="ALL_VCP" onclick="filterVcpResults('ALL_VCP')">🔥 All VCP Setups</button>
+            <button class="filter-pill" data-filter="A_PLUS" onclick="filterVcpResults('A_PLUS')">🏆 A+ Prime</button>
+            <button class="filter-pill" data-filter="READY" onclick="filterVcpResults('READY')">⚡ Ready to Breakout</button>
+            <button class="filter-pill" data-filter="FORMING" onclick="filterVcpResults('FORMING')">🌀 Forming</button>
+            <button class="filter-pill" data-filter="POCKET_PIVOT" onclick="filterVcpResults('POCKET_PIVOT')">💎 Pocket Pivot</button>
+            <button class="filter-pill" data-filter="STRICT" onclick="filterVcpResults('STRICT')">📜 Strict 18/18 Script</button>
           </div>
           <div class="swing-filter-meta">
             <span id="vcpFilterCountTag" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Showing 0 stocks</span>
@@ -777,8 +777,8 @@
         <div class="swing-cards-grid" id="vcpCardsGrid">
           <div class="vcp-empty-state">
             <i class="fa-solid fa-compress" style="font-size:36px; color:#8b5cf6; margin-bottom:10px;"></i>
-            <h3>Ready to Scan NSE for Exact VCP Candidates</h3>
-            <p>Select your universe above (default <b>NIFTY 500</b>) and click <b>Scan VCP Stocks</b> to fetch live daily candles, Market Cap, EMAs, ATRs, progressive ranges, and volume dry-up metrics.</p>
+            <h3>Ready to Find All NSE VCP Setups</h3>
+            <p>Default universe is <b>NIFTY TOTAL MARKET (751 official NSE stocks)</b>. Click <b>Scan VCP Stocks</b> to detect A+ Prime, Ready-to-Breakout, and Forming VCPs with exact wave contraction counts (2T/3T/4T), Pocket Pivots, Buy Pivots &amp; tight Stop Losses.</p>
           </div>
         </div>
       </div>
@@ -1277,7 +1277,7 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/js/app.js?v=3.8"></script>
+  <script src="/js/app.js?v=3.9"></script>
 </body>
 
 </html>

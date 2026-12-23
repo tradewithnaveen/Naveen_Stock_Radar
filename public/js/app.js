@@ -3479,9 +3479,9 @@ function logGoldenPickToJournal(symbol) {
   modal.classList.add('active');
 }
 
-// =================== NSE VCP STOCK SCREENER (DAILY TIMEFRAME) ===================
+// =================== NSE MARK MINERVINI VCP SCREENER ===================
 window.vcpScanResult = null;
-window.vcpCurrentFilter = 'STRICT';
+window.vcpCurrentFilter = 'ALL_VCP';
 window.vcpPollTimer = null;
 window.customVcpStock = null;
 
@@ -3505,7 +3505,7 @@ async function loadVcpResults() {
 
 async function triggerVcpScan() {
   const select = document.getElementById('vcpUniverseSelect');
-  const universe = select ? select.value : 'NIFTY500';
+  const universe = select ? select.value : 'NIFTYTOTAL';
   const btn = document.getElementById('btnRunVcpScan');
 
   if (btn) {
@@ -3526,7 +3526,7 @@ async function triggerVcpScan() {
       showVcpProgress(data.status);
       startVcpStatusPolling();
     }
-    showToast(`Started live NSE VCP scan on ${universe} (18 exact daily conditions)...`, 'info');
+    showToast(`Scanning ${universe} for all Mark Minervini VCP setups...`, 'info');
   } catch (err) {
     showToast(err.message, 'error');
     if (btn) {
@@ -3586,7 +3586,8 @@ function startVcpStatusPolling() {
             window.vcpScanResult = rData.result;
             renderVcpSummary(rData.result);
             renderVcpCards();
-            showToast(`✅ VCP scan complete: ${rData.result.stats.candidatesCount} exact matches (18/18)!`, 'success');
+            const st = rData.result.stats;
+            showToast(`✅ Found ${st.totalVcpCount} VCP setups (${st.aPlusCount} A+ Prime, ${st.readyCount} Ready, ${st.strictCount} exact 18/18)!`, 'success');
           }
         } else if (status.phase === 'ERROR') {
           showToast(status.message || 'VCP scan failed', 'error');
@@ -3603,21 +3604,22 @@ function renderVcpSummary(result) {
   const s = result.stats;
 
   const badge = document.getElementById('vcpMatchesBadge');
-  if (badge) badge.textContent = `${s.candidatesCount} Exact VCP Match${s.candidatesCount === 1 ? '' : 'es'} (18/18)`;
+  if (badge) badge.textContent = `${s.totalVcpCount} VCP Setup${s.totalVcpCount === 1 ? '' : 's'} Found`;
 
   const lastBadge = document.getElementById('vcpLastScanBadge');
   if (lastBadge) {
     const dt = new Date(result.scanTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' });
-    lastBadge.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Last Scan: ${dt} IST${result.asOfDate ? ` • Daily Bar: ${result.asOfDate}` : ''}`;
+    lastBadge.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> ${result.universe} • ${dt} IST${result.asOfDate ? ` • Bar: ${result.asOfDate}` : ''}`;
   }
 
-  document.getElementById('vcpStatUniverse').textContent = s.totalUniverse;
-  document.getElementById('vcpStatUniverseSub').textContent = result.universeSource || result.universe;
-  document.getElementById('vcpStatLowMcap').textContent = s.skippedLowMcap;
-  document.getElementById('vcpStatEvaluated').textContent = s.evaluated;
-  document.getElementById('vcpStatElapsed').textContent = `Completed in ${result.elapsedSec}s`;
-  document.getElementById('vcpStatCandidates').textContent = s.candidatesCount;
-  document.getElementById('vcpStatNearMiss').textContent = s.nearMissesCount;
+  document.getElementById('vcpStatTotalVcp').textContent = s.totalVcpCount ?? 0;
+  document.getElementById('vcpStatUniverseSub').textContent = `${s.evaluated || 0} evaluated (${s.totalUniverse || 0} in index)`;
+  document.getElementById('vcpStatAPlus').textContent = s.aPlusCount ?? 0;
+  document.getElementById('vcpStatReady').textContent = s.readyCount ?? 0;
+  document.getElementById('vcpStatForming').textContent = s.formingCount ?? 0;
+  document.getElementById('vcpStatPocket').textContent = `${s.pocketPivotCount ?? 0} with Pocket Pivot`;
+  document.getElementById('vcpStatStrict').textContent = s.strictCount ?? 0;
+  document.getElementById('vcpStatElapsed').textContent = `Scanned in ${result.elapsedSec}s`;
 }
 
 function filterVcpResults(filterType) {
@@ -3626,6 +3628,22 @@ function filterVcpResults(filterType) {
     btn.classList.toggle('active', btn.dataset.filter === filterType);
   });
   renderVcpCards();
+}
+
+function getFilteredVcpList() {
+  if (!window.vcpScanResult) return [];
+  const all = window.vcpScanResult.vcpSetups || [];
+  const strict = window.vcpScanResult.candidates || [];
+
+  switch (window.vcpCurrentFilter) {
+    case 'A_PLUS': return all.filter(s => s.tier === 'A_PLUS');
+    case 'READY': return all.filter(s => s.tier === 'READY');
+    case 'FORMING': return all.filter(s => s.tier === 'FORMING');
+    case 'POCKET_PIVOT': return all.filter(s => s.pocketPivot?.hasPocketPivot);
+    case 'STRICT': return strict;
+    case 'ALL_VCP':
+    default: return all;
+  }
 }
 
 function buildVcpChecksHtml(checks) {
@@ -3644,16 +3662,18 @@ function buildVcpChecksHtml(checks) {
 function buildVcpCardHtml(stock) {
   const m = stock.metrics;
   const lv = stock.levels;
-  const isStrict = stock.qualifies;
+  const w = stock.waves || { sequenceText: 'Coil', isMonotonic: false };
   const maxR = Math.max(m.range50Pct, m.range20Pct, m.range10Pct, m.range5Pct, 1);
   const w50 = Math.min(100, Math.round((m.range50Pct / maxR) * 100));
   const w20 = Math.min(100, Math.round((m.range20Pct / maxR) * 100));
   const w10 = Math.min(100, Math.round((m.range10Pct / maxR) * 100));
   const w5 = Math.min(100, Math.round((m.range5Pct / maxR) * 100));
   const dayPos = m.dayChangePct >= 0;
+  const lowRisk = lv.riskPct <= 6.5;
+  const borderCol = stock.tierColor || '#8b5cf6';
 
   return `
-    <div class="swing-card" style="border-top:3px solid ${isStrict ? '#10b981' : '#f59e0b'};">
+    <div class="swing-card" style="border-top:3px solid ${borderCol};">
       <div class="swing-card-header">
         <div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3663,47 +3683,55 @@ function buildVcpCardHtml(stock) {
           <div class="swing-company">${escapeHtml(stock.name || stock.symbol)}</div>
         </div>
         <div style="text-align:right;">
-          <div class="${isStrict ? 'vcp-pass-badge' : 'vcp-near-badge'}">
-            ${isStrict ? '✅ 18/18 PASS' : `${stock.passedChecks}/${stock.totalChecks} PASS`}
+          <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center; flex-wrap:wrap;">
+            <span class="vcp-score-pill" style="color:${borderCol}; border-color:${borderCol}66; background:${borderCol}18;">SCORE ${stock.vcpScore}/100</span>
           </div>
-          <div style="font-family:var(--font-mono); font-size:13px; font-weight:800; margin-top:6px;">
+          <div style="font-family:var(--font-mono); font-size:13px; font-weight:800; margin-top:5px;">
             ₹${m.close.toFixed(2)}
             <span class="${dayPos ? 'text-bullish' : 'text-bearish'}" style="font-size:11px; margin-left:4px;">${dayPos ? '+' : ''}${m.dayChangePct.toFixed(2)}%</span>
           </div>
         </div>
       </div>
 
-      ${!isStrict && stock.failedLabels && stock.failedLabels.length ? `
-        <div class="vcp-failed-pill-row">
-          ${stock.failedLabels.map(lbl => `<span class="vcp-failed-pill">✖ ${escapeHtml(lbl)}</span>`).join('')}
-        </div>
-      ` : ''}
+      <!-- Tier & Footprint Tags -->
+      <div class="vcp-tag-row">
+        <span class="vcp-mini-tag" style="color:${borderCol}; background:${borderCol}1a; border:1px solid ${borderCol}55;">${escapeHtml(stock.tierLabel || 'VCP SETUP')}</span>
+        ${stock.strictScriptPass ? `<span class="vcp-mini-tag vcp-tag-strict">📜 18/18 STRICT SCRIPT</span>` : `<span class="vcp-mini-tag" style="background:var(--bg-subtle); color:var(--text-secondary); border:1px solid var(--border-color);">Script: ${stock.passedChecks}/${stock.totalChecks}</span>`}
+        ${stock.pocketPivot?.hasPocketPivot ? `<span class="vcp-mini-tag vcp-tag-pocket">💎 Pocket Pivot (${stock.pocketPivot.volRatio}x)</span>` : ''}
+        <span class="vcp-mini-tag ${lowRisk ? 'vcp-tag-risk-ok' : 'vcp-tag-risk-warn'}">${lowRisk ? '🛡️ Tight Risk' : '⚠️ Wide Risk'} ${lv.riskPct.toFixed(1)}%</span>
+      </div>
 
-      <!-- Key Liquidity & Trend Metrics -->
+      <!-- Detected Contraction Wave Sequence -->
+      <div class="vcp-wave-banner">
+        <span style="color:var(--text-secondary); font-weight:700;"><i class="fa-solid fa-wave-square" style="color:#8b5cf6;"></i> Contraction Waves:</span>
+        <span class="vcp-wave-seq">${escapeHtml(w.sequenceText)} ${w.isMonotonic ? '✅' : ''}</span>
+      </div>
+
+      <!-- Key Minervini Trend & Liquidity Metrics -->
       <div class="swing-p3-strip">
         <div class="p3-chip">
           <span class="p3-lbl">MCAP (CR)</span>
           <span class="p3-val">₹${m.marketCapCr !== null ? m.marketCapCr.toLocaleString('en-IN') : 'N/A'}</span>
         </div>
         <div class="p3-chip">
-          <span class="p3-lbl">1M AVG VOL</span>
-          <span class="p3-val">${m.avgVol1M.toLocaleString('en-IN')}</span>
+          <span class="p3-lbl">OFF 52W LOW</span>
+          <span class="p3-val text-bullish">+${m.above52WLowPct?.toFixed(0) ?? '--'}%</span>
         </div>
         <div class="p3-chip">
-          <span class="p3-lbl">1Y RETURN</span>
-          <span class="p3-val ${m.oneYearReturnPct > 20 ? 'text-bullish' : ''}">${m.oneYearReturnPct !== null ? (m.oneYearReturnPct >= 0 ? '+' : '') + m.oneYearReturnPct.toFixed(1) + '%' : 'N/A'}</span>
+          <span class="p3-lbl">OFF 52W HIGH</span>
+          <span class="p3-val ${m.below52WHighPct <= 15 ? 'text-bullish' : ''}">-${m.below52WHighPct?.toFixed(1) ?? '--'}%</span>
         </div>
         <div class="p3-chip">
-          <span class="p3-lbl">FROM 52W HIGH</span>
-          <span class="p3-val ${m.below52WHighPct < 15 ? 'text-bullish' : ''}">-${m.below52WHighPct !== null ? m.below52WHighPct.toFixed(1) : '--'}%</span>
+          <span class="p3-lbl">1Y / 6M RET</span>
+          <span class="p3-val" style="font-size:11px;">${m.oneYearReturnPct >= 0 ? '+' : ''}${m.oneYearReturnPct.toFixed(0)}% / ${m.sixMonthReturnPct >= 0 ? '+' : ''}${m.sixMonthReturnPct.toFixed(0)}%</span>
         </div>
       </div>
 
       <!-- Progressive Range Contraction Visualizer -->
       <div class="vcp-contraction-strip">
         <div class="vcp-contraction-label">
-          <span><i class="fa-solid fa-compress" style="color:#8b5cf6;"></i> Progressive Range Contraction</span>
-          <span>ATR14/Close: <b>${(m.atr14CloseRatio).toFixed(4)}</b> (${m.atr14ClosePct}%)</span>
+          <span><i class="fa-solid fa-compress" style="color:#8b5cf6;"></i> Rolling Contraction (R50 → R20 → R10 → 5D)</span>
+          <span>Vol10 vs 50D: <b>${m.volDryUpPct > 0 ? '+' : ''}${m.volDryUpPct}%</b></span>
         </div>
         <div class="vcp-funnel-row">
           <div class="vcp-funnel-box">
@@ -3721,7 +3749,7 @@ function buildVcpCardHtml(stock) {
             <div class="vf-val">${m.range10Pct.toFixed(1)}%</div>
             <div class="vcp-mini-bar"><span style="width:${w10}%;"></span></div>
           </div>
-          <div class="vcp-funnel-box ${m.range5Pct < 5 ? 'tight' : ''}">
+          <div class="vcp-funnel-box ${m.range5Pct <= 6 ? 'tight' : ''}">
             <div class="vf-lbl">5D TIGHT %</div>
             <div class="vf-val">${m.range5Pct.toFixed(2)}%</div>
             <div class="vcp-mini-bar"><span style="width:${w5}%;"></span></div>
@@ -3729,7 +3757,7 @@ function buildVcpCardHtml(stock) {
         </div>
       </div>
 
-      <!-- EMA Trend Stack & Volume Dry-Up -->
+      <!-- EMA Trend Stack -->
       <div class="ema-meter-box">
         <div class="ema-meter-grid">
           <div class="ema-meter-item">
@@ -3750,35 +3778,40 @@ function buildVcpCardHtml(stock) {
           </div>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); flex-wrap:wrap; gap:6px;">
-          <span>Vol(10/20/50): <b>${Math.round(m.avgVol10/1000)}k</b> / ${Math.round(m.avgVol20/1000)}k / ${Math.round(m.avgVol50/1000)}k</span>
-          <span>ATR(14/50): <b>${m.atr14.toFixed(2)}</b> / ${m.atr50.toFixed(2)}</span>
+          <span>1M Vol: <b>${Math.round(m.avgVol1M/1000)}k</b> • Quiet 3D: <b>${m.quietVolRatio}x</b> ADV</span>
+          <span>ATR14/Close: <b>${m.atr14ClosePct}%</b> (ATR ${m.atr14.toFixed(1)} vs ${m.atr50.toFixed(1)})</span>
         </div>
       </div>
 
-      <!-- Breakout Pivot & Stop Levels -->
+      <!-- Actionable Breakout Plan -->
       <div class="swing-levels-box">
         <div class="swing-levels-grid">
           <div class="level-cell">
-            <span class="lvl-lbl">10D PIVOT BREAKOUT</span>
+            <span class="lvl-lbl">BUY PIVOT (BREAKOUT)</span>
             <span class="lvl-val text-accent">₹${lv.pivotHigh.toFixed(2)}</span>
-            <span class="lvl-sub">+${lv.distanceToPivotPct.toFixed(2)}% from CMP</span>
+            <span class="lvl-sub">${lv.distanceToPivotPct >= 0 ? '+' : ''}${lv.distanceToPivotPct.toFixed(2)}% from CMP</span>
           </div>
           <div class="level-cell">
-            <span class="lvl-lbl">TIGHT STOP LOSS</span>
+            <span class="lvl-lbl">STOP LOSS</span>
             <span class="lvl-val text-bearish">₹${lv.suggestedStopLoss.toFixed(2)}</span>
             <span class="lvl-sub">-${lv.riskPct.toFixed(2)}% risk</span>
           </div>
           <div class="level-cell">
-            <span class="lvl-lbl">CONTRACTION LOW</span>
-            <span class="lvl-val">₹${lv.contractionLow.toFixed(2)}</span>
-            <span class="lvl-sub">10D Base Support</span>
+            <span class="lvl-lbl">TARGETS (2R / 3R)</span>
+            <span class="lvl-val text-bullish" style="font-size:12.5px;">₹${lv.target2R.toFixed(0)} / ₹${lv.target3R.toFixed(0)}</span>
+            <span class="lvl-sub">Trail w/ 20 EMA</span>
           </div>
         </div>
       </div>
 
-      <!-- Full 18-Condition Audit Checklist -->
+      <!-- Dual Expandable Audit Checklists -->
       <details class="vcp-checklist-details">
-        <summary><i class="fa-solid fa-clipboard-check" style="color:${isStrict ? '#10b981' : '#f59e0b'};"></i> View All 18 Condition Values (${stock.passedChecks}/${stock.totalChecks} PASS)</summary>
+        <summary><i class="fa-solid fa-trophy" style="color:${borderCol};"></i> Minervini VCP Checklist (Score ${stock.vcpScore}/100)</summary>
+        ${buildVcpChecksHtml(stock.minerviniChecks)}
+      </details>
+
+      <details class="vcp-checklist-details">
+        <summary><i class="fa-solid fa-code" style="color:#f59e0b;"></i> Original 18-Rule Script Check (${stock.passedChecks}/${stock.totalChecks} PASS)</summary>
         ${buildVcpChecksHtml(stock.checks)}
       </details>
 
@@ -3805,22 +3838,18 @@ function renderVcpCards() {
     return;
   }
 
-  const list = window.vcpCurrentFilter === 'NEAR_MISS'
-    ? (window.vcpScanResult.nearMisses || [])
-    : (window.vcpScanResult.candidates || []);
+  const list = getFilteredVcpList();
 
   if (countTag) {
-    countTag.textContent = `Showing ${list.length} ${window.vcpCurrentFilter === 'NEAR_MISS' ? 'near-miss' : 'strict 18/18 VCP'} stock${list.length === 1 ? '' : 's'}`;
+    countTag.textContent = `Showing ${list.length} stock${list.length === 1 ? '' : 's'}`;
   }
 
   if (list.length === 0) {
     grid.innerHTML = `
       <div class="vcp-empty-state">
         <i class="fa-solid fa-filter-circle-xmark" style="font-size:32px; color:#f59e0b; margin-bottom:10px;"></i>
-        <h3>${window.vcpCurrentFilter === 'NEAR_MISS' ? 'No Near-Miss Stocks Found' : '0 Stocks Currently Pass ALL 18 Strict VCP Conditions'}</h3>
-        <p>${window.vcpCurrentFilter === 'NEAR_MISS'
-          ? 'No stocks reached 16–17/18 conditions in this scan.'
-          : 'This is normal in choppy or bearish market regimes — strict VCP filters protect capital! Try clicking <b>Near Misses (16–17/18)</b> above to see stocks closest to forming a complete VCP.'}</p>
+        <h3>No Stocks in This Filter Right Now</h3>
+        <p>Try switching to <b>All VCP Setups</b> or scanning <b>NIFTY TOTAL MARKET (751 Stocks)</b> to capture mid-cap and small-cap VCP leaders.</p>
       </div>
     `;
     return;
@@ -3836,7 +3865,7 @@ async function checkCustomVcpStock() {
   const symbol = (input?.value || '').trim().toUpperCase();
 
   if (!symbol) {
-    showToast('Please enter an NSE stock symbol (e.g. TRENT, BEL, DIXON)', 'warning');
+    showToast('Please enter an NSE stock symbol (e.g. APOLLOHOSP, BEL, TRENT)', 'warning');
     return;
   }
 
@@ -3859,16 +3888,20 @@ async function checkCustomVcpStock() {
     window.customVcpStock = data.stock;
     const s = data.stock;
     area.innerHTML = `
-      <div style="background:var(--bg-subtle); border:1px solid ${s.qualifies ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.4)'}; border-radius:var(--radius-sm); padding:14px;">
+      <div style="background:var(--bg-subtle); border:1px solid ${s.isVcpCandidate ? s.tierColor : 'rgba(245,158,11,0.4)'}; border-radius:var(--radius-sm); padding:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <b style="font-size:15px;">${escapeHtml(s.symbol)}</b> — <span style="color:var(--text-secondary); font-size:12px;">${escapeHtml(s.name)} • CMP ₹${s.metrics.close.toFixed(2)} • Bar: ${s.asOfDate}</span>
+            <b style="font-size:15px;">${escapeHtml(s.symbol)}</b> — <span style="color:var(--text-secondary); font-size:12px;">${escapeHtml(s.name)} • CMP ₹${s.metrics.close.toFixed(2)} • Waves: <b>${escapeHtml(s.waves?.sequenceText || 'N/A')}</b> • Bar: ${s.asOfDate}</span>
           </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <span class="${s.qualifies ? 'vcp-pass-badge' : 'vcp-near-badge'}">${s.qualifies ? '✅ VCP CANDIDATE (18/18 PASS)' : `${s.passedChecks}/${s.totalChecks} RULES PASSED`}</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="${s.isVcpCandidate ? 'vcp-pass-badge' : 'vcp-near-badge'}">${s.isVcpCandidate ? `${s.tierLabel} • ${s.vcpScore}/100` : `SCORE ${s.vcpScore}/100 • NOT VCP`}</span>
+            <span class="vcp-mini-tag vcp-tag-strict">Script: ${s.passedChecks}/${s.totalChecks}</span>
             <button class="btn btn-secondary" onclick="document.getElementById('customVcpResultArea').style.display='none'" style="font-size:11px; padding:4px 8px;">Close</button>
           </div>
         </div>
+        <div style="font-size:11px; font-weight:800; color:#a78bfa; margin:6px 0 4px;">MARK MINERVINI VCP CRITERIA</div>
+        ${buildVcpChecksHtml(s.minerviniChecks)}
+        <div style="font-size:11px; font-weight:800; color:#f59e0b; margin:10px 0 4px;">ORIGINAL 18-RULE STRICT SCRIPT</div>
         ${buildVcpChecksHtml(s.checks)}
         <div style="margin-top:10px; display:flex; gap:10px;">
           <button class="btn btn-primary" style="font-size:12px; background:linear-gradient(135deg, #8b5cf6, #6d28d9);" onclick="addVcpPickToRadar('${s.symbol}', true)">
@@ -3882,7 +3915,7 @@ async function checkCustomVcpStock() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<i class="fa-solid fa-list-check"></i> Check 18 VCP Rules`;
+      btn.innerHTML = `<i class="fa-solid fa-list-check"></i> Check VCP Setup`;
     }
   }
 }
@@ -3892,7 +3925,8 @@ async function addVcpPickToRadar(symbol, useCustom = false) {
   if (useCustom && window.customVcpStock?.symbol === symbol) {
     stock = window.customVcpStock;
   } else if (window.vcpScanResult) {
-    stock = (window.vcpScanResult.candidates || []).find(s => s.symbol === symbol)
+    stock = (window.vcpScanResult.vcpSetups || []).find(s => s.symbol === symbol)
+      || (window.vcpScanResult.candidates || []).find(s => s.symbol === symbol)
       || (window.vcpScanResult.nearMisses || []).find(s => s.symbol === symbol);
   }
   if (!stock) return;
@@ -3914,7 +3948,8 @@ async function addVcpPickToRadar(symbol, useCustom = false) {
 
 function logVcpPickToJournal(symbol) {
   if (!window.vcpScanResult) return;
-  const stock = (window.vcpScanResult.candidates || []).find(s => s.symbol === symbol)
+  const stock = (window.vcpScanResult.vcpSetups || []).find(s => s.symbol === symbol)
+    || (window.vcpScanResult.candidates || []).find(s => s.symbol === symbol)
     || (window.vcpScanResult.nearMisses || []).find(s => s.symbol === symbol);
   if (!stock) return;
 
@@ -3923,7 +3958,7 @@ function logVcpPickToJournal(symbol) {
 
   const pivot = stock.levels.pivotHigh;
   const sl = stock.levels.suggestedStopLoss;
-  const target = Number((pivot + (pivot - sl) * 3).toFixed(2));
+  const target = stock.levels.target3R || Number((pivot + (pivot - sl) * 3).toFixed(2));
 
   document.getElementById('editTradeId').value = '';
   document.getElementById('logTradeForm').reset();
@@ -3931,13 +3966,13 @@ function logVcpPickToJournal(symbol) {
 
   document.getElementById('jInputSymbol').value = stock.symbol;
   document.getElementById('jInputExchange').value = 'NSE';
-  document.getElementById('jInputPattern').value = 'VCP (Daily Screener 18/18)';
+  document.getElementById('jInputPattern').value = `${stock.tierLabel || 'Minervini VCP'} (${stock.waves?.sequenceText || ''})`;
   document.getElementById('jInputStatus').value = 'OPEN';
   document.getElementById('jInputEntry').value = pivot;
   document.getElementById('jInputSL').value = sl;
   document.getElementById('jInputTarget').value = target;
   document.getElementById('jInputQty').value = Math.max(1, Math.round(50000 / pivot));
-  document.getElementById('jInputNotes').value = `[NSE VCP Screener] ${stock.passedChecks}/${stock.totalChecks} PASS | 1Y Ret: +${stock.metrics.oneYearReturnPct}% | R50/R20/R10/5D: ${stock.metrics.range50Pct}%/${stock.metrics.range20Pct}%/${stock.metrics.range10Pct}%/${stock.metrics.range5Pct}% | MCap: ₹${stock.metrics.marketCapCr} Cr.`;
+  document.getElementById('jInputNotes').value = `[Minervini VCP] Score: ${stock.vcpScore}/100 | Waves: ${stock.waves?.sequenceText || 'N/A'} | Strict Script: ${stock.passedChecks}/${stock.totalChecks} | MCap: ₹${stock.metrics.marketCapCr} Cr | Risk: ${stock.levels.riskPct}%.`;
   document.getElementById('jExitPriceGroup').style.display = 'none';
 
   calculateJournalPositionSizing();
